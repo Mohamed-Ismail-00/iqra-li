@@ -1,0 +1,2209 @@
+openapi: 3.1.0
+info:
+  title: Iqra Li API
+  version: 1.0.0
+  summary: Explains Egyptian official documents in plain Arabic and English.
+  description: |
+    REST API of «اقرأ لي» (CSC3101 capstone, milestone M1, task P1-03).
+
+    - All routes are under `/api/v1`, except `/api/health` and `/api/docs`.
+    - Authentication: an `httpOnly` session cookie (`connect.sid`) set by `POST /auth/login`.
+    - Single resource success: the resource itself. List success: `{ items, page, limit, total }`.
+    - Errors always: `{ error, code, details }`. The client shows `t("errors.<code>")`.
+    - Someone else's resource answers 404, not 403, so its existence is not revealed.
+    - Role and ownership per route: `docs/srs.md` section 5. Error codes: `docs/srs.md` section 6.
+    - The admin role never receives document content.
+    - Locally the same paths run on `http://localhost:3000`.
+    - `GET /api/docs` serves this file with Swagger UI.
+servers:
+  - url: https://{host}/api/v1
+    description: Production or preview deploy on Vercel
+    variables:
+      host:
+        default: iqra-li.vercel.app
+security:
+  - sessionCookie: []
+tags:
+  - name: System
+    description: Health check
+  - name: Auth
+    description: Register, log in, log out, own account
+  - name: Uploads
+    description: Signature for direct browser uploads to Cloudinary
+  - name: Documents
+    description: Upload, background analysis, results, page images, questions
+  - name: Clauses
+    description: Reviewer corrections
+  - name: Deadlines
+    description: Deadlines, confirmation and calendar files
+  - name: Shares
+    description: Read-only sharing with another registered user
+  - name: Reviews
+    description: Human review requests and the review chat
+  - name: Notifications
+    description: In-app notifications
+  - name: Realtime
+    description: Ably token for live progress, notifications and chat
+  - name: Admin
+    description: Accounts, document types and risk categories
+  - name: Stats
+    description: Aggregated numbers for the admin dashboard
+  - name: Cron
+    description: Daily jobs called by Vercel Cron only
+
+paths:
+  # ---------------------------------------------------------------- System
+  /health:
+    servers:
+      - url: https://{host}/api
+        variables:
+          host:
+            default: iqra-li.vercel.app
+    get:
+      tags: [System]
+      summary: Health check
+      operationId: getHealth
+      security: []
+      responses:
+        "200":
+          description: Server and database are up
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+              example: { status: ok, db: up, version: 1.0.0 }
+        "429": { $ref: "#/components/responses/RateLimit" }
+        "503":
+          description: Database not connected
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: Database not connected, code: DB_DOWN }
+
+  # ---------------------------------------------------------------- Auth
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a new user account
+      description: The role is always `user`; a `role` in the body is ignored. Logs the new user in.
+      operationId: register
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterInput" }
+            example: { name: Mona Adel, email: mona@example.com, password: secret123, language: ar }
+      responses:
+        "201":
+          description: Created and logged in; sets the session cookie
+          headers:
+            Set-Cookie: { $ref: "#/components/headers/SetSessionCookie" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "409":
+          description: Email already registered
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: Email already registered, code: EMAIL_TAKEN }
+        "429": { $ref: "#/components/responses/RateLimit" }
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in
+      description: Regenerates the session. Limited to 10 tries per 15 minutes per IP.
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginInput" }
+            example: { email: mona@example.com, password: secret123 }
+      responses:
+        "200":
+          description: Logged in; sets the session cookie
+          headers:
+            Set-Cookie: { $ref: "#/components/headers/SetSessionCookie" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401":
+          description: Wrong email or password, or account disabled
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                wrong:
+                  value: { error: Invalid email or password, code: INVALID_CREDENTIALS }
+                disabled:
+                  value: { error: Account disabled, code: ACCOUNT_DISABLED }
+        "429": { $ref: "#/components/responses/RateLimit" }
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Log out
+      operationId: logout
+      responses:
+        "200":
+          description: Session destroyed and cookie cleared
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Current user
+      operationId: getMe
+      responses:
+        "200":
+          description: The logged-in user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+    patch:
+      tags: [Auth]
+      summary: Update own name, language or default retention
+      operationId: updateMe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateMeInput" }
+            example: { language: en, retentionDays: 30 }
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+    delete:
+      tags: [Auth]
+      summary: Delete own account and all its data
+      description: Deletes the user's documents (with clauses, deadlines, shares, reviews, messages, files) and notifications, then the session.
+      operationId: deleteMe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password: { type: string }
+      responses:
+        "200":
+          description: Account deleted and session destroyed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401":
+          description: Not logged in, or wrong password
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: Invalid email or password, code: INVALID_CREDENTIALS }
+        "409":
+          description: The last active admin cannot delete their account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: Last active admin, code: LAST_ADMIN }
+
+  # ---------------------------------------------------------------- Uploads
+  /uploads/sign:
+    post:
+      tags: [Uploads]
+      summary: Get a Cloudinary upload signature
+      description: |
+        The browser sends these fields with the file directly to `uploadUrl` (multipart/form-data).
+        The folder is always `docs/<userId>/` and the delivery type `authenticated`.
+        Limited to 5 per hour per user.
+      operationId: signUpload
+      responses:
+        "200":
+          description: Signature fields
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UploadSignature" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimit" }
+
+  # ---------------------------------------------------------------- Documents
+  /documents:
+    post:
+      tags: [Documents]
+      summary: Create a document from uploaded files and start the analysis
+      description: |
+        Checks every `publicId` is inside `docs/<userId>/` and exists, checks file types by their first bytes,
+        saves the document as `queued`, answers 202, then runs the analysis in the background.
+      operationId: createDocument
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateDocumentInput" }
+            example:
+              title: عقد إيجار الشقة
+              files: ["docs/6650a1f0c2b3d4e5f6a7b8c9/ab12cd34", "docs/6650a1f0c2b3d4e5f6a7b8c9/ef56gh78"]
+              consent: true
+      responses:
+        "202":
+          description: Accepted; analysis started in the background
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentSummary" }
+        "400":
+          description: Invalid input, no consent, or a bad file
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                consent:
+                  value: { error: Consent is required, code: CONSENT_REQUIRED }
+                badFile:
+                  value: { error: "File is not a JPEG, PNG or PDF", code: BAD_FILE }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409":
+          description: Another analysis of this user is running
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: An analysis is already running, code: ANALYSIS_RUNNING }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "429": { $ref: "#/components/responses/RateLimit" }
+    get:
+      tags: [Documents]
+      summary: List my documents
+      operationId: listDocuments
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - name: sort
+          in: query
+          schema: { type: string, enum: [-createdAt, createdAt, title, -title], default: -createdAt }
+        - name: type
+          in: query
+          description: Document type key
+          schema: { type: string, example: rental }
+        - name: status
+          in: query
+          schema: { $ref: "#/components/schemas/DocumentStatus" }
+        - name: severity
+          in: query
+          description: Highest severity in the document
+          schema: { $ref: "#/components/schemas/Severity" }
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: q
+          in: query
+          description: Title search (case-insensitive)
+          schema: { type: string, maxLength: 100 }
+      responses:
+        "200":
+          description: A page of documents
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ListMeta"
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: "#/components/schemas/DocumentSummary" }
+              example:
+                items:
+                  - _id: 6650b2e1c2b3d4e5f6a7b8d0
+                    title: عقد إيجار الشقة
+                    type: { _id: 6650a0000000000000000001, key: rental, nameAr: إيجار, nameEn: Rental }
+                    status: done
+                    stage: save
+                    percent: 100
+                    highestSeverity: high
+                    pageCount: 2
+                    language: ar
+                    createdAt: "2026-12-05T10:00:00.000Z"
+                    deleteAt: "2027-03-05T10:00:00.000Z"
+                page: 1
+                limit: 20
+                total: 1
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /documents/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Documents]
+      summary: Document with its analysis
+      description: For the owner, a viewer (read-only) or the assigned reviewer.
+      operationId: getDocument
+      responses:
+        "200":
+          description: The document, its pages (lines with boxes), clauses and deadlines
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentDetail" }
+        "400": { $ref: "#/components/responses/InvalidId" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Documents]
+      summary: Rename, confirm the type, or change retention
+      operationId: updateDocument
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateDocumentInput" }
+            example: { type: employment, retentionDays: 365 }
+      responses:
+        "200":
+          description: Updated document
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentSummary" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [Documents]
+      summary: Delete a document and everything linked to it
+      operationId: deleteDocument
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+        "400": { $ref: "#/components/responses/InvalidId" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /documents/{id}/retry:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      tags: [Documents]
+      summary: Retry a failed analysis
+      operationId: retryDocument
+      responses:
+        "202":
+          description: Accepted; analysis restarted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentSummary" }
+        "400": { $ref: "#/components/responses/InvalidId" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Document is not `failed`, or another analysis is running
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                state:
+                  value: { error: Only failed documents can be retried, code: INVALID_STATE }
+                running:
+                  value: { error: An analysis is already running, code: ANALYSIS_RUNNING }
+
+  /documents/{id}/pages/{n}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+      - name: n
+        in: path
+        required: true
+        description: Page number, from 1
+        schema: { type: integer, minimum: 1, maximum: 5 }
+    get:
+      tags: [Documents]
+      summary: Page image (JPG)
+      description: |
+        Checks access (owner, viewer or assigned reviewer), fetches the page from Cloudinary with a server-side
+        signed URL (width ≤ 2000 px) and sends the bytes. The Cloudinary URL never reaches the browser.
+      operationId: getDocumentPage
+      responses:
+        "200":
+          description: The page image
+          headers:
+            Cache-Control:
+              schema: { type: string, example: "private, no-store" }
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        "400": { $ref: "#/components/responses/InvalidId" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /documents/{id}/questions:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      tags: [Documents]
+      summary: Ask a question about the document («اسأل عن ورقتك»)
+      description: The answer comes from the document text only, in the user's language. Limited to 20 per hour per user.
+      operationId: askQuestion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: { type: string, minLength: 3, maxLength: 500 }
+            example: { question: لو اتأخرت شهر في الدفع يحصل إيه؟ }
+      responses:
+        "200":
+          description: The answer and the clause it is based on
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Answer" }
+              examples:
+                found:
+                  value:
+                    found: true
+                    answer: لو اتأخرت أكتر من 15 يوم، المالك من حقه يطلب فسخ العقد ويطالبك بغرامة 500 جنيه.
+                    clauseId: 6650b2e1c2b3d4e5f6a7b8e3
+                    clauseKey: c4
+                notFound:
+                  value: { found: false, answer: null, clauseId: null, clauseKey: null }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/InvalidState" }
+        "429": { $ref: "#/components/responses/RateLimit" }
+
+  # ---------------------------------------------------------------- Clauses
+  /documents/{id}/clauses:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      tags: [Clauses]
+      summary: Reviewer adds a clause the model missed
+      operationId: addClause
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AddClauseInput" }
+      responses:
+        "201":
+          description: Created clause (`source` is `reviewer`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Clause" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /clauses/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      tags: [Clauses]
+      summary: Reviewer corrects a clause
+      description: Sets `editedBy` and `editedAt`; recomputes the document's `highestSeverity`.
+      operationId: updateClause
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateClauseInput" }
+            example: { severity: high, categories: [penalty_clause, late_fee], uncertain: false }
+      responses:
+        "200":
+          description: Updated clause
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Clause" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ---------------------------------------------------------------- Deadlines
+  /deadlines:
+    get:
+      tags: [Deadlines]
+      summary: List my deadlines
+      operationId: listDeadlines
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - name: sort
+          in: query
+          schema: { type: string, enum: [date, -date, -createdAt], default: date }
+        - name: document
+          in: query
+          schema: { $ref: "#/components/schemas/ObjectId" }
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: needsConfirmation
+          in: query
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: A page of deadlines
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ListMeta"
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: "#/components/schemas/Deadline" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      tags: [Deadlines]
+      summary: Add a deadline to one of my documents
+      operationId: createDeadline
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateDeadlineInput" }
+            example: { document: 6650b2e1c2b3d4e5f6a7b8d0, title: آخر يوم للإخطار بعدم التجديد, date: "2027-01-31" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Deadline" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /deadlines/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      tags: [Deadlines]
+      summary: Edit or confirm a deadline
+      description: Setting `date` on a deadline that needs confirmation clears `needsConfirmation`. Changing `date` resets the reminder flags.
+      operationId: updateDeadline
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateDeadlineInput" }
+            example: { date: "2027-02-14" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Deadline" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [Deadlines]
+      summary: Delete a deadline
+      operationId: deleteDeadline
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+        "400": { $ref: "#/components/responses/InvalidId" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /deadlines/{id}/ics:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Deadlines]
+      summary: Download the deadline as a calendar file («أضف لتقويمي»)
+      operationId: getDeadlineIcs
+      responses:
+        "200":
+          description: iCalendar file with one all-day event
+          headers:
+            Content-Disposition:
+              schema: { type: string, example: 'attachment; filename="deadline.ics"' }
+          content:
+            text/calendar:
+              schema: { type: string }
+        "400": { $ref: "#/components/responses/InvalidId" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: The deadline has no date yet
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: Deadline needs a date, code: INVALID_STATE }
+
+  # ---------------------------------------------------------------- Shares
+  /documents/{id}/shares:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      tags: [Shares]
+      summary: Share a document read-only with a registered user
+      operationId: createShare
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+            example: { email: son@example.com }
+      responses:
+        "201":
+          description: Shared; the viewer gets a notification
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Share" }
+        "400":
+          description: Invalid email, or sharing with yourself
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: Cannot share with yourself, code: SHARE_SELF }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404":
+          description: Document not found, or the email is not an active user account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: No user with this email, code: USER_NOT_FOUND }
+        "409": { $ref: "#/components/responses/Duplicate" }
+    get:
+      tags: [Shares]
+      summary: Who this document is shared with
+      operationId: listDocumentShares
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: A page of shares
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ListMeta"
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: "#/components/schemas/Share" }
+        "400": { $ref: "#/components/responses/InvalidId" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /shares/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    delete:
+      tags: [Shares]
+      summary: Remove a share (by its owner or its viewer)
+      operationId: deleteShare
+      responses:
+        "200":
+          description: Removed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+        "400": { $ref: "#/components/responses/InvalidId" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /shares/with-me:
+    get:
+      tags: [Shares]
+      summary: Documents shared with me («مشارَك معي»)
+      operationId: listSharedWithMe
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: A page of shares, each with a short document summary
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ListMeta"
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: "#/components/schemas/SharedWithMe" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  # ---------------------------------------------------------------- Reviews
+  /documents/{id}/review-requests:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      tags: [Reviews]
+      summary: Request a human review of an analyzed document
+      operationId: createReviewRequest
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note: { type: string, maxLength: 500 }
+            example: { note: عايز أتأكد من بند الشرط الجزائي قبل ما أمضي }
+      responses:
+        "201":
+          description: Created with status `open`
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReviewRequest" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Document not `done`, or it already has an open or claimed request
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                exists:
+                  value: { error: A review request already exists, code: REVIEW_EXISTS }
+                state:
+                  value: { error: Document analysis is not done, code: INVALID_STATE }
+
+  /review-requests:
+    get:
+      tags: [Reviews]
+      summary: List review requests
+      description: |
+        - `user`: their own requests (`view` is ignored).
+        - `reviewer` with `view=queue`: open requests whose type is in their specialties. No document content.
+        - `reviewer` with `view=mine`: requests they claimed.
+      operationId: listReviewRequests
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - name: view
+          in: query
+          schema: { type: string, enum: [queue, mine], default: queue }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [-createdAt, createdAt], default: -createdAt }
+        - name: status
+          in: query
+          schema: { $ref: "#/components/schemas/ReviewStatus" }
+        - name: type
+          in: query
+          description: Document type key
+          schema: { type: string }
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: A page of review requests
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ListMeta"
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: "#/components/schemas/ReviewRequest" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /review-requests/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Reviews]
+      summary: One review request
+      operationId: getReviewRequest
+      responses:
+        "200":
+          description: The request
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReviewRequest" }
+        "400": { $ref: "#/components/responses/InvalidId" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Reviews]
+      summary: Reviewer claims or finishes a request
+      description: |
+        `status: claimed` — the request is `open` and its type is in the reviewer's specialties; the owner is notified.
+        `status: done` — the caller is the assigned reviewer; `correctedCount` is computed; the owner is notified.
+      operationId: updateReviewRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [claimed, done] }
+            example: { status: claimed }
+      responses:
+        "200":
+          description: Updated request
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReviewRequest" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/InvalidState" }
+
+  /review-requests/{id}/messages:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Reviews]
+      summary: Chat history
+      description: Oldest first. Marks messages from the other side as read.
+      operationId: listMessages
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: A page of messages
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ListMeta"
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: "#/components/schemas/Message" }
+        "400": { $ref: "#/components/responses/InvalidId" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      tags: [Reviews]
+      summary: Send a chat message
+      description: Validated and saved, then published as `review:message` on channel `review:<id>`.
+      operationId: sendMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, minLength: 1, maxLength: 2000 }
+            example: { text: البند الرابع معناه إن الغرامة بتتحسب من أول يوم تأخير }
+      responses:
+        "201":
+          description: Saved and published
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Message" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/InvalidState" }
+
+  # ---------------------------------------------------------------- Notifications
+  /notifications:
+    get:
+      tags: [Notifications]
+      summary: My notifications, newest first
+      operationId: listNotifications
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - name: isRead
+          in: query
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: A page of notifications plus the unread count
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ListMeta"
+                  - type: object
+                    properties:
+                      unread: { type: integer, minimum: 0 }
+                      items:
+                        type: array
+                        items: { $ref: "#/components/schemas/Notification" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+
+  /notifications/{id}/read:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      tags: [Notifications]
+      summary: Mark one notification as read
+      operationId: markNotificationRead
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Notification" }
+        "400": { $ref: "#/components/responses/InvalidId" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /notifications/read-all:
+    patch:
+      tags: [Notifications]
+      summary: Mark all my notifications as read
+      operationId: markAllNotificationsRead
+      responses:
+        "200":
+          description: Number of notifications changed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [updated]
+                properties:
+                  updated: { type: integer, minimum: 0 }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+
+  # ---------------------------------------------------------------- Realtime
+  /realtime/token:
+    get:
+      tags: [Realtime]
+      summary: Ably token request for the browser
+      description: |
+        Used as Ably `authUrl`. Capability: `subscribe` only, on `user:<ownId>` and on `review:<id>` for requests
+        where the user is the owner or the assigned reviewer. Only the server publishes.
+      operationId: getRealtimeToken
+      responses:
+        "200":
+          description: An Ably `TokenRequest` signed by the server
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AblyTokenRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+
+  # ---------------------------------------------------------------- Admin
+  /users:
+    get:
+      tags: [Admin]
+      summary: List accounts
+      operationId: listUsers
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - name: sort
+          in: query
+          schema: { type: string, enum: [-createdAt, createdAt, name, -name], default: -createdAt }
+        - name: role
+          in: query
+          schema: { $ref: "#/components/schemas/Role" }
+        - name: isActive
+          in: query
+          schema: { type: boolean }
+        - name: q
+          in: query
+          description: Search in name or email
+          schema: { type: string, maxLength: 100 }
+      responses:
+        "200":
+          description: A page of users
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ListMeta"
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: "#/components/schemas/User" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /users/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      tags: [Admin]
+      summary: Change role, specialties or active flag
+      description: Not allowed on the admin's own account.
+      operationId: updateUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateUserInput" }
+            example: { role: reviewer, specialties: [rental, employment] }
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Would remove the last active admin
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: Last active admin, code: LAST_ADMIN }
+
+  /document-types:
+    get:
+      tags: [Admin]
+      summary: List document types (public)
+      description: Everyone sees active types; the admin also sees inactive ones.
+      operationId: listDocumentTypes
+      security: [{}, { sessionCookie: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/LimitReference"
+      responses:
+        "200":
+          description: A page of document types
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ListMeta"
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: "#/components/schemas/DocumentType" }
+        "400": { $ref: "#/components/responses/Validation" }
+    post:
+      tags: [Admin]
+      summary: Create a document type
+      operationId: createDocumentType
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentTypeInput" }
+            example: { key: insurance, nameAr: تأمين, nameEn: Insurance, promptHints: ركّز على الاستثناءات ومدة المطالبة }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentType" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Duplicate" }
+
+  /document-types/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      tags: [Admin]
+      summary: Edit a document type (the key cannot change)
+      operationId: updateDocumentType
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentTypeUpdate" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentType" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [Admin]
+      summary: Delete an unused document type
+      operationId: deleteDocumentType
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+        "400": { $ref: "#/components/responses/InvalidId" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/InUse" }
+
+  /risk-categories:
+    get:
+      tags: [Admin]
+      summary: List risk categories (public)
+      description: Everyone sees active categories; the admin also sees inactive ones.
+      operationId: listRiskCategories
+      security: [{}, { sessionCookie: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/LimitReference"
+      responses:
+        "200":
+          description: A page of risk categories
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ListMeta"
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: "#/components/schemas/RiskCategory" }
+        "400": { $ref: "#/components/responses/Validation" }
+    post:
+      tags: [Admin]
+      summary: Create a risk category
+      operationId: createRiskCategory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RiskCategoryInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RiskCategory" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Duplicate" }
+
+  /risk-categories/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      tags: [Admin]
+      summary: Edit a risk category (the key cannot change)
+      operationId: updateRiskCategory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RiskCategoryUpdate" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RiskCategory" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [Admin]
+      summary: Delete an unused risk category
+      operationId: deleteRiskCategory
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+        "400": { $ref: "#/components/responses/InvalidId" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/InUse" }
+
+  # ---------------------------------------------------------------- Stats
+  /stats/overview:
+    get:
+      tags: [Stats]
+      summary: Totals for the dashboard
+      operationId: statsOverview
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: Aggregated numbers only
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatsOverview" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /stats/documents-by-type:
+    get:
+      tags: [Stats]
+      summary: Document count per type
+      operationId: statsDocumentsByType
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: One row per type
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/CountByKey" }
+              example:
+                items:
+                  - { key: rental, nameAr: إيجار, nameEn: Rental, count: 42 }
+                  - { key: court, nameAr: محاكم, nameEn: Court, count: 17 }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /stats/risk-distribution:
+    get:
+      tags: [Stats]
+      summary: Clause count per risk category and severity
+      operationId: statsRiskDistribution
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: One row per risk category
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/RiskCount" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /stats/ai-accuracy:
+    get:
+      tags: [Stats]
+      summary: Corrected-clause ratio (AI accuracy)
+      description: Over documents whose review is `done`. A clause is corrected when a reviewer edited or added it.
+      operationId: statsAiAccuracy
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: Overall ratio and one point per week
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AiAccuracy" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /stats/processing-time:
+    get:
+      tags: [Stats]
+      summary: Average analysis time
+      operationId: statsProcessingTime
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: Average and one point per week
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProcessingTime" }
+        "400": { $ref: "#/components/responses/Validation" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  # ---------------------------------------------------------------- Cron
+  /cron/reminders:
+    get:
+      tags: [Cron]
+      summary: Daily deadline reminders (Vercel Cron)
+      description: Sends email and notification 7 days and 1 day before each dated deadline, once each.
+      operationId: cronReminders
+      security:
+        - cronSecret: []
+      responses:
+        "200":
+          description: Job result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, sent]
+                properties:
+                  ok: { type: boolean, const: true }
+                  sent: { type: integer, minimum: 0 }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+
+  /cron/purge:
+    get:
+      tags: [Cron]
+      summary: Daily purge (Vercel Cron)
+      description: Deletes documents past `deleteAt` with everything linked; marks analyses stuck over 1 hour as `failed` / `TIMEOUT`.
+      operationId: cronPurge
+      security:
+        - cronSecret: []
+      responses:
+        "200":
+          description: Job result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, deleted, timedOut]
+                properties:
+                  ok: { type: boolean, const: true }
+                  deleted: { type: integer, minimum: 0 }
+                  timedOut: { type: integer, minimum: 0 }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: connect.sid
+      description: "`httpOnly`, `Secure`, `SameSite=Strict` session cookie set by `POST /auth/login`."
+    cronSecret:
+      type: http
+      scheme: bearer
+      description: "Vercel Cron sends `Authorization: Bearer <CRON_SECRET>`."
+
+  headers:
+    SetSessionCookie:
+      description: Session cookie
+      schema:
+        type: string
+        example: "connect.sid=s%3A...; Path=/; Expires=Sat, 04 Mar 2027 10:00:00 GMT; HttpOnly; Secure; SameSite=Strict"
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: MongoDB ObjectId
+      schema: { $ref: "#/components/schemas/ObjectId" }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+    LimitReference:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 50, default: 50 }
+    From:
+      name: from
+      in: query
+      description: Start date, inclusive
+      schema: { type: string, format: date }
+    To:
+      name: to
+      in: query
+      description: End date, inclusive
+      schema: { type: string, format: date }
+
+  responses:
+    Validation:
+      description: Invalid input
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            error: Validation failed
+            code: VALIDATION
+            details:
+              - { field: email, message: must be a valid email }
+    InvalidId:
+      description: Invalid id
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: Invalid id, code: INVALID_ID }
+    Unauthenticated:
+      description: Not logged in, session expired, or bad cron secret
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: Login required, code: UNAUTHENTICATED }
+    Forbidden:
+      description: Role not allowed
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: Not allowed for this role, code: FORBIDDEN }
+    NotFound:
+      description: Not found, or not yours
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: Not found, code: NOT_FOUND }
+    Duplicate:
+      description: Already exists
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: Already exists, code: DUPLICATE }
+    InvalidState:
+      description: Not allowed in the current status
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: Not allowed in the current status, code: INVALID_STATE }
+    InUse:
+      description: Still referenced; deactivate instead
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: Still in use, code: IN_USE }
+    TooLarge:
+      description: File too large or more than 5 pages
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: Maximum 5 pages, code: TOO_LARGE }
+    RateLimit:
+      description: Too many requests
+      headers:
+        Retry-After:
+          schema: { type: integer, description: Seconds to wait }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: Too many requests, code: RATE_LIMIT }
+
+  schemas:
+    # ---------- basics
+    ObjectId:
+      type: string
+      pattern: "^[a-f0-9]{24}$"
+      example: 6650b2e1c2b3d4e5f6a7b8d0
+    Role:
+      type: string
+      enum: [user, reviewer, admin]
+    Language:
+      type: string
+      enum: [ar, en]
+    RetentionDays:
+      type: integer
+      enum: [30, 90, 365]
+    Severity:
+      type: string
+      enum: [high, medium, info, none]
+    DocumentStatus:
+      type: string
+      enum: [queued, processing, done, failed]
+    Stage:
+      type: [string, "null"]
+      enum: [ocr, classify, split, score, explain, verify, save, null]
+    ReviewStatus:
+      type: string
+      enum: [open, claimed, done]
+    ErrorCode:
+      type: string
+      enum:
+        - VALIDATION
+        - INVALID_ID
+        - CONSENT_REQUIRED
+        - BAD_FILE
+        - SHARE_SELF
+        - UNAUTHENTICATED
+        - INVALID_CREDENTIALS
+        - ACCOUNT_DISABLED
+        - FORBIDDEN
+        - NOT_FOUND
+        - USER_NOT_FOUND
+        - EMAIL_TAKEN
+        - DUPLICATE
+        - ANALYSIS_RUNNING
+        - REVIEW_EXISTS
+        - INVALID_STATE
+        - IN_USE
+        - LAST_ADMIN
+        - TOO_LARGE
+        - RATE_LIMIT
+        - SERVER_ERROR
+        - DB_DOWN
+    AnalysisErrorCode:
+      type: [string, "null"]
+      enum: [OCR_FAILED, AI_FAILED, TIMEOUT, FILE_MISSING, null]
+    Error:
+      type: object
+      required: [error, code]
+      properties:
+        error: { type: string, description: English message for logs }
+        code: { $ref: "#/components/schemas/ErrorCode" }
+        details:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: { type: string }
+              message: { type: string }
+    Ok:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean, const: true }
+    ListMeta:
+      type: object
+      required: [items, page, limit, total]
+      properties:
+        items: { type: array }
+        page: { type: integer, minimum: 1 }
+        limit: { type: integer, minimum: 1, maximum: 50 }
+        total: { type: integer, minimum: 0 }
+    Timestamps:
+      type: object
+      properties:
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    Health:
+      type: object
+      required: [status, db, version]
+      properties:
+        status: { type: string, const: ok }
+        db: { type: string, const: up }
+        version: { type: string }
+
+    # ---------- accounts
+    User:
+      allOf:
+        - $ref: "#/components/schemas/Timestamps"
+        - type: object
+          required: [_id, name, email, role, isActive, language, retentionDays]
+          properties:
+            _id: { $ref: "#/components/schemas/ObjectId" }
+            name: { type: string }
+            email: { type: string, format: email }
+            role: { $ref: "#/components/schemas/Role" }
+            isActive: { type: boolean }
+            language: { $ref: "#/components/schemas/Language" }
+            retentionDays: { $ref: "#/components/schemas/RetentionDays" }
+            specialties:
+              type: array
+              description: Document type keys (reviewers)
+              items: { type: string }
+      example:
+        _id: 6650a1f0c2b3d4e5f6a7b8c9
+        name: Mona Adel
+        email: mona@example.com
+        role: user
+        isActive: true
+        language: ar
+        retentionDays: 90
+        specialties: []
+        createdAt: "2026-12-05T09:00:00.000Z"
+        updatedAt: "2026-12-05T09:00:00.000Z"
+    RegisterInput:
+      type: object
+      required: [name, email, password, language]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 80 }
+        email: { type: string, format: email, maxLength: 254 }
+        password:
+          type: string
+          minLength: 8
+          maxLength: 72
+          description: At least one letter and one digit
+        language: { $ref: "#/components/schemas/Language" }
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+    UpdateMeInput:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 2, maxLength: 80 }
+        language: { $ref: "#/components/schemas/Language" }
+        retentionDays: { $ref: "#/components/schemas/RetentionDays" }
+    UpdateUserInput:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        role: { $ref: "#/components/schemas/Role" }
+        specialties:
+          type: array
+          description: Active document type keys
+          items: { type: string }
+        isActive: { type: boolean }
+
+    # ---------- reference data
+    TypeRef:
+      type: [object, "null"]
+      required: [_id, key, nameAr, nameEn]
+      properties:
+        _id: { $ref: "#/components/schemas/ObjectId" }
+        key: { type: string }
+        nameAr: { type: string }
+        nameEn: { type: string }
+    DocumentType:
+      allOf:
+        - $ref: "#/components/schemas/Timestamps"
+        - type: object
+          required: [_id, key, nameAr, nameEn, isActive]
+          properties:
+            _id: { $ref: "#/components/schemas/ObjectId" }
+            key: { type: string, pattern: "^[a-z_]{2,30}$" }
+            nameAr: { type: string }
+            nameEn: { type: string }
+            promptHints: { type: string, description: Returned to the admin only }
+            isActive: { type: boolean }
+    DocumentTypeInput:
+      type: object
+      required: [key, nameAr, nameEn]
+      additionalProperties: false
+      properties:
+        key: { type: string, pattern: "^[a-z_]{2,30}$" }
+        nameAr: { type: string, minLength: 2, maxLength: 60 }
+        nameEn: { type: string, minLength: 2, maxLength: 60 }
+        promptHints: { type: string, maxLength: 2000 }
+        isActive: { type: boolean, default: true }
+    DocumentTypeUpdate:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        nameAr: { type: string, minLength: 2, maxLength: 60 }
+        nameEn: { type: string, minLength: 2, maxLength: 60 }
+        promptHints: { type: string, maxLength: 2000 }
+        isActive: { type: boolean }
+    RiskCategory:
+      allOf:
+        - $ref: "#/components/schemas/Timestamps"
+        - type: object
+          required: [_id, key, nameAr, nameEn, defaultSeverity, isActive]
+          properties:
+            _id: { $ref: "#/components/schemas/ObjectId" }
+            key: { type: string, pattern: "^[a-z_]{2,30}$" }
+            nameAr: { type: string }
+            nameEn: { type: string }
+            descriptionAr: { type: string }
+            descriptionEn: { type: string }
+            defaultSeverity: { type: string, enum: [high, medium, info] }
+            isActive: { type: boolean }
+      example:
+        _id: 6650a0000000000000000101
+        key: penalty_clause
+        nameAr: شرط جزائي
+        nameEn: Penalty clause
+        descriptionAr: مبلغ ثابت تدفعه لو خالفت التزام في العقد
+        descriptionEn: A fixed amount you pay if you break an obligation in the contract
+        defaultSeverity: high
+        isActive: true
+    RiskCategoryInput:
+      type: object
+      required: [key, nameAr, nameEn]
+      additionalProperties: false
+      properties:
+        key: { type: string, pattern: "^[a-z_]{2,30}$" }
+        nameAr: { type: string, minLength: 2, maxLength: 60 }
+        nameEn: { type: string, minLength: 2, maxLength: 60 }
+        descriptionAr: { type: string, maxLength: 500 }
+        descriptionEn: { type: string, maxLength: 500 }
+        defaultSeverity: { type: string, enum: [high, medium, info], default: medium }
+        isActive: { type: boolean, default: true }
+    RiskCategoryUpdate:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        nameAr: { type: string, minLength: 2, maxLength: 60 }
+        nameEn: { type: string, minLength: 2, maxLength: 60 }
+        descriptionAr: { type: string, maxLength: 500 }
+        descriptionEn: { type: string, maxLength: 500 }
+        defaultSeverity: { type: string, enum: [high, medium, info] }
+        isActive: { type: boolean }
+
+    # ---------- uploads and documents
+    UploadSignature:
+      type: object
+      required: [uploadUrl, api_key, timestamp, signature, folder, type, allowed_formats]
+      properties:
+        uploadUrl: { type: string, format: uri, example: "https://api.cloudinary.com/v1_1/democloud/image/upload" }
+        api_key: { type: string, description: Public Cloudinary key (not the secret) }
+        timestamp: { type: integer }
+        signature: { type: string }
+        folder: { type: string, example: docs/6650a1f0c2b3d4e5f6a7b8c9 }
+        type: { type: string, const: authenticated }
+        allowed_formats: { type: string, const: "jpg,png,pdf" }
+    CreateDocumentInput:
+      type: object
+      required: [title, files, consent]
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        files:
+          type: array
+          minItems: 1
+          maxItems: 5
+          description: Cloudinary public ids returned by the direct upload, in page order. Images or one PDF.
+          items: { type: string, maxLength: 200 }
+        consent:
+          type: boolean
+          const: true
+          description: «النص بعد إخفاء الأرقام الشخصية بيتبعت لخدمة Google»
+        retentionDays: { $ref: "#/components/schemas/RetentionDays" }
+    UpdateDocumentInput:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        type: { type: string, description: Active document type key; clears typeNeedsConfirmation }
+        retentionDays: { $ref: "#/components/schemas/RetentionDays" }
+    DocumentSummary:
+      type: object
+      required: [_id, title, status, percent, language, pageCount, createdAt, deleteAt]
+      properties:
+        _id: { $ref: "#/components/schemas/ObjectId" }
+        title: { type: string }
+        type: { $ref: "#/components/schemas/TypeRef" }
+        typeNeedsConfirmation: { type: boolean }
+        status: { $ref: "#/components/schemas/DocumentStatus" }
+        stage: { $ref: "#/components/schemas/Stage" }
+        percent: { type: integer, minimum: 0, maximum: 100 }
+        errorCode: { $ref: "#/components/schemas/AnalysisErrorCode" }
+        highestSeverity:
+          type: [string, "null"]
+          enum: [high, medium, info, none, null]
+        language: { $ref: "#/components/schemas/Language" }
+        pageCount: { type: integer, minimum: 1, maximum: 5 }
+        retentionDays: { $ref: "#/components/schemas/RetentionDays" }
+        createdAt: { type: string, format: date-time }
+        deleteAt: { type: string, format: date-time }
+    Box:
+      type: [object, "null"]
+      required: [x, y, w, h]
+      description: Rectangle in page pixels
+      properties:
+        x: { type: number }
+        y: { type: number }
+        w: { type: number }
+        h: { type: number }
+    Line:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string }
+        box: { $ref: "#/components/schemas/Box" }
+    Page:
+      type: object
+      required: [number, source, lines]
+      description: Cloudinary ids are never returned; the image comes from GET /documents/{id}/pages/{n}.
+      properties:
+        number: { type: integer, minimum: 1, maximum: 5 }
+        width: { type: integer }
+        height: { type: integer }
+        source: { type: string, enum: [pdf_text, ocr, gemini], description: "`gemini` pages have no boxes" }
+        confidence: { type: [number, "null"], minimum: 0, maximum: 100 }
+        lines:
+          type: array
+          items: { $ref: "#/components/schemas/Line" }
+    CategoryRef:
+      type: object
+      required: [_id, key, nameAr, nameEn]
+      properties:
+        _id: { $ref: "#/components/schemas/ObjectId" }
+        key: { type: string }
+        nameAr: { type: string }
+        nameEn: { type: string }
+    Clause:
+      type: object
+      required: [_id, document, order, key, text, page, severity, categories, uncertain, source]
+      properties:
+        _id: { $ref: "#/components/schemas/ObjectId" }
+        document: { $ref: "#/components/schemas/ObjectId" }
+        order: { type: integer, minimum: 1 }
+        key: { type: string, pattern: "^c\\d+$", example: c4 }
+        text: { type: string, description: Original clause text after redaction }
+        page: { type: integer, minimum: 1 }
+        lineStart: { type: [integer, "null"] }
+        lineEnd: { type: [integer, "null"] }
+        plain: { type: string, description: «يعني إيه» }
+        whyRisky: { type: string, description: «ليه خطير» }
+        whatToDo: { type: string, description: «تعمل إيه» }
+        categories:
+          type: array
+          items: { $ref: "#/components/schemas/CategoryRef" }
+        severity: { $ref: "#/components/schemas/Severity" }
+        uncertain: { type: boolean, description: "Shown grey «غير مؤكد», never red" }
+        source: { type: string, enum: [ai, reviewer] }
+        corrected: { type: boolean, description: Edited or added by a reviewer }
+      example:
+        _id: 6650b2e1c2b3d4e5f6a7b8e3
+        document: 6650b2e1c2b3d4e5f6a7b8d0
+        order: 4
+        key: c4
+        text: "البند الرابع: إذا تأخر المستأجر عن سداد الأجرة لمدة خمسة عشر يومًا يلتزم بدفع مبلغ خمسمائة جنيه كتعويض اتفاقي..."
+        page: 1
+        lineStart: 18
+        lineEnd: 21
+        plain: لو اتأخرت في الإيجار أسبوعين، هتدفع 500 جنيه غرامة من غير ما المالك يثبت أي ضرر.
+        whyRisky: المبلغ ثابت ومش مرتبط بمدة التأخير، وكمان بيدي المالك حق يفسخ العقد.
+        whatToDo: اطلب إن الغرامة تبقى نسبة صغيرة عن كل يوم تأخير، أو مدة سماح أطول.
+        categories:
+          - { _id: 6650a0000000000000000101, key: penalty_clause, nameAr: شرط جزائي, nameEn: Penalty clause }
+          - { _id: 6650a0000000000000000104, key: late_fee, nameAr: غرامة تأخير, nameEn: Late fee }
+        severity: high
+        uncertain: false
+        source: ai
+        corrected: false
+    AddClauseInput:
+      type: object
+      required: [text, page, severity]
+      additionalProperties: false
+      properties:
+        text: { type: string, minLength: 3, maxLength: 5000 }
+        page: { type: integer, minimum: 1, maximum: 5 }
+        lineStart: { type: integer, minimum: 0 }
+        lineEnd: { type: integer, minimum: 0 }
+        plain: { type: string, maxLength: 2000 }
+        whyRisky: { type: string, maxLength: 2000 }
+        whatToDo: { type: string, maxLength: 2000 }
+        categories:
+          type: array
+          description: Risk category keys
+          items: { type: string }
+        severity: { $ref: "#/components/schemas/Severity" }
+    UpdateClauseInput:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        plain: { type: string, maxLength: 2000 }
+        whyRisky: { type: string, maxLength: 2000 }
+        whatToDo: { type: string, maxLength: 2000 }
+        categories:
+          type: array
+          description: Risk category keys
+          items: { type: string }
+        severity: { $ref: "#/components/schemas/Severity" }
+        uncertain: { type: boolean }
+    DocumentDetail:
+      allOf:
+        - $ref: "#/components/schemas/DocumentSummary"
+        - type: object
+          required: [access, pages, clauses, deadlines, obligations, summary]
+          properties:
+            access:
+              type: string
+              enum: [owner, viewer, reviewer]
+              description: How the caller reaches this document; the client hides edit actions for viewer
+            summary: { type: string }
+            obligations:
+              type: array
+              items: { type: string }
+            pages:
+              type: array
+              items: { $ref: "#/components/schemas/Page" }
+            clauses:
+              type: array
+              items: { $ref: "#/components/schemas/Clause" }
+            deadlines:
+              type: array
+              description: Empty for viewers and reviewers
+              items: { $ref: "#/components/schemas/Deadline" }
+            reviewRequest:
+              description: The latest review request, or null
+              oneOf:
+                - $ref: "#/components/schemas/ReviewRequest"
+                - type: "null"
+            processingMs: { type: [integer, "null"] }
+    Answer:
+      type: object
+      required: [found, answer, clauseId, clauseKey]
+      properties:
+        found: { type: boolean }
+        answer: { type: [string, "null"], description: In the user's language; null when found is false }
+        clauseId: { oneOf: [{ $ref: "#/components/schemas/ObjectId" }, { type: "null" }] }
+        clauseKey: { type: [string, "null"] }
+
+    # ---------- deadlines and shares
+    Deadline:
+      type: object
+      required: [_id, document, title, date, needsConfirmation, source]
+      properties:
+        _id: { $ref: "#/components/schemas/ObjectId" }
+        document: { $ref: "#/components/schemas/ObjectId" }
+        documentTitle: { type: string }
+        clause: { oneOf: [{ $ref: "#/components/schemas/ObjectId" }, { type: "null" }] }
+        title: { type: string }
+        date: { type: [string, "null"], format: date }
+        relativeText: { type: [string, "null"] }
+        needsConfirmation: { type: boolean }
+        source: { type: string, enum: [ai, user] }
+        createdAt: { type: string, format: date-time }
+      example:
+        _id: 6650b2e1c2b3d4e5f6a7b8f1
+        document: 6650b2e1c2b3d4e5f6a7b8d0
+        documentTitle: عقد إيجار الشقة
+        clause: 6650b2e1c2b3d4e5f6a7b8e7
+        title: آخر يوم للإخطار بعدم التجديد
+        date: "2027-01-31"
+        relativeText: قبل انتهاء المدة بشهرين على الأقل
+        needsConfirmation: false
+        source: ai
+        createdAt: "2026-12-05T10:01:12.000Z"
+    CreateDeadlineInput:
+      type: object
+      required: [document, title, date]
+      additionalProperties: false
+      properties:
+        document: { $ref: "#/components/schemas/ObjectId" }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        date: { type: string, format: date }
+    UpdateDeadlineInput:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        date: { type: string, format: date }
+    Share:
+      type: object
+      required: [_id, document, viewer, createdAt]
+      properties:
+        _id: { $ref: "#/components/schemas/ObjectId" }
+        document: { $ref: "#/components/schemas/ObjectId" }
+        viewer:
+          type: object
+          required: [_id, name, email]
+          properties:
+            _id: { $ref: "#/components/schemas/ObjectId" }
+            name: { type: string }
+            email: { type: string, format: email }
+        createdAt: { type: string, format: date-time }
+    SharedWithMe:
+      type: object
+      required: [_id, owner, document, createdAt]
+      properties:
+        _id: { $ref: "#/components/schemas/ObjectId" }
+        owner:
+          type: object
+          required: [_id, name]
+          properties:
+            _id: { $ref: "#/components/schemas/ObjectId" }
+            name: { type: string }
+        document: { $ref: "#/components/schemas/DocumentSummary" }
+        createdAt: { type: string, format: date-time }
+
+    # ---------- reviews, messages, notifications
+    ReviewRequest:
+      type: object
+      required: [_id, document, type, status, pageCount, createdAt]
+      description: Queue items for an unassigned reviewer contain no document content (no title, no text).
+      properties:
+        _id: { $ref: "#/components/schemas/ObjectId" }
+        document: { $ref: "#/components/schemas/ObjectId" }
+        documentTitle: { type: string, description: Only for the owner and the assigned reviewer }
+        user:
+          type: object
+          description: The owner's name; only for the assigned reviewer
+          properties:
+            _id: { $ref: "#/components/schemas/ObjectId" }
+            name: { type: string }
+        reviewer:
+          description: null until claimed
+          oneOf:
+            - type: object
+              required: [_id, name]
+              properties:
+                _id: { $ref: "#/components/schemas/ObjectId" }
+                name: { type: string }
+            - type: "null"
+        type: { $ref: "#/components/schemas/TypeRef" }
+        status: { $ref: "#/components/schemas/ReviewStatus" }
+        note: { type: string }
+        pageCount: { type: integer, minimum: 1, maximum: 5 }
+        correctedCount: { type: integer, minimum: 0 }
+        claimedAt: { type: [string, "null"], format: date-time }
+        doneAt: { type: [string, "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+    Message:
+      type: object
+      required: [_id, reviewRequest, sender, text, createdAt]
+      properties:
+        _id: { $ref: "#/components/schemas/ObjectId" }
+        reviewRequest: { $ref: "#/components/schemas/ObjectId" }
+        sender:
+          type: object
+          required: [_id, name, role]
+          properties:
+            _id: { $ref: "#/components/schemas/ObjectId" }
+            name: { type: string }
+            role: { $ref: "#/components/schemas/Role" }
+        text: { type: string }
+        readAt: { type: [string, "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+    Notification:
+      type: object
+      required: [_id, type, params, link, isRead, createdAt]
+      properties:
+        _id: { $ref: "#/components/schemas/ObjectId" }
+        type:
+          type: string
+          enum: [analysis_done, analysis_failed, deadline_reminder, document_shared, review_claimed, review_message, review_done]
+        params:
+          type: object
+          description: Values for t("notifications.<type>", params)
+          additionalProperties: true
+        link: { type: string, example: /documents/6650b2e1c2b3d4e5f6a7b8d0 }
+        isRead: { type: boolean }
+        createdAt: { type: string, format: date-time }
+      example:
+        _id: 6650b2e1c2b3d4e5f6a7b901
+        type: deadline_reminder
+        params: { title: آخر يوم للإخطار بعدم التجديد, days: 7 }
+        link: /deadlines
+        isRead: false
+        createdAt: "2027-01-24T05:00:03.000Z"
+    AblyTokenRequest:
+      type: object
+      required: [keyName, timestamp, nonce, mac, capability]
+      properties:
+        keyName: { type: string }
+        ttl: { type: integer }
+        timestamp: { type: integer }
+        nonce: { type: string }
+        mac: { type: string }
+        clientId: { type: string }
+        capability:
+          type: string
+          example: '{"user:6650a1f0c2b3d4e5f6a7b8c9":["subscribe"],"review:6650b2e1c2b3d4e5f6a7b8aa":["subscribe"]}'
+
+    # ---------- stats
+    StatsOverview:
+      type: object
+      required: [users, reviewers, documents, documentsDone, documentsFailed, openReviews]
+      properties:
+        users: { type: integer }
+        reviewers: { type: integer }
+        documents: { type: integer }
+        documentsDone: { type: integer }
+        documentsFailed: { type: integer }
+        openReviews: { type: integer }
+    CountByKey:
+      type: object
+      required: [key, nameAr, nameEn, count]
+      properties:
+        key: { type: string }
+        nameAr: { type: string }
+        nameEn: { type: string }
+        count: { type: integer, minimum: 0 }
+    RiskCount:
+      type: object
+      required: [key, nameAr, nameEn, high, medium, info]
+      properties:
+        key: { type: string }
+        nameAr: { type: string }
+        nameEn: { type: string }
+        high: { type: integer, minimum: 0 }
+        medium: { type: integer, minimum: 0 }
+        info: { type: integer, minimum: 0 }
+    AiAccuracy:
+      type: object
+      required: [reviewedDocuments, clauses, corrected, correctedRatio, weekly]
+      properties:
+        reviewedDocuments: { type: integer, minimum: 0 }
+        clauses: { type: integer, minimum: 0 }
+        corrected: { type: integer, minimum: 0 }
+        correctedRatio: { type: number, minimum: 0, maximum: 1 }
+        weekly:
+          type: array
+          items:
+            type: object
+            required: [weekStart, correctedRatio]
+            properties:
+              weekStart: { type: string, format: date }
+              correctedRatio: { type: number, minimum: 0, maximum: 1 }
+    ProcessingTime:
+      type: object
+      required: [documents, averageMs, weekly]
+      properties:
+        documents: { type: integer, minimum: 0 }
+        averageMs: { type: number, minimum: 0 }
+        weekly:
+          type: array
+          items:
+            type: object
+            required: [weekStart, averageMs]
+            properties:
+              weekStart: { type: string, format: date }
+              averageMs: { type: number, minimum: 0 }
