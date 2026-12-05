@@ -24,7 +24,7 @@
 
 | المرحلة | الاسم | التسليم | الحالة |
 |---|---|---|---|
-| 0 | التجهيز والحسابات وإثبات الاستضافة | — | جارية: `P0-01` إلى `P0-04` منتهية، والجزء المحلي من `P0-08` منتهٍ، وجزء `Vercel` ينتظر `P0-06` |
+| 0 | التجهيز والحسابات وإثبات الاستضافة | — | جارية: `P0-01` إلى `P0-05` و`P0-07` و`P0-08` منتهية، و`P0-06` ينتظر `Gemini` و`Brevo` و`Hugging Face` |
 | 1 | التوثيق والتصميم | M1 | لم تبدأ |
 | 2 | أساس السيرفر وقاعدة البيانات والدخول | M2 | لم تبدأ |
 | 3 | الداتا والتصنيف وتدريب النموذجين | M3 (مسار موازٍ) | الداتا الخام جاهزة |
@@ -164,7 +164,7 @@ fnm exec --using=22 -- cmd /c "cd client && npm run lint && npm test && npm run 
 | السيرفر | `Node.js 22` + `Express 5`، منشور كدالة `Vercel` واحدة في منطقة `fra1` |
 | القاعدة | `MongoDB Atlas M0` في فرانكفورت + `Mongoose` + `migrate-mongo` |
 | الجلسات | `express-session` + `connect-mongo` |
-| الوقت الحقيقي | `Ably`: تقدم التحليل، والإشعارات، ومحادثة المراجعة |
+| الوقت الحقيقي | `Ably`: تقدم التحليل، والإشعارات، ومحادثة المراجعة. المكتبات: `@ably/pubsub-server` (`createHttpClient`) في السيرفر، و`@ably/pubsub-device` (`createClient`) في المتصفح، لأن حسابات `Ably` الجديدة بترفض مكتبة `ably` القديمة (اكتشفناها في `P0-08`) |
 | الشغل في الخلفية | `waitUntil` (التحليل بعد رد 202)، و`Vercel Cron` (تذكيرات يومية وحذف يومي) |
 | تخزين الملفات | `Cloudinary` بنوع `authenticated`، ورفع مباشر موقّع، والصفحات لا تُعرض إلا عن طريق الـ`API` بتاعنا بعد التأكد من الملكية، وتحويلات للتصغير والرمادي وصور صفحات الـ`PDF` |
 | قراءة النص | `tesseract.js` مع ملف العربي مرفق، و`Gemini` احتياطي تحت ثقة 70% |
@@ -181,9 +181,9 @@ fnm exec --using=22 -- cmd /c "cd client && npm run lint && npm test && npm run 
 
 | المكان | المكتبات |
 |---|---|
-| السيرفر | `express` `mongoose` `dotenv` `bcryptjs` `express-session` `connect-mongo` `cors` `helmet` `cloudinary` `ably` `@vercel/functions` `tesseract.js` `unpdf` `@google/genai` `@huggingface/transformers` `nodemailer` `swagger-ui-express` `yaml` |
+| السيرفر | `express` `mongoose` `dotenv` `bcryptjs` `express-session` `connect-mongo` `cors` `helmet` `cloudinary` `@ably/pubsub-server` `@vercel/functions` `tesseract.js` `unpdf` `@google/genai` `@huggingface/transformers` `nodemailer` `swagger-ui-express` `yaml` |
 | أدوات تطوير السيرفر | `nodemon` `jest` `supertest` `mongodb-memory-server` `migrate-mongo` `eslint` `prettier` |
-| الواجهة | `react` `react-dom` `react-router-dom` `ably` `recharts` |
+| الواجهة | `react` `react-dom` `react-router-dom` `@ably/pubsub-device` `recharts` |
 | أدوات تطوير الواجهة | `vite` `@vitejs/plugin-react` `vitest` `@testing-library/react` `@testing-library/user-event` `jsdom` `@playwright/test` `eslint` `prettier` |
 | داخل `CI` فقط | أداة `vercel` (إصدار مثبت، تُشغّل بـ`npx` داخل الملفات) |
 | التدريب (`Python` في `Colab` أو بيئة محلية) | `scikit-learn` `transformers` `datasets` `optimum[onnxruntime]` `pandas` |
@@ -395,10 +395,10 @@ SEED_ADMIN_EMAIL SEED_REVIEWER_EMAIL SEED_USER_EMAIL SEED_PASSWORD
 - [x] `P0-02` ملف `.nvmrc` قيمته `22`، ومعه `.editorconfig`، وحقل `"engines": { "node": ">=22 <23" }` في كل `package.json` (موجود في `spike/`، والمهمتان `P2-01` و`P5-01` تضيفانه في `server/` و`client/`).
 - [x] `P0-03` ملف `CLAUDE.md` يشير إلى `PLAN.en.md`، وفيه قواعد التواصل والبساطة.
 - [x] `P0-04` تحديث قسم «الربط» في `IDEA.md` حسب 3.1، بالعربي وبنفس أسلوب الملف.
-- [ ] `P0-05` كل عضو: `Node 22` عن طريق `fnm`، و`Git`، ومحرر كود. الفحص: الأمر `node -v` يطبع 22. (جهاز المستخدم جاهز: `Node 22.23.5` عن طريق `fnm`، و`Git 2.56`، و`gh` مسجل دخول. باقي الأعضاء لسه.)
+- [x] `P0-05` كل عضو: `Node 22` عن طريق `fnm`، و`Git`، ومحرر كود. الفحص: الأمر `node -v` يطبع 22. (جهاز المستخدم جاهز: `Node 22.23.5` عن طريق `fnm`، و`Git 2.56`، و`gh` مسجل دخول. باقي الأعضاء مش بنتابعهم هنا، باختيار المستخدم.)
 - [ ] `P0-06` حسابات مجانية بدون بطاقة: `MongoDB Atlas` (مجموعة `M0` واحدة في فرانكفورت فيها قاعدتان `staging` و`prod`)، و`Cloudinary`، ومفتاح `Gemini`، و`Brevo`، و`Vercel`، و`Ably`، و`Hugging Face`. **المستخدم ينشئ الحسابات ويضع المفاتيح في `.env` ومتغيرات `Vercel` وأسرار `GitHub` فقط.**
-- [ ] `P0-07` مستودع على `GitHub`، وحماية الفرع `main` (طلب دمج + نجاح فحص `ci`)، وإضافة الدكتور كمتعاون قبل التسليم النهائي. الحالة: اتعمل مستودع خاص `Mohamed-Ismail-00/iqra-li`، واترفع الفرعين `main` و`spike/hosting`. حماية `main` رجعت 403: `GitHub` محتاج `Pro` (مجاني مع `GitHub Student Developer Pack`) أو مستودع عام. فحص `ci` بيتضاف للقاعدة في `P2-23`.
-- [ ] `P0-08` **إثبات الاستضافة (نكمل أو لا)** على فرع تجريبي `spike/hosting` منشور كنسخة معاينة على `Vercel`. نثبت كل بند ونقيس وقته، ونكتب الأرقام في `docs/decisions.md`:
+- [x] `P0-07` مستودع على `GitHub`، وحماية الفرع `main` (طلب دمج + نجاح فحص `ci`)، وإضافة الدكتور كمتعاون قبل التسليم النهائي. الحالة: مستودع عام https://github.com/Mohamed-Ismail-00/iqra-li (العام كان اختيار المستخدم، لأن الخاص محتاج `GitHub Pro` عشان حماية الفروع). الفرع `main` محمي: طلب دمج بمراجعة واحدة موافقة، والمراجعات القديمة تسقط بعد أي تعديل جديد، ومفيش `push --force` ولا حذف. فحص `ci` بيتضاف للقاعدة في `P2-23`. الدكتور بيتضاف كمتعاون قبل التسليم النهائي.
+- [x] `P0-08` **إثبات الاستضافة (نكمل أو لا)** على فرع تجريبي `spike/hosting` منشور كنسخة معاينة على `Vercel`. نثبت كل بند ونقيس وقته، ونكتب الأرقام في `docs/decisions.md`:
   1. دالة `Express` ترد وتتصل بـ`Atlas`، وزمن أول تشغيل.
   2. كوكي الجلسة يفضل بين الطلبات (`httpOnly` و`secure`).
   3. `waitUntil` يكمّل مهمة مدتها 60 ثانية بعد رد 202.
@@ -518,7 +518,7 @@ SEED_ADMIN_EMAIL SEED_REVIEWER_EMAIL SEED_USER_EMAIL SEED_PASSWORD
 #### 2.5 الاختبارات والنشر التجريبي
 
 - [ ] `P2-20` اختبارات تكامل (15 في هذه المرحلة): التسجيل 201، والبريد المكرر 409، وكلمة المرور الغلط 401، والدخول يضع كوكي `httpOnly`، و`me` بجلسة 200 وبدونها 401، والخروج ثم `me` يرجع 401، والمستخدم على مسار الأدمن 403، ومستند مستخدم آخر 404، والمعرّف غير الصالح 400 بكود `INVALID_ID`، و`health` يرجع 200، وشكل القائمة بصفحات، والفلترة بالنوع، وإنشاء نوع بدون اسم 400، وحذف المستند يحذف بنوده، وحد الدخول 429.
-- [ ] `P2-21` ملف `vercel.json` وملف `api/index.js`: بناء الواجهة في `client/dist`، وتوجيه `/api/*` للدالة وأي شيء آخر لـ`index.html`، و`regions: ["fra1"]`، و`maxDuration: 300`، و`includeFiles` لملف العربي و`tesseract.js-core` ونسخة `Linux x64` بس من `onnxruntime-node`، و`excludeFiles` لـ`onnxruntime-web` وباقي الأنظمة (نسخة `Node` مش بتحمّلهم أصلًا، وده بيخلي الدالة أقل بكتير من 250 ميجا، اكتشفناه في `P0-08`)، و`git.deploymentEnabled: false` (النشر فقط عن طريق `GitHub Actions`).
+- [ ] `P2-21` ملف `vercel.json` وملف `api/index.js`: بناء الواجهة في `client/dist`، وتوجيه `/api/*` للدالة وأي شيء آخر لـ`index.html`، و`regions: ["fra1"]`، و`maxDuration: 300`، و`includeFiles` لملف العربي و`tesseract.js-core` ونسخة `Linux x64` بس من `onnxruntime-node`، و`excludeFiles` لـ`onnxruntime-web` وباقي الأنظمة (نسخة `Node` مش بتحمّلهم أصلًا. قسنا في `P0-08` الدالة المنشورة مع النموذج ب: 270 ميجا، واتبنت واشتغلت. لو بناء بعد كده اترفض بسبب الحجم نحط `CLAUSE_MODEL=off`، بموافقة المستخدم)، و`git.deploymentEnabled: false` (النشر فقط عن طريق `GitHub Actions`).
 - [ ] `P2-22` بيئة `staging` هي بيئة المعاينة في `Vercel` مع قاعدة `staging` في `Atlas` (المستخدم يضبط المتغيرات لكل بيئة)، وتشغيل الـ`migrations` والـ`seed` عليها.
 - [ ] `P2-23` ملف `ci.yml`: التثبيت، والـ`lint`، والاختبارات، و`gitleaks`، و`npm audit --audit-level=high` على كل `PR` و`push`، وفحص إلزامي على `main`.
 
