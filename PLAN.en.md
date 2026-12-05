@@ -164,7 +164,7 @@ ML notebooks (on a copy):
 | Server | Node.js 22 + Express 5, deployed as one Vercel function (region `fra1`) |
 | Database | MongoDB Atlas M0 (Frankfurt) + Mongoose + migrate-mongo |
 | Sessions | express-session + connect-mongo |
-| Real time | Ably: analysis progress, notifications, review chat |
+| Real time | Ably: analysis progress, notifications, review chat. Packages: `@ably/pubsub-server` (`createHttpClient`) on the server and `@ably/pubsub-device` (`createClient`) in the browser; new Ably accounts reject the old `ably` package (found in `P0-08`) |
 | Background work | `waitUntil` (analysis after the 202 response); Vercel Cron (daily reminders, daily purge) |
 | File storage | Cloudinary, `authenticated` type, direct signed upload, pages served only through our API after an ownership check, transformations for resize/grayscale/PDF page images |
 | OCR | `tesseract.js` with Arabic data bundled; Gemini fallback under 70% confidence |
@@ -181,9 +181,9 @@ ML notebooks (on a copy):
 
 | Place | Libraries |
 |---|---|
-| Server | `express` `mongoose` `dotenv` `bcryptjs` `express-session` `connect-mongo` `cors` `helmet` `cloudinary` `ably` `@vercel/functions` `tesseract.js` `unpdf` `@google/genai` `@huggingface/transformers` `nodemailer` `swagger-ui-express` `yaml` |
+| Server | `express` `mongoose` `dotenv` `bcryptjs` `express-session` `connect-mongo` `cors` `helmet` `cloudinary` `@ably/pubsub-server` `@vercel/functions` `tesseract.js` `unpdf` `@google/genai` `@huggingface/transformers` `nodemailer` `swagger-ui-express` `yaml` |
 | Server dev | `nodemon` `jest` `supertest` `mongodb-memory-server` `migrate-mongo` `eslint` `prettier` |
-| Client | `react` `react-dom` `react-router-dom` `ably` `recharts` |
+| Client | `react` `react-dom` `react-router-dom` `@ably/pubsub-device` `recharts` |
 | Client dev | `vite` `@vitejs/plugin-react` `vitest` `@testing-library/react` `@testing-library/user-event` `jsdom` `@playwright/test` `eslint` `prettier` |
 | CI only | `vercel` CLI (pinned version, run with `npx` in workflows) |
 | ML (Python, Colab/venv) | `scikit-learn` `transformers` `datasets` `optimum[onnxruntime]` `pandas` |

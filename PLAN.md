@@ -164,7 +164,7 @@ fnm exec --using=22 -- cmd /c "cd client && npm run lint && npm test && npm run 
 | السيرفر | `Node.js 22` + `Express 5`، منشور كدالة `Vercel` واحدة في منطقة `fra1` |
 | القاعدة | `MongoDB Atlas M0` في فرانكفورت + `Mongoose` + `migrate-mongo` |
 | الجلسات | `express-session` + `connect-mongo` |
-| الوقت الحقيقي | `Ably`: تقدم التحليل، والإشعارات، ومحادثة المراجعة |
+| الوقت الحقيقي | `Ably`: تقدم التحليل، والإشعارات، ومحادثة المراجعة. المكتبات: `@ably/pubsub-server` (`createHttpClient`) في السيرفر، و`@ably/pubsub-device` (`createClient`) في المتصفح، لأن حسابات `Ably` الجديدة بترفض مكتبة `ably` القديمة (اكتشفناها في `P0-08`) |
 | الشغل في الخلفية | `waitUntil` (التحليل بعد رد 202)، و`Vercel Cron` (تذكيرات يومية وحذف يومي) |
 | تخزين الملفات | `Cloudinary` بنوع `authenticated`، ورفع مباشر موقّع، والصفحات لا تُعرض إلا عن طريق الـ`API` بتاعنا بعد التأكد من الملكية، وتحويلات للتصغير والرمادي وصور صفحات الـ`PDF` |
 | قراءة النص | `tesseract.js` مع ملف العربي مرفق، و`Gemini` احتياطي تحت ثقة 70% |
@@ -181,9 +181,9 @@ fnm exec --using=22 -- cmd /c "cd client && npm run lint && npm test && npm run 
 
 | المكان | المكتبات |
 |---|---|
-| السيرفر | `express` `mongoose` `dotenv` `bcryptjs` `express-session` `connect-mongo` `cors` `helmet` `cloudinary` `ably` `@vercel/functions` `tesseract.js` `unpdf` `@google/genai` `@huggingface/transformers` `nodemailer` `swagger-ui-express` `yaml` |
+| السيرفر | `express` `mongoose` `dotenv` `bcryptjs` `express-session` `connect-mongo` `cors` `helmet` `cloudinary` `@ably/pubsub-server` `@vercel/functions` `tesseract.js` `unpdf` `@google/genai` `@huggingface/transformers` `nodemailer` `swagger-ui-express` `yaml` |
 | أدوات تطوير السيرفر | `nodemon` `jest` `supertest` `mongodb-memory-server` `migrate-mongo` `eslint` `prettier` |
-| الواجهة | `react` `react-dom` `react-router-dom` `ably` `recharts` |
+| الواجهة | `react` `react-dom` `react-router-dom` `@ably/pubsub-device` `recharts` |
 | أدوات تطوير الواجهة | `vite` `@vitejs/plugin-react` `vitest` `@testing-library/react` `@testing-library/user-event` `jsdom` `@playwright/test` `eslint` `prettier` |
 | داخل `CI` فقط | أداة `vercel` (إصدار مثبت، تُشغّل بـ`npx` داخل الملفات) |
 | التدريب (`Python` في `Colab` أو بيئة محلية) | `scikit-learn` `transformers` `datasets` `optimum[onnxruntime]` `pandas` |
