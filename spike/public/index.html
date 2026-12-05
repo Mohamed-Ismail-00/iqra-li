@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P0-08 hosting spike</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #0e0e0e; }
+    section { border-top: 1px solid #ccc; padding: 0.75rem 0; }
+    button { font: inherit; padding: 0.4rem 0.8rem; margin: 0.2rem 0.4rem 0.2rem 0; }
+    pre { background: #f4f4f2; padding: 1rem; white-space: pre-wrap; max-height: 30rem; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>P0-08 hosting spike</h1>
+  <p>Throwaway page. Run the items in order and copy the log into <code>docs/decisions.md</code>.</p>
+
+  <section>
+    <h2>1. Health and cold start</h2>
+    <button id="health">GET /api/health</button>
+  </section>
+  <section>
+    <h2>2. Session cookie</h2>
+    <button id="login">Log in</button>
+    <button id="session">Check session (run 3 times)</button>
+  </section>
+  <section>
+    <h2>3. Background task (waitUntil)</h2>
+    <button id="job">Start job</button>
+    <button id="jobStatus">Job status</button>
+  </section>
+  <section>
+    <h2>4. Realtime (Ably)</h2>
+    <button id="connect">Connect</button>
+    <button id="ping">Ping</button>
+  </section>
+  <section>
+    <h2>5. Cloudinary upload and PDF page</h2>
+    <label>File (PDF, JPG or PNG) <input id="file" type="file" accept=".pdf,.jpg,.jpeg,.png"></label>
+    <button id="upload">Upload</button>
+    <label>Page <input id="page" type="number" min="1" value="2" style="width: 4rem"></label>
+    <button id="probe">Probe page</button>
+  </section>
+  <section>
+    <h2>6. OCR (tesseract.js)</h2>
+    <button id="ocr">Read page</button>
+  </section>
+  <section>
+    <h2>7. Cron</h2>
+    <button id="cron">List cron hits</button>
+  </section>
+  <section>
+    <h2>8. Model in the function</h2>
+    <button id="model">Run model</button>
+  </section>
+
+  <pre id="log" aria-live="polite"></pre>
+
+  <script src="https://cdn.ably.com/lib/ably.min-2.js"></script>
+  <script src="spike.js"></script>
+</body>
+</html>

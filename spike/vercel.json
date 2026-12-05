@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 300,
+      "includeFiles": "{tessdata/**,node_modules/tesseract.js/src/**,node_modules/tesseract.js-core/**,node_modules/onnxruntime-node/package.json,node_modules/onnxruntime-node/dist/**,node_modules/onnxruntime-node/bin/napi-v6/linux/x64/**,node_modules/onnxruntime-common/**}",
+      "excludeFiles": "{node_modules/onnxruntime-web/**,node_modules/onnxruntime-node/bin/napi-v6/darwin/**,node_modules/onnxruntime-node/bin/napi-v6/win32/**,node_modules/onnxruntime-node/bin/napi-v6/linux/arm64/**}"
+    }
+  },
+  "rewrites": [{ "source": "/api/(.*)", "destination": "/api" }],
+  "crons": [{ "path": "/api/cron/spike", "schedule": "0 5 * * *" }],
+  "git": { "deploymentEnabled": false }
+}

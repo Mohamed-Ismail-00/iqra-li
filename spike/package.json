@@ -1,0 +1,29 @@
+{
+  "name": "iqra-li-hosting-spike",
+  "private": true,
+  "description": "P0-08 throwaway hosting proof for Vercel (go / no-go). Not part of the final app.",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "start": "node src/local.js",
+    "check": "node scripts/local-check.js",
+    "ocr-bench": "node scripts/ocr-bench.js"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@vercel/functions": "^3.12.1",
+    "ably": "^2.30.0",
+    "cloudinary": "^2.11.0",
+    "connect-mongo": "^6.0.0",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "mongoose": "^9.13.2",
+    "tesseract.js": "^7.0.0",
+    "unpdf": "^2.2.3"
+  },
+  "devDependencies": {
+    "@tesseract.js-data/ara": "^1.0.0",
+    "mongodb-memory-server": "^11.4.0"
+  }
+}
