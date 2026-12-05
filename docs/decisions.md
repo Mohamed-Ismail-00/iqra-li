@@ -50,18 +50,22 @@ OCR benchmark (`scripts/ocr-bench.js`), tesseract.js 7.0.0, `ara` 4.0.0_best_int
 
 ### Vercel results
 
-Pending: needs the accounts from `P0-06` and a preview deploy. Fill in from the spike page log.
+Deployed 2026-12-05 to `https://iqra-li-spike.vercel.app` (project `iqra-li-spike`, `fra1`, production, Vercel CLI 68.6.0, build 42 s). Measured from Cairo.
 
 | Item | Result | Number |
 |---|---|---|
-| 1 Express + Atlas, cold start | | |
-| 2 Session cookie across requests | | |
-| 3 `waitUntil` 60 s task | | |
-| 4 Ably token, publish, receive | | |
-| 5 Cloudinary upload, PDF page as JPG | | |
-| 6 tesseract.js per page | | |
-| 7 Cron calls the protected route | | |
-| 8 Model B size and first run | | |
+| 1 Express + Atlas, cold start | pass | cold: 200, `db: "up"`, 2.13 s end to end; warm 0.42 s |
+| 2 Session cookie across requests | pass | count 1, 2, 3; cookie `HttpOnly; Secure; SameSite=Strict` |
+| 3 `waitUntil` 60 s task | pass | 202 in 201 ms; job `done` after 60 s |
+| 4 Ably token, publish, receive | pass | ping received in 409 ms; 12 of 12 job progress events arrived live during item 3 |
+| 5 Cloudinary upload, PDF page as JPG | pass | direct signed upload of `court_07.pdf` (631 KB, 3 pages) 6.7 s; page 2 as JPG 200 `image/jpeg` 194 KB in 1.1 s (server-side fetch) |
+| 6 tesseract.js per page | pass | worker start 243 ms; `court_07` pages 1/2/3: 1.9 / 2.1 / 1.5 s OCR, confidence 81 / 88 / 86, 2.2–2.4 s per request |
+| 7 Cron calls the protected route | pass | 401 without the secret; "Run" in Vercel recorded a hit from `vercel-cron/1.0` at 17:35:36 UTC |
+| 8 Model B size and first run | pass, size risk | cold load 2.6 s, inference 36 ms; function bundle 269.98 MB (see note) |
+
+Note on item 8: the deployed function is 269.98 MB, above the 250 MB figure the plan assumed, and Vercel still built and ran it. Decision (user, 2026-12-05): keep Model B; if a later build is refused for size, set `CLAUSE_MODEL=off` (`P2-21`).
+
+**Result: go.** All 8 items pass on Vercel.
 
 ### Decisions taken from these findings (approved by the user, 2026-12-05)
 

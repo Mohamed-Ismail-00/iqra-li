@@ -24,7 +24,7 @@
 
 | Phase | Name | Milestone | Status |
 |---|---|---|---|
-| 0 | Setup, accounts, hosting proof | — | in progress: `P0-01`–`P0-05` and `P0-07` done; `P0-08` local part done, Vercel part waits for `P0-06` |
+| 0 | Setup, accounts, hosting proof | — | in progress: `P0-01`–`P0-05`, `P0-07` and `P0-08` done; `P0-06` waits for Gemini, Brevo and Hugging Face |
 | 1 | Documentation and design | M1 | not started |
 | 2 | Server foundation, database, auth | M2 | not started |
 | 3 | Data, labeling, training both models | M3 (parallel track) | raw data ready |
@@ -398,7 +398,7 @@ Each phase: goal, depends on, numbered tasks, hands over, checks, done when.
 - [x] `P0-05` Every member: Node 22 through fnm, Git, an editor. Check: `node -v` prints 22. (The user's laptop: Node 22.23.5 through fnm, Git 2.56, gh logged in. Other members are not tracked here, by the user's choice.)
 - [ ] `P0-06` Free accounts, no card needed: MongoDB Atlas (one M0 cluster in Frankfurt with databases `staging` and `prod`), Cloudinary, Gemini API key, Brevo, Vercel, Ably, Hugging Face. **The user creates the accounts and puts keys in `.env`, Vercel and GitHub secrets only.**
 - [x] `P0-07` GitHub repo; protect `main` (PR + passing `ci` check); add the instructor as collaborator before final submission. Status: public repo https://github.com/Mohamed-Ismail-00/iqra-li (public was the user's choice; private needs GitHub Pro for branch protection). `main` is protected: pull request with 1 approving review, stale reviews dismissed, no force pushes, no deletion. The `ci` check is added to the rule in `P2-23`. The instructor is added as a collaborator before final submission.
-- [ ] `P0-08` **Hosting proof (go / no-go)** on a throwaway branch `spike/hosting`, deployed as a Vercel preview. Prove and time each item, and write the numbers in `docs/decisions.md`:
+- [x] `P0-08` **Hosting proof (go / no-go)** on a throwaway branch `spike/hosting`, deployed as a Vercel preview. Prove and time each item, and write the numbers in `docs/decisions.md`:
   1. Express function answers and connects to Atlas; cold start time.
   2. Session cookie survives requests (`httpOnly`, `secure`).
   3. `waitUntil` keeps a 60-second task running after a 202 response.
@@ -518,7 +518,7 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 #### 2.5 Tests and staging deploy
 
 - [ ] `P2-20` Integration tests (15 in this phase): register 201; duplicate email 409; wrong password 401; login sets an `httpOnly` cookie; `me` with session 200 and without 401; logout then `me` 401; user on admin route 403; another user's document 404; invalid id 400 with code `INVALID_ID`; health 200; paginated list shape; filter by type; create type without name 400; deleting a document removes its clauses; login rate limit 429.
-- [ ] `P2-21` `vercel.json` and `api/index.js`: build the client into `client/dist`; rewrite `/api/*` to the function and everything else to `index.html`; `regions: ["fra1"]`; `maxDuration: 300`; `includeFiles` for the bundled Arabic data, `tesseract.js-core` and only the Linux x64 `onnxruntime-node` binary, and `excludeFiles` for `onnxruntime-web` and the other platforms (the Node build never loads them; this keeps the function far under 250 MB, found in `P0-08`); `git.deploymentEnabled: false` (deploys only through GitHub Actions).
+- [ ] `P2-21` `vercel.json` and `api/index.js`: build the client into `client/dist`; rewrite `/api/*` to the function and everything else to `index.html`; `regions: ["fra1"]`; `maxDuration: 300`; `includeFiles` for the bundled Arabic data, `tesseract.js-core` and only the Linux x64 `onnxruntime-node` binary, and `excludeFiles` for `onnxruntime-web` and the other platforms (the Node build never loads them; `P0-08` measured the deployed function at 270 MB with Model B, and it built and ran; if a later build is refused for size, set `CLAUSE_MODEL=off`, approved by the user); `git.deploymentEnabled: false` (deploys only through GitHub Actions).
 - [ ] `P2-22` Staging = Vercel Preview environment with the Atlas `staging` database (env vars set per environment by the user); run migrations and seed on staging.
 - [ ] `P2-23` `ci.yml`: install, lint, tests, `gitleaks`, `npm audit --audit-level=high` on every PR and push; required check on `main`.
 
