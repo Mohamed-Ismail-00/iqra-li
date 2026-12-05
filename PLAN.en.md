@@ -24,7 +24,7 @@
 
 | Phase | Name | Milestone | Status |
 |---|---|---|---|
-| 0 | Setup, accounts, hosting proof | — | in progress: `P0-01`–`P0-04` and `P0-07` done; `P0-08` local part done, Vercel part waits for `P0-06` |
+| 0 | Setup, accounts, hosting proof | — | in progress: `P0-01`–`P0-05` and `P0-07` done; `P0-08` local part done, Vercel part waits for `P0-06` |
 | 1 | Documentation and design | M1 | not started |
 | 2 | Server foundation, database, auth | M2 | not started |
 | 3 | Data, labeling, training both models | M3 (parallel track) | raw data ready |
@@ -395,7 +395,7 @@ Each phase: goal, depends on, numbered tasks, hands over, checks, done when.
 - [x] `P0-02` `.nvmrc` = `22`, plus `.editorconfig`; `"engines": { "node": ">=22 <23" }` in each `package.json` (done in `spike/`; `P2-01` and `P5-01` add it to `server/` and `client/`).
 - [x] `P0-03` `CLAUDE.md` pointing to this file, with the communication and simplicity rules.
 - [x] `P0-04` Update the "الربط" section of `IDEA.md` per 3.1 (Arabic, same style as the file).
-- [ ] `P0-05` Every member: Node 22 through fnm, Git, an editor. Check: `node -v` prints 22. (The user's laptop: Node 22.23.5 through fnm, Git 2.56, gh logged in. Other members still to confirm.)
+- [x] `P0-05` Every member: Node 22 through fnm, Git, an editor. Check: `node -v` prints 22. (The user's laptop: Node 22.23.5 through fnm, Git 2.56, gh logged in. Other members are not tracked here, by the user's choice.)
 - [ ] `P0-06` Free accounts, no card needed: MongoDB Atlas (one M0 cluster in Frankfurt with databases `staging` and `prod`), Cloudinary, Gemini API key, Brevo, Vercel, Ably, Hugging Face. **The user creates the accounts and puts keys in `.env`, Vercel and GitHub secrets only.**
 - [x] `P0-07` GitHub repo; protect `main` (PR + passing `ci` check); add the instructor as collaborator before final submission. Status: public repo https://github.com/Mohamed-Ismail-00/iqra-li (public was the user's choice; private needs GitHub Pro for branch protection). `main` is protected: pull request with 1 approving review, stale reviews dismissed, no force pushes, no deletion. The `ci` check is added to the rule in `P2-23`. The instructor is added as a collaborator before final submission.
 - [ ] `P0-08` **Hosting proof (go / no-go)** on a throwaway branch `spike/hosting`, deployed as a Vercel preview. Prove and time each item, and write the numbers in `docs/decisions.md`:
