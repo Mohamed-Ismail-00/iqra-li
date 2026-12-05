@@ -1,0 +1,25 @@
+bdc_credit_cards|شروط وأحكام بطاقات بنك القاهرة الائتمانية|https://www.bdc.com.eg/bdcwebsite/dam/jcr:db73ec4c-6515-4fbb-9cc4-0fad144b8e35/Credit-Cards-terms-and-conditions.pdf
+bdc_corporate_card|شروط وأحكام بطاقة الشركات الائتمانية - بنك القاهرة|https://www.bdc.com.eg/bdcwebsite/dam/jcr:5374230e-3262-4a11-a4ee-357c61526d86/corporate-credit-card-terms-and-conditions.pdf
+bdc_open_account|ملحق الشروط والأحكام التفصيلية لطلب فتح الحساب - بنك القاهرة|https://www.bdc.com.eg/bdcwebsite/dam/jcr:67ff33bb-226a-49f1-b478-b68f918af572/open-account-terms-and-conditions.pdf
+bdc_open_corp_account|طلب فتح حساب جاري أشخاص اعتبارية - بنك القاهرة|https://www.bdc.com.eg/bdcwebsite/dam/jcr:9c491ee0-4471-4dee-9202-e0457ed95d5f/open-corp-account-terms-and-conditions.pdf
+bdc_waffar|شروط وأحكام حساب وفر الادخاري والجاري - بنك القاهرة|https://www.bdc.com.eg/bdcwebsite/dam/jcr:9b35c6ff-d33a-429e-bfc7-a09c561dc862/waffar-account-openning-terms-and-conditions.pdf
+bdc_qcash|شروط وأحكام محفظة القاهرة كاش|https://www.bdc.com.eg/dam/jcr:b52a2c4e-9515-465e-8ba1-a489a909b602/qcash-tc.pdf
+bdc_isign|شروط وأحكام التوقيع الرقمي - بنك القاهرة|https://www.bdc.com.eg/bdcwebsite/dam/jcr:435ff1fd-444a-4eed-9d92-4c94f7989716/i-sign-terms-and-conditions.PDF
+nbe_ahlynet_1|شروط وأحكام استخدام خدمات الأهلي نت|https://www.nbe.com.eg/AssetsManager/b90e896f-f9a6-4bd7-9599-eed9724b1305.pdf
+nbe_ahlynet_2|شروط وأحكام استخدام خدمات الأهلي نت (نسخة 2)|https://www.nbe.com.eg/AssetsManager/1b1f3c45-546a-4403-a90e-66975deb46bb.pdf
+nbe_update_data|استمارة تحديث بيانات عميل والشروط والأحكام - البنك الأهلي|https://www.nbe.com.eg/AssetsManager/0f5c5e3c-21c2-4b96-9238-c06274edb300.pdf
+nbe_meeza_prepaid|شروط وأحكام بطاقة ميزة المدفوعة مقدما - البنك الأهلي|https://www.nbe.com.eg/AssetsManager/5ad00bdb-f1b2-4dcd-8da5-c054b5733906.pdf
+nbe_platinum|الشروط والأحكام الخاصة بخدمات الأهلي بلاتينيوم|https://www.nbe.com.eg/AssetsManager/6253b745-9bdc-41eb-bb0c-39af88fa03d5.pdf
+nbe_open_account|طلب فتح حساب للأفراد لعميل قائم - البنك الأهلي|https://www.nbe.com.eg/AssetsManager/4a7cdb2a-fc58-45e5-bb35-b6dac0040945.pdf
+nbe_points|الشروط والأحكام الخاصة ببرنامج Al Ahly Points|https://www.nbe.com.eg/AssetsManager/21c3bff4-8d89-4963-96c7-4cac994de30a.pdf
+nbe_prepaid|شروط وأحكام إصدار بطاقة مدفوعة مقدما - البنك الأهلي|https://www.nbe.com.eg/AssetsManager/749c3ac4-e74c-4efb-a308-44865207e7de.pdf
+nbe_titanium|الشروط والأحكام - الأهلي تيتانيوم|https://www.nbe.com.eg/AssetsManager/83e171d0-ab87-4c5d-8e40-49a96254b12b.pdf
+bm_ebanking|الشروط والأحكام العامة للخدمات المصرفية الإلكترونية - بنك مصر|https://www.banquemisr.com/-/media/BM-Online/Terms-and-conditions-for-individuals.ashx
+bm_wallet|الشروط والأحكام - محفظة بنك مصر|https://digital.banquemisr.com/static-web/static/pdfs/terms_and_conditions/terms_and_conditions.pdf
+bm_update_data|ملحق طلب فتح حساب - شروط وأحكام تحديث البيانات - بنك مصر|https://www.banquemisr.com/-/media/Terms%20and%20conditions%20update%20your%20data.pdf
+hsbc_cash_instalment|شروط وأحكام خطة التقسيط النقدي - HSBC مصر|https://www.hsbc.com.eg/content/dam/hsbc/hbeg/docs/ar/cards/hsbc-egypt-cash-instalment-plan-tncs.pdf
+hsbc_balance_transfer|شروط وأحكام تحويل الرصيد - HSBC مصر|https://www.hsbc.com.eg/content/dam/hsbc/hbeg/docs/ar/cards/balance-transfer-terms-conditions.pdf
+hsbc_flexi_instalment|شروط وأحكام خطة التقسيط المرن - HSBC مصر|https://www.hsbc.com.eg/content/dam/hsbc/hbeg/docs/ar/cards/hsbc-egypt-flexi-instalment-plan-tcs.pdf
+hsbc_securecode|شروط وأحكام خدمة التحقق Verified by Visa - HSBC مصر|https://www.hsbc.com.eg/content/dam/hsbc/hbeg/docs/ar/cards/verified-by-visa-and-mastercard-securecode-terms-and-conditions.pdf
+hsbc_insurance|شروط وأحكام منتجات التأمين - HSBC مصر|https://www.hsbc.com.eg/content/dam/hsbc/hbeg/docs/ar/wealth/hsbc-egypt-third-party-insurance-products-tnc.pdf
+hsbc_loan_campaign|شروط وأحكام القروض الشخصية 10 سنوات - HSBC مصر|https://www.hsbc.com.eg/content/dam/hsbc/hbeg/docs/ar/terms-and-conditions/unsecured-personal-loans-10-years-tenure-campagin-terms-and-conditions.pdf

@@ -1,0 +1,34 @@
+# Dependencies and builds
+node_modules/
+client/dist/
+server/.cache/
+.vercel/
+
+# Secrets: only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# Dataset: only manifest.csv, sources.csv and scripts/ are committed
+dataset/raw/
+dataset/text/
+dataset/filled/
+dataset/photos/
+dataset/manifests/
+dataset/annotations/
+ml/data/
+
+# Hosting spike sample pages (rendered from dataset documents)
+spike/samples/
+
+# Course material and spec (not ours to publish)
+Lec/
+*.pdf
+!docs/report/*.pdf
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
