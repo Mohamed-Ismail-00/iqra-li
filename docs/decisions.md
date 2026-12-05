@@ -1,9 +1,69 @@
 # Decisions
 
-Section 3 of `PLAN.en.md` holds the stack decisions and their reasons; `P1-06` copies them here.
-This file also keeps the measured numbers the decisions depend on.
+The stack decisions with their reasons (from `PLAN.en.md` section 3, task `P1-06`), the design decisions made while writing the M1 documents, and the measured numbers the decisions depend on.
 
-## P0-08 hosting spike
+## Contents
+
+1. Stack decisions
+2. Design decisions in M1
+3. Library rule
+4. `P0-08` hosting spike (measured)
+
+---
+
+## 1. Stack decisions
+
+The first idea (`IDEA.md`) used NestJS, PostgreSQL and Docker. Each change below keeps the same product and makes it simpler to host for free and to explain in the defense.
+
+| # | Area | Chosen | Instead of | Reason | Cost we accept |
+|---|---|---|---|---|---|
+| D-01 | Server | Express 5 | NestJS | Taught in lectures 7–8; every member can explain it | Less built-in structure; we keep folders and naming strict |
+| D-02 | Database | MongoDB Atlas + Mongoose | PostgreSQL + Prisma | Lecture 9; Atlas is named in the course specification; free M0 in Frankfurt | No foreign keys; integrity checked in controllers (`P2-10`) |
+| D-03 | Language | JavaScript | TypeScript | Matches the lectures; simpler live changes in the defense | No compile-time types; validation and tests carry the load |
+| D-04 | Auth | `httpOnly` session cookie, sessions in MongoDB | JWT with refresh rotation | The specification allows secure session cookies; no token refresh logic; logout really ends the session | One database read per request for the session |
+| D-05 | Validation | Mongoose schema rules + small validator middleware | zod | Lecture 8 pattern; one less library | Slightly more hand-written code |
+| D-06 | Hosting | One Vercel project: React on the CDN + Express as one function | Vercel + Render | Free without a card; same origin, so no CORS and no third-party cookie problems | Function limits (300 s, ~4.5 MB body) shape the design |
+| D-07 | Real time | Ably (managed WebSockets) | Socket.IO | A serverless function cannot hold sockets; Ably is free and keeps real WebSockets | An external service; server-only publishing |
+| D-08 | Background work | `waitUntil` + Vercel Cron | BullMQ + Redis | No long-running server on Vercel; no extra service | Two daily jobs only; a 240 s time guard |
+| D-09 | OCR | `tesseract.js` (Arabic data bundled) | Tesseract binary in Docker | No Docker on Vercel; nothing to install | Slower than native; Gemini fallback under 70% confidence |
+| D-10 | Uploads | Direct signed browser upload to Cloudinary | Through our server with multer | Vercel's ~4.5 MB request limit; phone photos are larger | The server must check the uploaded ids and file bytes afterwards |
+| D-11 | Page images | Served through our API after an ownership check, `Cache-Control: private, no-store` | Expiring Cloudinary links | Free-plan expiring links cannot carry the page/resize transformations (found in `P0-08`) | Image bytes pass through the function |
+| D-12 | Email | Nodemailer over Brevo SMTP | Resend | Resend's free plan needs a domain; Brevo needs only a verified sender | — |
+| D-13 | Model A | TF-IDF + logistic regression exported to JSON, run by a short JS function | ONNX runtime | No runtime library; small; explainable line by line | Parity test needed between Python and JS (`P3-11`) |
+| D-14 | Model B | Fine-tuned AraBERT, ONNX int8, `@huggingface/transformers`, switch `CLAUSE_MODEL` | Gemini only | Measurable local model for the report; works without sending text | 270 MB function (`P0-08`); `CLAUSE_MODEL=off` fallback |
+| D-15 | Real-time packages | `@ably/pubsub-server` and `@ably/pubsub-device` | `ably` | New Ably accounts reject the old package (error 40168, found in `P0-08`) | — |
+| D-16 | PDF text | `unpdf` with a per-page "sound text layer" rule, OCR otherwise | Trusting the text layer | Many official PDFs have broken Arabic text layers (found in `P0-08`) | More pages go through OCR |
+| D-17 | CI/CD | GitHub Actions: checks → migrate → deploy → health check; Vercel Git deploys off | Vercel's automatic Git deploys | The specification requires an automated pipeline gated by tests | Deploy secrets live in GitHub |
+| D-18 | Rate limiting | Hand-written middleware with a MongoDB counter (TTL) | In-memory limiter | Serverless instances do not share memory | One database write per limited request |
+
+---
+
+## 2. Design decisions in M1
+
+Made while writing `srs.md`, `erd.md` and `openapi.yaml`. None changes `PLAN.en.md` section 5.
+
+| # | Decision | Reason |
+|---|---|---|
+| M-01 | Three routes added to the `P1-03` list: `DELETE /auth/me`, `GET /documents/:id/shares`, `GET /review-requests/:id` | Needed by planned screens: delete account (`P6-10`), see and remove shares (`P6-08`), open one review (`P6-11`–`P6-13`) |
+| M-02 | `PATCH /auth/me` also accepts `retentionDays` | The retention setting in `P6-10` is a profile default |
+| M-03 | Only the `user` role uploads, owns, shares and asks; reviewers read a document only while their request is `claimed`; admins never read documents | Least privilege; the "admin cannot read content" rule |
+| M-04 | Someone else's resource answers 404, a wrong role 403 | Do not reveal that a resource exists |
+| M-05 | Document types and risk categories: full admin CRUD, `key` fixed after creation, delete refused while referenced (409 `IN_USE`), deactivate instead | Keeps references valid; the 12 seeded risk codes stay those the models know, and a new category can still be used by reviewers |
+| M-06 | `Document.highestSeverity` stored and recomputed on save and after reviewer edits | The "highest severity" filter stays one indexed query |
+| M-07 | `ReviewRequest.type` copied from the document | The reviewer queue filters by specialty without opening document content |
+| M-08 | A clause is "corrected" when a reviewer edited or added it; AI accuracy = corrected ÷ all clauses of reviewed documents | Gives the dashboard metric in `IDEA.md` a precise definition |
+| M-09 | Page responses never include Cloudinary ids | The browser never learns a storage address |
+| M-10 | Error codes fixed in `srs.md` section 6, including `EMAIL_TAKEN`, `USER_NOT_FOUND`, `LAST_ADMIN` | The client translates every code; one list for server, client and tests |
+
+---
+
+## 3. Library rule
+
+Only the libraries in `PLAN.en.md` 3.3. Adding one needs a row here with the reason and the user's approval. No additions so far.
+
+---
+
+## 4. P0-08 hosting spike
 
 Code: `spike/` (branch `spike/hosting`, throwaway). Steps and pass rules: `spike/README.md`.
 

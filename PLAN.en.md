@@ -25,7 +25,7 @@
 | Phase | Name | Milestone | Status |
 |---|---|---|---|
 | 0 | Setup, accounts, hosting proof | — | in progress: `P0-01`–`P0-05`, `P0-07` and `P0-08` done; `P0-06` waits for Gemini, Brevo and Hugging Face |
-| 1 | Documentation and design | M1 | not started |
+| 1 | Documentation and design | M1 | in progress: `P1-01`–`P1-09` written and checked; waits for the user to approve `design.md` and `copy-guide.md` |
 | 2 | Server foundation, database, auth | M2 | not started |
 | 3 | Data, labeling, training both models | M3 (parallel track) | raw data ready |
 | 4 | Document analysis pipeline (server) | M3 | not started |
@@ -420,8 +420,8 @@ Each phase: goal, depends on, numbered tasks, hands over, checks, done when.
 **Goal:** all design written before code; the frozen contracts come out of it.
 **Depends on:** Phase 0.
 
-- [ ] `P1-01` `docs/srs.md`: problem, the 3 roles and permissions, functional requirements `FR-xx`, non-functional `NFR-xx` (section 2.4 targets, accessibility, security, privacy, both languages), and the limit statement: «أداة فهم مبدئي، مش استشارة قانونية ملزمة».
-- [ ] `P1-02` `docs/erd.md` with a Mermaid ER diagram of the 10 entities:
+- [x] `P1-01` `docs/srs.md`: problem, the 3 roles and permissions, functional requirements `FR-xx`, non-functional `NFR-xx` (section 2.4 targets, accessibility, security, privacy, both languages), and the limit statement: «أداة فهم مبدئي، مش استشارة قانونية ملزمة».
+- [x] `P1-02` `docs/erd.md` with a Mermaid ER diagram of the 10 entities:
 
 | Entity | Key fields | Relationships |
 |---|---|---|
@@ -438,36 +438,36 @@ Each phase: goal, depends on, numbered tasks, hands over, checks, done when.
 
 Technical collections (not business entities): `sessions` (managed by `connect-mongo`) and `ratelimits` (`RateLimit` model, auto-deleted by a TTL index). `Notification` stores a `type` and `params`, and the client builds the text with `t()`, so notifications appear in the reader's language.
 
-- [ ] `P1-03` `docs/api/openapi.yaml` with every route below, request/response examples and status codes from 5.2:
+- [x] `P1-03` `docs/api/openapi.yaml` with every route below, request/response examples and status codes from 5.2:
 
 | Resource | Routes | Who |
 |---|---|---|
-| Auth | `POST /auth/register` `POST /auth/login` `POST /auth/logout` `GET /auth/me` `PATCH /auth/me` (name, language) | all |
+| Auth | `POST /auth/register` `POST /auth/login` `POST /auth/logout` `GET /auth/me` `PATCH /auth/me` (name, language, retention) `DELETE /auth/me` | all |
 | Uploads | `POST /uploads/sign` | logged in |
 | Documents | `POST /documents` `GET /documents` `GET /documents/:id` `PATCH /documents/:id` `DELETE /documents/:id` `POST /documents/:id/retry` `GET /documents/:id/pages/:n` | owner (viewer read-only) |
 | Questions | `POST /documents/:id/questions` | owner |
 | Clauses | `PATCH /clauses/:id` `POST /documents/:id/clauses` | assigned reviewer |
 | Deadlines | `GET /deadlines` `POST /deadlines` `PATCH /deadlines/:id` `DELETE /deadlines/:id` `GET /deadlines/:id/ics` | owner |
-| Shares | `POST /documents/:id/shares` `DELETE /shares/:id` `GET /shares/with-me` | owner, viewer |
-| Reviews | `POST /documents/:id/review-requests` `GET /review-requests` `PATCH /review-requests/:id` `GET /review-requests/:id/messages` `POST /review-requests/:id/messages` | user, reviewer |
+| Shares | `POST /documents/:id/shares` `GET /documents/:id/shares` `DELETE /shares/:id` `GET /shares/with-me` | owner, viewer |
+| Reviews | `POST /documents/:id/review-requests` `GET /review-requests` `GET /review-requests/:id` `PATCH /review-requests/:id` `GET /review-requests/:id/messages` `POST /review-requests/:id/messages` | user, reviewer |
 | Notifications | `GET /notifications` `PATCH /notifications/:id/read` `PATCH /notifications/read-all` | all |
 | Real time | `GET /realtime/token` | logged in |
 | Admin | `GET /users` `PATCH /users/:id` CRUD `/document-types` CRUD `/risk-categories` | admin (public read for types and categories) |
 | Stats | `GET /stats/overview` `/stats/documents-by-type` `/stats/risk-distribution` `/stats/ai-accuracy` `/stats/processing-time` | admin |
 | Cron | `GET /cron/reminders` `GET /cron/purge` | Vercel Cron only (`CRON_SECRET`) |
 
-- [ ] `P1-04` Permission table in `srs.md`: for each route, allowed role and ownership condition. **Admin never reads document content**; only aggregates.
-- [ ] `P1-05` Low-fidelity wireframes (mobile + desktop) in `docs/wireframes/`: home, login, upload with progress, document view (highlights + clause cards), deadlines, reviewer queue, review editor with chat, admin dashboard. Each in Arabic (RTL); English (LTR) for home and document view.
-- [ ] `P1-06` `docs/architecture.md` (system diagram: browser, Vercel CDN, Vercel function, Atlas, Cloudinary, Ably, Gemini, Brevo, GitHub Actions; analysis pipeline diagram; Mermaid) and `docs/decisions.md` (section 3 decisions with reasons, plus the `P0-08` numbers).
-- [ ] `P1-07` `docs/labeling-guide.md`: each of the 12 risks defined, two positive and one negative example from the dataset, edge-case rules.
-- [ ] `P1-08` `docs/design.md` — a human, editorial look, not a template:
+- [x] `P1-04` Permission table in `srs.md`: for each route, allowed role and ownership condition. **Admin never reads document content**; only aggregates.
+- [x] `P1-05` Low-fidelity wireframes (mobile + desktop) in `docs/wireframes/`: home, login, upload with progress, document view (highlights + clause cards), deadlines, reviewer queue, review editor with chat, admin dashboard. Each in Arabic (RTL); English (LTR) for home and document view.
+- [x] `P1-06` `docs/architecture.md` (system diagram: browser, Vercel CDN, Vercel function, Atlas, Cloudinary, Ably, Gemini, Brevo, GitHub Actions; analysis pipeline diagram; Mermaid) and `docs/decisions.md` (section 3 decisions with reasons, plus the `P0-08` numbers).
+- [x] `P1-07` `docs/labeling-guide.md`: each of the 12 risks defined, two positive and one negative example from the dataset, edge-case rules.
+- [x] `P1-08` `docs/design.md` — a human, editorial look, not a template:
   - **Palette:** white `#FFFFFF` and warm off-white surfaces; near-black `#0E0E0E` text; greys for lines; dark theme is the inverse. The three severity colors (5.6) are the only accents.
   - **Type:** one Arabic face with character for headings and one calm face for body text (both Arabic + Latin, self-hosted, chosen and justified here); a clear size scale.
   - **Layout:** strong grid, generous white space, thin rules instead of boxes and shadows, asymmetric hero showing a real analyzed page (from the seed), not a stock illustration.
   - **Avoid (looks AI-made):** gradients, glow, glassmorphism, purple accents, emoji as icons, three equal cards under a centered headline, lorem ipsum, oversized rounded corners everywhere.
   - **Components:** states for buttons, fields, cards, badges (default, hover, focus, disabled, error) in both themes.
   - **Motion:** short and functional only (progress, opening a clause card); respects `prefers-reduced-motion`.
-- [ ] `P1-09` `docs/copy-guide.md`:
+- [x] `P1-09` `docs/copy-guide.md`:
   - **Arabic:** Egyptian, warm and professional («ارفع ورقتك»، «دوس وارفع ورقتك»، «مش لاقي إجابة في ورقتك»); no heavy slang; legal terms stay correct.
   - **English:** plain and short.
   - **Buttons and links say the action** (never a bare «دوس هنا» / "click here"; WCAG link purpose).
