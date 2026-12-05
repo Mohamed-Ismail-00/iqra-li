@@ -1,12 +1,12 @@
 // Item 4: Ably token from our route, publish from the server, receive in the browser.
 const express = require("express");
-const Ably = require("ably");
+const { createHttpClient } = require("@ably/pubsub-server");
 
 const router = express.Router();
 let rest = null;
 
 function ably() {
-  if (!rest) rest = new Ably.Rest({ key: process.env.ABLY_API_KEY });
+  if (!rest) rest = createHttpClient({ key: process.env.ABLY_API_KEY });
   return rest;
 }
 

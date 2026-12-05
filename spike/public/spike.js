@@ -39,7 +39,7 @@ on("job", async () => {
 on("jobStatus", () => call("GET", `/api/spike/background/${jobId}`));
 
 on("connect", async () => {
-  const realtime = new Ably.Realtime({ authUrl: "/api/spike/realtime/token" });
+  const realtime = AblyPubSub.createClient({ authUrl: "/api/spike/realtime/token" });
   const me = await call("GET", "/api/spike/session");
   const channel = realtime.channels.get(`spike:${me.userId}`);
   await channel.subscribe((message) => {
