@@ -26,7 +26,7 @@
 |---|---|---|---|
 | 0 | Setup, accounts, hosting proof | — | in progress: `P0-01`–`P0-05`, `P0-07` and `P0-08` done; `P0-06` waits for Gemini, Brevo and Hugging Face |
 | 1 | Documentation and design | M1 | in progress: `P1-01`–`P1-09` written and checked; waits for the user to approve `design.md` and `copy-guide.md` |
-| 2 | Server foundation, database, auth | M2 | not started |
+| 2 | Server foundation, database, auth | M2 | in progress: `P2-01`–`P2-21` done and checked (23 tests pass); `P2-22` staging and the `ci` required check wait for the user |
 | 3 | Data, labeling, training both models | M3 (parallel track) | raw data ready |
 | 4 | Document analysis pipeline (server) | M3 | not started |
 | 5 | Frontend foundation (design, AR/EN) | M3 | not started |
@@ -486,41 +486,41 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 
 #### 2.1 Structure
 
-- [ ] `P2-01` `server/` with `npm init`; scripts: `dev` (nodemon), `start`, `test`, `lint`, `migrate`, `seed`.
-- [ ] `P2-02` `config/env.js`: read required variables; exit with a clear message if one is missing.
-- [ ] `P2-03` `app.js` in lecture order, exported (no `listen` here): `app.set("trust proxy", 1)` (Vercel runs behind a proxy; needed for client IPs and `Secure` cookies), `helmet`, `cors` (only `APP_URL`; plus `http://localhost:5173` in development), `express.json({ limit: "1mb" })`, `connectDb`, session middleware, general rate limit, routes under `/api/v1`, `/api/health`, `/api/docs`, `notFound`, `errorHandler`.
-- [ ] `P2-04` `config/db.js` keeps one cached Mongoose connection (reused by warm function instances); `middleware/connectDb.js` awaits it. `server.js` (local): connect, then listen, like lecture 9.
-- [ ] `P2-05` `GET /api/health` → `{ status: "ok", db: "up", version }`; 503 if the DB is not connected.
-- [ ] `P2-06` Central error handler (4 parameters): Mongoose `ValidationError` → 400 `VALIDATION` with field `details`; `CastError` → 400 `INVALID_ID`; `11000` → 409 `DUPLICATE`; `ApiError` → its status and code; anything else → 500 `SERVER_ERROR` with a generic message (stack logged only).
+- [x] `P2-01` `server/` with `npm init`; scripts: `dev` (nodemon), `start`, `test`, `lint`, `migrate`, `seed`.
+- [x] `P2-02` `config/env.js`: read required variables; exit with a clear message if one is missing.
+- [x] `P2-03` `app.js` in lecture order, exported (no `listen` here): `app.set("trust proxy", 1)` (Vercel runs behind a proxy; needed for client IPs and `Secure` cookies), `helmet`, `cors` (only `APP_URL`; plus `http://localhost:5173` in development), `express.json({ limit: "1mb" })`, `connectDb`, session middleware, general rate limit, routes under `/api/v1`, `/api/health`, `/api/docs`, `notFound`, `errorHandler`.
+- [x] `P2-04` `config/db.js` keeps one cached Mongoose connection (reused by warm function instances); `middleware/connectDb.js` awaits it. `server.js` (local): connect, then listen, like lecture 9.
+- [x] `P2-05` `GET /api/health` → `{ status: "ok", db: "up", version }`; 503 if the DB is not connected.
+- [x] `P2-06` Central error handler (4 parameters): Mongoose `ValidationError` → 400 `VALIDATION` with field `details`; `CastError` → 400 `INVALID_ID`; `11000` → 409 `DUPLICATE`; `ApiError` → its status and code; anything else → 500 `SERVER_ERROR` with a generic message (stack logged only).
 
 #### 2.2 Database
 
-- [ ] `P2-07` The 10 Mongoose models from `docs/erd.md` plus `RateLimit`, validation in schemas, `timestamps`; `mongoose.set("sanitizeFilter", true)` against NoSQL injection.
-- [ ] `P2-08` migrate-mongo: `001` indexes (`User.email` unique, `Document {owner, createdAt}`, `Clause {document, order}`, `Deadline {user, date}`, `Notification {user, isRead}`, `ReviewRequest {status, reviewer}`, `Share {viewer}`, `RateLimit.expiresAt` TTL); `002` six document types (Arabic + English names); `003` twelve risk categories.
-- [ ] `P2-09` `seed.js`: one account per role (from `SEED_*` env vars), 20 fake users, and **already analyzed** demo documents loaded from `seed-data/analyzed-documents.json` (fake data from filled templates; some Arabic, one English explanation) so the dashboard, home page and e2e tests work without calling Gemini.
-- [ ] `P2-10` Referential integrity (MongoDB does not enforce foreign keys): controllers check referenced documents exist before saving; deleting a document deletes its clauses, deadlines, shares, review requests, messages and Cloudinary images.
+- [x] `P2-07` The 10 Mongoose models from `docs/erd.md` plus `RateLimit`, validation in schemas, `timestamps`; `mongoose.set("sanitizeFilter", true)` against NoSQL injection.
+- [x] `P2-08` migrate-mongo: `001` indexes (`User.email` unique, `Document {owner, createdAt}`, `Clause {document, order}`, `Deadline {user, date}`, `Notification {user, isRead}`, `ReviewRequest {status, reviewer}`, `Share {viewer}`, `RateLimit.expiresAt` TTL); `002` six document types (Arabic + English names); `003` twelve risk categories.
+- [x] `P2-09` `seed.js`: one account per role (from `SEED_*` env vars), 20 fake users, and **already analyzed** demo documents loaded from `seed-data/analyzed-documents.json` (fake data from filled templates; some Arabic, one English explanation) so the dashboard, home page and e2e tests work without calling Gemini.
+- [x] `P2-10` Referential integrity (MongoDB does not enforce foreign keys): controllers check referenced documents exist before saving; deleting a document deletes its clauses, deadlines, shares, review requests, messages and Cloudinary images.
 
 #### 2.3 Auth and roles
 
-- [ ] `P2-11` Register: `validators/auth.js` (name, email format, password ≥ 8 with a letter and a digit, language `ar`/`en`), `bcryptjs` with 12 rounds, role always `user` (never taken from the request).
-- [ ] `P2-12` Login: compare hash; `req.session.regenerate()` (prevents session fixation); store `userId` and `role`. Cookie: `httpOnly`, `secure` in production, `sameSite: "strict"`, `maxAge` = `SESSION_TTL_DAYS`. Store: `connect-mongo`.
-- [ ] `P2-13` Logout destroys the session and clears the cookie; `GET /auth/me` returns the current user or 401; `PATCH /auth/me` changes name and language.
-- [ ] `P2-14` `requireAuth` (loads the user each request; inactive users get 401) and `requireRole(...roles)`; ownership checks inside controllers. All enforcement on the server.
-- [ ] `P2-15` `middleware/rateLimit.js`: one function `rateLimit({ name, max, windowMinutes, by })` that increments a `RateLimit` document with `findOneAndUpdate` + `$inc` (upsert) and returns 429 `RATE_LIMIT` over the max. Limits: login 10 per 15 min per IP; general 100 per min per IP; uploads 5 per hour per user; questions 20 per hour per user.
+- [x] `P2-11` Register: `validators/auth.js` (name, email format, password ≥ 8 with a letter and a digit, language `ar`/`en`), `bcryptjs` with 12 rounds, role always `user` (never taken from the request).
+- [x] `P2-12` Login: compare hash; `req.session.regenerate()` (prevents session fixation); store `userId` and `role`. Cookie: `httpOnly`, `secure` in production, `sameSite: "strict"`, `maxAge` = `SESSION_TTL_DAYS`. Store: `connect-mongo`.
+- [x] `P2-13` Logout destroys the session and clears the cookie; `GET /auth/me` returns the current user or 401; `PATCH /auth/me` changes name, language and `retentionDays` (30, 90 or 365); `DELETE /auth/me` deletes the account and everything it owns after the password is re-entered (never the last active admin).
+- [x] `P2-14` `requireAuth` (loads the user each request; inactive users get 401) and `requireRole(...roles)`; ownership checks inside controllers. All enforcement on the server.
+- [x] `P2-15` `middleware/rateLimit.js`: one function `rateLimit({ name, max, windowMinutes, by })` that increments a `RateLimit` document with `findOneAndUpdate` + `$inc` (upsert) and returns 429 `RATE_LIMIT` over the max. Limits: login 10 per 15 min per IP; general 100 per min per IP; uploads 5 per hour per user; questions 20 per hour per user.
 
 #### 2.4 Core routes
 
-- [ ] `P2-16` Document types and risk categories: CRUD for admin; read for everyone.
-- [ ] `P2-17` Users (admin): paginated list with filters (`role`, `isActive`, name/email search); change role, specialties, active flag.
-- [ ] `P2-18` Documents without upload: list (pagination + filters `type`, `status`, `severity`, date range; `.lean()`), details with clauses, `PATCH` title/retention, delete. Upload comes in Phase 4.
-- [ ] `P2-19` Serve `openapi.yaml` at `/api/docs`.
+- [x] `P2-16` Document types and risk categories: CRUD for admin; read for everyone.
+- [x] `P2-17` Users (admin): paginated list with filters (`role`, `isActive`, name/email search); change role, specialties, active flag.
+- [x] `P2-18` Documents without upload: list (pagination + filters `type`, `status`, `severity`, date range; `.lean()`), details with clauses, `PATCH` title/retention, delete. Upload comes in Phase 4.
+- [x] `P2-19` Serve `openapi.yaml` at `/api/docs`.
 
 #### 2.5 Tests and staging deploy
 
-- [ ] `P2-20` Integration tests (15 in this phase): register 201; duplicate email 409; wrong password 401; login sets an `httpOnly` cookie; `me` with session 200 and without 401; logout then `me` 401; user on admin route 403; another user's document 404; invalid id 400 with code `INVALID_ID`; health 200; paginated list shape; filter by type; create type without name 400; deleting a document removes its clauses; login rate limit 429.
-- [ ] `P2-21` `vercel.json` and `api/index.js`: build the client into `client/dist`; rewrite `/api/*` to the function and everything else to `index.html`; `regions: ["fra1"]`; `maxDuration: 300`; `includeFiles` for the bundled Arabic data, `tesseract.js-core` and only the Linux x64 `onnxruntime-node` binary, and `excludeFiles` for `onnxruntime-web` and the other platforms (the Node build never loads them; `P0-08` measured the deployed function at 270 MB with Model B, and it built and ran; if a later build is refused for size, set `CLAUSE_MODEL=off`, approved by the user); `git.deploymentEnabled: false` (deploys only through GitHub Actions).
+- [x] `P2-20` Integration tests (15 in this phase): register 201; duplicate email 409; wrong password 401; login sets an `httpOnly` cookie; `me` with session 200 and without 401; logout then `me` 401; user on admin route 403; another user's document 404; invalid id 400 with code `INVALID_ID`; health 200; paginated list shape; filter by type; create type without name 400; deleting a document removes its clauses; login rate limit 429.
+- [x] `P2-21` Status: done for the server. Until `P5-01` creates `client/`, the build command only makes an empty `client/dist`; `P5-01` switches it to the client build. The `tesseract.js`/`onnxruntime` include and exclude globs are added in Phase 4 with those packages. `includeFiles` already carries `docs/api/openapi.yaml` and `swagger-ui-dist`. Task: `vercel.json` and `api/index.js`: build the client into `client/dist`; rewrite `/api/*` to the function and everything else to `index.html`; `regions: ["fra1"]`; `maxDuration: 300`; `includeFiles` for the bundled Arabic data, `tesseract.js-core` and only the Linux x64 `onnxruntime-node` binary, and `excludeFiles` for `onnxruntime-web` and the other platforms (the Node build never loads them; `P0-08` measured the deployed function at 270 MB with Model B, and it built and ran; if a later build is refused for size, set `CLAUSE_MODEL=off`, approved by the user); `git.deploymentEnabled: false` (deploys only through GitHub Actions).
 - [ ] `P2-22` Staging = Vercel Preview environment with the Atlas `staging` database (env vars set per environment by the user); run migrations and seed on staging.
-- [ ] `P2-23` `ci.yml`: install, lint, tests, `gitleaks`, `npm audit --audit-level=high` on every PR and push; required check on `main`.
+- [ ] `P2-23` Status: `.github/workflows/ci.yml` written (job `ci`, `server/` only until `P5-01` adds the client); waits for its first run on GitHub and for the user to add `ci` as a required check. Task: `ci.yml`: install, lint, tests, `gitleaks`, `npm audit --audit-level=high` on every PR and push; required check on `main`.
 
 **Hands over:** to Phase 4 — `Document`, `Clause`, `Deadline` models and document routes; to Phase 5 — final auth contract and demo accounts.
 **Checks:** server check command; `curl https://<preview-url>/api/health`.
