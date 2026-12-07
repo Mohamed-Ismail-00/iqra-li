@@ -33,7 +33,7 @@ The first idea (`IDEA.md`) used NestJS, PostgreSQL and Docker. Each change below
 | D-14 | Model B | Fine-tuned AraBERT, ONNX int8, `@huggingface/transformers`, switch `CLAUSE_MODEL` | Gemini only | Measurable local model for the report; works without sending text | 270 MB function (`P0-08`); `CLAUSE_MODEL=off` fallback |
 | D-15 | Real-time packages | `@ably/pubsub-server` and `@ably/pubsub-device` | `ably` | New Ably accounts reject the old package (error 40168, found in `P0-08`) | — |
 | D-16 | PDF text | `unpdf` with a per-page "sound text layer" rule, OCR otherwise | Trusting the text layer | Many official PDFs have broken Arabic text layers (found in `P0-08`) | More pages go through OCR |
-| D-17 | CI/CD | GitHub Actions: checks → migrate → deploy → health check; Vercel Git deploys off | Vercel's automatic Git deploys | The specification requires an automated pipeline gated by tests | Deploy secrets live in GitHub |
+| D-17 | CI/CD | GitHub Actions: checks → migrate → production deploy → health check; Vercel Git deploys off for `main` only, so Preview deploys of other branches come from Vercel (changed in `P2-22`: no long-lived Vercel token in GitHub; a Preview can deploy before `ci` passes, and it only uses the `staging` database with fake data) | Vercel's automatic Git deploys | The specification requires an automated pipeline gated by tests | Deploy secrets live in GitHub |
 | D-18 | Rate limiting | Hand-written middleware with a MongoDB counter (TTL) | In-memory limiter | Serverless instances do not share memory | One database write per limited request |
 
 ---

@@ -198,7 +198,7 @@ fnm exec --using=22 -- cmd /c "cd client && npm run lint && npm test && npm run 
 Web project/
 ├── PLAN.en.md  PLAN.md  IDEA.md  CLAUDE.md
 ├── README.md                    live URL, architecture diagram, demo accounts for 3 roles
-├── vercel.json                  build, rewrites, region fra1, crons, maxDuration, git deploys off
+├── vercel.json                  build, rewrites, region fra1, crons, maxDuration, git deploys off for main
 ├── api/index.js                 Vercel entry: exports the Express app from server/src/app.js
 ├── .gitignore  .nvmrc  .editorconfig
 ├── .github/workflows/
@@ -518,7 +518,7 @@ SEED_ADMIN_EMAIL SEED_REVIEWER_EMAIL SEED_USER_EMAIL SEED_PASSWORD
 #### 2.5 الاختبارات والنشر التجريبي
 
 - [x] `P2-20` اختبارات تكامل (15 في هذه المرحلة): التسجيل 201، والبريد المكرر 409، وكلمة المرور الغلط 401، والدخول يضع كوكي `httpOnly`، و`me` بجلسة 200 وبدونها 401، والخروج ثم `me` يرجع 401، والمستخدم على مسار الأدمن 403، ومستند مستخدم آخر 404، والمعرّف غير الصالح 400 بكود `INVALID_ID`، و`health` يرجع 200، وشكل القائمة بصفحات، والفلترة بالنوع، وإنشاء نوع بدون اسم 400، وحذف المستند يحذف بنوده، وحد الدخول 429.
-- [x] `P2-21` الحالة: منفذة للسيرفر. لحد ما `P5-01` تنشئ `client/`، أمر البناء بيعمل مجلد `client/dist` فاضي بس، و`P5-01` تغيّره لبناء الواجهة. مسارات `tesseract.js` و`onnxruntime` تتضاف في المرحلة 4 مع الحزم نفسها. الإعداد `includeFiles` فيه دلوقتي `docs/api/openapi.yaml` و`swagger-ui-dist`. المهمة: ملف `vercel.json` وملف `api/index.js`: بناء الواجهة في `client/dist`، وتوجيه `/api/*` للدالة وأي شيء آخر لـ`index.html`، و`regions: ["fra1"]`، و`maxDuration: 300`، و`includeFiles` لملف العربي و`tesseract.js-core` ونسخة `Linux x64` بس من `onnxruntime-node`، و`excludeFiles` لـ`onnxruntime-web` وباقي الأنظمة (نسخة `Node` مش بتحمّلهم أصلًا. قسنا في `P0-08` الدالة المنشورة مع النموذج ب: 270 ميجا، واتبنت واشتغلت. لو بناء بعد كده اترفض بسبب الحجم نحط `CLAUSE_MODEL=off`، بموافقة المستخدم)، و`git.deploymentEnabled: false` (النشر فقط عن طريق `GitHub Actions`).
+- [x] `P2-21` الحالة: منفذة للسيرفر. لحد ما `P5-01` تنشئ `client/`، أمر البناء بيعمل مجلد `client/dist` فاضي بس، و`P5-01` تغيّره لبناء الواجهة. مسارات `tesseract.js` و`onnxruntime` تتضاف في المرحلة 4 مع الحزم نفسها. الإعداد `includeFiles` فيه دلوقتي `docs/api/openapi.yaml` و`swagger-ui-dist`. المهمة: ملف `vercel.json` وملف `api/index.js`: بناء الواجهة في `client/dist`، وتوجيه `/api/*` للدالة وأي شيء آخر لـ`index.html`، و`regions: ["fra1"]`، و`maxDuration: 300`، و`includeFiles` لملف العربي و`tesseract.js-core` ونسخة `Linux x64` بس من `onnxruntime-node`، و`excludeFiles` لـ`onnxruntime-web` وباقي الأنظمة (نسخة `Node` مش بتحمّلهم أصلًا. قسنا في `P0-08` الدالة المنشورة مع النموذج ب: 270 ميجا، واتبنت واشتغلت. لو بناء بعد كده اترفض بسبب الحجم نحط `CLAUSE_MODEL=off`، بموافقة المستخدم)، و`git.deploymentEnabled: { "main": false }` (نشر الإنتاج فقط عن طريق `GitHub Actions`، ونسخ `Preview` للفروع التانية بتتنشر من ربط `Vercel` بـ`Git`، القرار `D-17`).
 - [ ] `P2-22` الحالة: قاعدة `staging` على `Atlas` اتعمل لها `migrate` (3 ملفات) و`seed` (23 حساب و3 مستندات)، واتفحصت محليًا (`health` 200، ودخول الحساب التجريبي 200، و3 مستندات). الباقي: متغيرات `Preview` في مشروع `iqra-li` على `Vercel`، وطريقة لنشر الفرع (لأن `vercel.json` بيقفل النشر من `Git`). المهمة: بيئة `staging` هي بيئة المعاينة في `Vercel` مع قاعدة `staging` في `Atlas` (المستخدم يضبط المتغيرات لكل بيئة)، وتشغيل الـ`migrations` والـ`seed` عليها.
 - [ ] `P2-23` الحالة: الملف `.github/workflows/ci.yml` مكتوب (الوظيفة `ci`، للسيرفر بس لحد ما `P5-01` تضيف الواجهة)، وأول تشغيل نجح على `PR` رقم 3، ومستني إنك تضيف `ci` كفحص إلزامي. المهمة: ملف `ci.yml`: التثبيت، والـ`lint`، والاختبارات، و`gitleaks`، و`npm audit --audit-level=high` على كل `PR` و`push`، وفحص إلزامي على `main`.
 
@@ -735,7 +735,7 @@ SEED_ADMIN_EMAIL SEED_REVIEWER_EMAIL SEED_USER_EMAIL SEED_PASSWORD
 **يعتمد على:** المرحلة 8.
 
 - [ ] `P9-01` بيئة الإنتاج في `Vercel` مع قاعدة `prod` في `Atlas` (المستخدم يضبط المتغيرات)، وتشغيل الـ`migrations` والـ`seed`.
-- [ ] `P9-02` ملف `deploy.yml`: عند `PR` يشغّل الفحص ثم ينشر نسخة معاينة ويكتب رابطها في ملخص المهمة. عند `push` على `main` يشغّل الفحص، ثم `migrate-mongo up` على قاعدة الإنتاج، ثم `vercel build --prod` و`vercel deploy --prebuilt --prod`، ثم `curl` على `/api/health` لازم يرجع 200 وإلا المهمة تفشل. النشر الفاشل يرجع للنسخة السابقة بـ`vercel rollback` (موثق في `README`).
+- [ ] `P9-02` ملف `deploy.yml` (نسخ `Preview` بتتنشر من ربط `Vercel` بـ`Git` من `P2-22`، القرار `D-17`): عند `PR` يشغّل الفحص. عند `push` على `main` يشغّل الفحص، ثم `migrate-mongo up` على قاعدة الإنتاج، ثم `vercel build --prod` و`vercel deploy --prebuilt --prod`، ثم `curl` على `/api/health` لازم يرجع 200 وإلا المهمة تفشل. النشر الفاشل يرجع للنسخة السابقة بـ`vercel rollback` (موثق في `README`).
 - [ ] `P9-03` ملف `health.yml`: كل 30 دقيقة `GET /api/health` على الإنتاج. لو فشل، المهمة تبقى حمراء و`GitHub` يبعت إيميل للفريق، وده «فحص الصحة النشط» المطلوب في المواصفة.
 - [ ] `P9-04` ملف `README.md`: الرابط المباشر، ومخطط المعمارية، وحسابات العرض للأدوار الثلاثة، وخطوات التشغيل المحلي، ووصف خط النشر، وروابط التوثيق، وصور باللغتين.
 - [ ] `P9-05` التقرير النهائي `PDF`: المشكلة، والمعمارية، ومخطط الكيانات، والقرارات وأسبابها (مع أرقام `P0-08` و`P4-19`)، والنموذجان مع جدول المقارنة، والأمان، والاختبارات، والتصميم، والحدود.

@@ -14,5 +14,5 @@
     { "source": "/api/(.*)", "destination": "/api" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
-  "git": { "deploymentEnabled": false }
+  "git": { "deploymentEnabled": { "main": false } }
 }
