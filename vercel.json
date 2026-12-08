@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "installCommand": "npm ci --prefix server",
+  "buildCommand": "mkdir -p client/dist && echo '<!doctype html><title>iqra-li</title><p>The client comes in Phase 5.</p>' > client/dist/index.html",
+  "outputDirectory": "client/dist",
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 300,
+      "includeFiles": "{docs/api/openapi.yaml,server/node_modules/swagger-ui-dist/**}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ],
+  "git": { "deploymentEnabled": { "main": false } }
+}

@@ -1,0 +1,168 @@
+[
+  {
+    "slug": "rental-sample",
+    "title": "عقد إيجار شقة (مثال)",
+    "type": "rental",
+    "language": "ar",
+    "processingMs": 24000,
+    "summary": "عقد إيجار شقة سكنية لمدة سنة بإيجار شهري 6000 جنيه. فيه زيادة سنوية 10%، وشرط جزائي لو سبت الشقة قبل المدة، والعقد بيتجدد لوحده لو ما بلّغتش المالك قبلها بشهرين.",
+    "obligations": [
+      "تدفع الإيجار أول كل شهر.",
+      "تبلّغ المالك كتابةً قبل نهاية العقد بـ60 يوم لو مش عايز تجدد.",
+      "تسلّم الشقة بنفس حالتها في آخر المدة."
+    ],
+    "clauses": [
+      {
+        "page": 1,
+        "text": "مدة هذا العقد سنة ميلادية واحدة تبدأ من تاريخ التوقيع، ويلتزم المستأجر بسداد القيمة الإيجارية وقدرها 6000 جنيه في أول كل شهر.",
+        "plain": "العقد سنة واحدة، والإيجار 6000 جنيه تدفعه أول كل شهر.",
+        "whyRisky": "",
+        "whatToDo": "",
+        "categories": [],
+        "severity": "none"
+      },
+      {
+        "page": 1,
+        "text": "تزاد القيمة الإيجارية بنسبة 10% سنويًا عند كل تجديد.",
+        "plain": "الإيجار بيزيد 10% كل سنة لما العقد يتجدد.",
+        "whyRisky": "الزيادة بتتراكم، فبعد 3 سنين الإيجار بيبقى حوالي 7986 جنيه.",
+        "whatToDo": "احسب الإيجار للسنين الجاية قبل ما توقّع، واتفق على نسبة أقل لو تقدر.",
+        "categories": ["annual_increase"],
+        "severity": "medium"
+      },
+      {
+        "page": 1,
+        "text": "إذا أخلى المستأجر العين قبل انتهاء المدة التزم بدفع ما يعادل إيجار ثلاثة أشهر كتعويض اتفاقي دون حاجة إلى إنذار.",
+        "plain": "لو سبت الشقة قبل ما السنة تخلص، هتدفع إيجار 3 شهور غرامة.",
+        "whyRisky": "المبلغ 18000 جنيه، وبيتطلب منك حتى لو عندك سبب قوي للخروج.",
+        "whatToDo": "اطلب تقليل الغرامة لشهر واحد، أو استثناء حالات زي نقل الشغل.",
+        "categories": ["penalty_clause"],
+        "severity": "high"
+      },
+      {
+        "page": 1,
+        "text": "يتجدد العقد تلقائيًا لمدة مماثلة ما لم يخطر أحد الطرفين الآخر كتابةً برغبته في عدم التجديد قبل انتهاء المدة بستين يومًا على الأقل.",
+        "plain": "العقد بيتجدد لوحده سنة كمان، إلا لو بلّغت المالك كتابةً قبل النهاية بـ60 يوم.",
+        "whyRisky": "لو نسيت الميعاد، هتلاقي نفسك ملزم بسنة جديدة بالإيجار الأعلى.",
+        "whatToDo": "سجّل ميعاد الإخطار في التطبيق، وابعت الإخطار بخطاب مسجل أو رسالة موثقة.",
+        "categories": ["auto_renewal", "notice_period"],
+        "severity": "medium"
+      },
+      {
+        "page": 1,
+        "text": "تختص محكمة الجيزة الابتدائية بنظر أي نزاع ينشأ عن تنفيذ هذا العقد.",
+        "plain": "أي خلاف على العقد هيتنظر في محكمة الجيزة الابتدائية.",
+        "whyRisky": "",
+        "whatToDo": "اتأكد إن المحكمة قريبة منك، ده بيسهّل عليك لو حصل خلاف.",
+        "categories": ["jurisdiction"],
+        "severity": "info"
+      }
+    ],
+    "deadlines": [
+      { "clause": 4, "title": "آخر ميعاد لإخطار المالك بعدم التجديد", "inDays": 45 },
+      { "clause": 1, "title": "دفع إيجار الشهر الجاي", "inDays": 10 }
+    ]
+  },
+  {
+    "slug": "employment-sample",
+    "title": "عقد عمل محاسب (مثال)",
+    "type": "employment",
+    "language": "ar",
+    "processingMs": 21000,
+    "summary": "عقد عمل محاسب بمرتب 9000 جنيه وفترة اختبار 3 شهور. فيه منع من الشغل عند منافس لمدة سنتين، ومدة إخطار شهرين قبل الاستقالة، وبند بيتنازل فيه الموظف عن أي مطالبات.",
+    "obligations": ["تبلّغ الشركة قبل الاستقالة بشهرين.", "ما تشتغلش عند منافس لمدة سنتين بعد ما تسيب الشغل."],
+    "clauses": [
+      {
+        "page": 1,
+        "text": "يعين الطرف الثاني بوظيفة محاسب بأجر شهري قدره 9000 جنيه، ويخضع لفترة اختبار مدتها ثلاثة أشهر.",
+        "plain": "هتشتغل محاسب بمرتب 9000 جنيه، وأول 3 شهور فترة اختبار.",
+        "whyRisky": "",
+        "whatToDo": "",
+        "categories": [],
+        "severity": "none"
+      },
+      {
+        "page": 1,
+        "text": "يلتزم الطرف الثاني بعدم العمل لدى أي جهة منافسة داخل جمهورية مصر العربية لمدة سنتين من تاريخ انتهاء العلاقة.",
+        "plain": "ممنوع تشتغل عند شركة منافسة في مصر لمدة سنتين بعد ما تمشي.",
+        "whyRisky": "المدة طويلة والمكان كل مصر، وده ممكن يقفل عليك فرص شغل في مجالك.",
+        "whatToDo": "اطلب تقليل المدة لـ6 شهور، وتحديد المنافسين بالاسم أو بالمدينة.",
+        "categories": ["non_compete"],
+        "severity": "medium"
+      },
+      {
+        "page": 1,
+        "text": "على الطرف الثاني إخطار الشركة كتابةً برغبته في الاستقالة قبل شهرين، وإلا خصم ما يعادل أجر مدة الإخطار.",
+        "plain": "لازم تبلّغ كتابةً قبل الاستقالة بشهرين، وإلا يتخصم منك مرتب الشهرين.",
+        "whyRisky": "لو جالك عرض شغل مستعجل، ممكن تخسر 18000 جنيه.",
+        "whatToDo": "احسب ميعاد الإخطار من يوم ما تقرر تمشي، وخلّي معاك نسخة مختومة من الإخطار.",
+        "categories": ["notice_period"],
+        "severity": "medium"
+      },
+      {
+        "page": 1,
+        "text": "يقر الطرف الثاني بتنازله عن أي مطالبات مالية تجاه الشركة بمجرد انتهاء العلاقة التعاقدية.",
+        "plain": "بتوقّع إنك مش هتطالب الشركة بأي فلوس بعد ما تمشي.",
+        "whyRisky": "ممكن تخسر حقوق زي باقي المرتب أو مقابل الإجازات أو مكافأة نهاية الخدمة.",
+        "whatToDo": "اطلب شطب البند ده، واسأل محامي عمل قبل التوقيع.",
+        "categories": ["waiver_of_right"],
+        "severity": "high"
+      }
+    ],
+    "deadlines": [
+      {
+        "clause": 3,
+        "title": "ميعاد إخطار الاستقالة",
+        "relativeText": "قبل الاستقالة بشهرين"
+      }
+    ]
+  },
+  {
+    "slug": "bank-sample",
+    "title": "Personal loan agreement (sample)",
+    "type": "bank",
+    "language": "en",
+    "processingMs": 26000,
+    "summary": "A 3-year personal loan of EGP 100,000 with a variable interest rate, a 2% monthly late fee and a guarantor who is fully liable.",
+    "obligations": ["Pay the monthly installment on the 5th of each month.", "Keep the guarantor informed."],
+    "clauses": [
+      {
+        "page": 1,
+        "text": "The Bank grants the Borrower a loan of EGP 100,000 repayable in 36 monthly installments starting on the 5th of next month.",
+        "plain": "You borrow EGP 100,000 and pay it back in 36 monthly payments from the 5th of next month.",
+        "whyRisky": "",
+        "whatToDo": "",
+        "categories": [],
+        "severity": "none"
+      },
+      {
+        "page": 1,
+        "text": "Interest is calculated at the Central Bank corridor rate plus 3% and may be revised by the Bank at any time.",
+        "plain": "The interest rate follows the Central Bank rate plus 3%, and the bank can change it.",
+        "whyRisky": "If rates go up, your monthly payment goes up too.",
+        "whatToDo": "Ask for a fixed rate or a cap on increases, and check the payment at a higher rate.",
+        "categories": ["variable_interest"],
+        "severity": "medium"
+      },
+      {
+        "page": 1,
+        "text": "Any late installment bears a late payment charge of 2% per month of the overdue amount.",
+        "plain": "A late payment costs an extra 2% of the late amount each month.",
+        "whyRisky": "That is 24% a year on the late amount, on top of the interest.",
+        "whatToDo": "Set a reminder a few days before each installment.",
+        "categories": ["late_fee"],
+        "severity": "medium"
+      },
+      {
+        "page": 1,
+        "text": "The Guarantor is jointly liable with the Borrower for all amounts due and waives the right to require the Bank to claim from the Borrower first.",
+        "plain": "The guarantor can be asked to pay everything, even before the bank asks you.",
+        "whyRisky": "The bank can go straight to the guarantor, who may not expect it.",
+        "whatToDo": "Make sure the guarantor reads this clause and understands it before signing.",
+        "categories": ["guarantor"],
+        "severity": "high"
+      }
+    ],
+    "deadlines": [{ "clause": 1, "title": "First installment", "inDays": 20 }]
+  }
+]

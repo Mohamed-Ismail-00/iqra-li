@@ -233,7 +233,7 @@ flowchart LR
     CRONH["health.yml every 30 min"] --> HC2["GET /api/health on production"]
 ```
 
-Vercel's own Git deploys are off (`git.deploymentEnabled: false`), so nothing reaches production without passing the checks.
+Vercel's own Git deploys are off for `main` (`git.deploymentEnabled: { "main": false }`), so nothing reaches production without passing the checks; other branches get Preview deploys from Vercel against the `staging` database (D-17).
 
 ---
 
