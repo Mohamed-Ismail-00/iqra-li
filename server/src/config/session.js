@@ -13,13 +13,22 @@ const cookieOptions = {
   maxAge: maxAgeMs,
 };
 
+// The store waits until the database answers. It never rejects: a failed first connection
+// would otherwise crash the whole function, health check included. Until then, the
+// connectDb middleware answers each request with an error.
+function waitForClient() {
+  return connectToDb()
+    .then((connection) => connection.getClient())
+    .catch(() => new Promise((resolve) => setTimeout(resolve, 2000).unref()).then(waitForClient));
+}
+
 const sessionMiddleware = session({
   secret: sessionSecret,
   resave: false,
   saveUninitialized: false,
   cookie: cookieOptions,
   store: MongoStore.create({
-    clientPromise: connectToDb().then((connection) => connection.getClient()),
+    clientPromise: waitForClient(),
     collectionName: "sessions",
     ttl: maxAgeMs / 1000,
   }),
