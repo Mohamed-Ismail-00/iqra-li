@@ -2,7 +2,7 @@
 
 > **Canonical execution plan.** `PLAN.md` is the Arabic copy for the user. Task ids (`P<phase>-<nn>`) are identical in both files.
 > Any change made here must be made in `PLAN.md` in the same step, and the user told about it.
-> Last updated: 2026-12-08 (Phase 5: `P5-01`–`P5-11` built and checked locally; Preview check in progress).
+> Last updated: 2026-12-08 (Phase 5 done: `P5-01`–`P5-11`, checked on Preview).
 
 ## Contents
 
@@ -29,7 +29,7 @@
 | 2 | Server foundation, database, auth | M2 | done: `P2-01`–`P2-23` checked (24 tests, staging Preview up, `ci` required on `main`) |
 | 3 | Data, labeling, training both models | M3 (parallel track) | in progress: `P3-01`–`P3-04` and `P3-09`–`P3-11` done (Model A test macro-F1 0.992, parity 5e-11); labeling waits for the Gemini key (`P0-06`) |
 | 4 | Document analysis pipeline (server) | M3 | done: `P4-01`–`P4-19` (78 server tests, `CLAUSE_MODEL=off`; 6 documents analyzed on Preview, 3-page photo document 25 s) |
-| 5 | Frontend foundation (design, AR/EN) | M3 | in progress: `P5-01`–`P5-11` done (37 client tests, lint and build pass; `ci` checks the client); waits for the Preview check |
+| 5 | Frontend foundation (design, AR/EN) | M3 | done: `P5-01`–`P5-11` (37 client tests; on Preview login, logout and session restore pass in both languages and both themes, zero console errors) |
 | 6 | User, reviewer and admin screens | M3 | not started |
 | 7 | Scheduled jobs, notifications, email | M3 | not started |
 | 8 | Security, tests, accessibility, design review | M4 | not started |
@@ -628,6 +628,7 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 **Hands over:** base, shared components, contexts, translations.
 **Checks:** client check command.
 **Done when:** login, logout and session restore on reload work against a preview deploy, in both languages and both themes; zero console errors.
+**Status:** done on https://iqra-li-git-feat-phase-5-frontend-huawei2.vercel.app with a temporary account (deleted afterwards): register, wrong password message, login, reload restores the session, logout, Arabic/light and English/dark; the language is saved on the account; `/realtime/token` 200 and Ably connected; no console errors. Note for `P8-08`: the Vercel toolbar reported INP 263–418 ms on the email field during automated typing.
 
 ---
 
