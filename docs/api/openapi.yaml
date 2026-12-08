@@ -1818,7 +1818,7 @@ components:
         consent:
           type: boolean
           const: true
-          description: «النص بعد إخفاء الأرقام الشخصية بيتبعت لخدمة Google»
+          description: «النص بعد إخفاء الأرقام الشخصية بيتبعت لخدمة Google، والصفحة اللي صورتها مش واضحة بتتبعت صورتها كاملة»
         retentionDays: { $ref: "#/components/schemas/RetentionDays" }
     UpdateDocumentInput:
       type: object

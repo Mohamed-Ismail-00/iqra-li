@@ -25,5 +25,14 @@ module.exports = {
     apiKey: process.env.CLOUDINARY_API_KEY,
     apiSecret: process.env.CLOUDINARY_API_SECRET,
   },
+  gemini: {
+    apiKey: process.env.GEMINI_API_KEY,
+    // gemini-2.5-flash is closed to new keys (checked 2026-12-08), so the default is 3.5.
+    modelExplain: process.env.GEMINI_MODEL_EXPLAIN || "gemini-3.5-flash",
+    modelOcr: process.env.GEMINI_MODEL_OCR || "gemini-3.5-flash",
+  },
+  ablyApiKey: process.env.ABLY_API_KEY,
+  // "onnx" runs Model B; "off" lets Gemini decide the risks alone (PLAN.en.md 4.2 step 6).
+  clauseModel: process.env.CLAUSE_MODEL === "onnx" ? "onnx" : "off",
   version: require("../../package.json").version,
 };

@@ -2,7 +2,7 @@
 
 > **Canonical execution plan.** `PLAN.md` is the Arabic copy for the user. Task ids (`P<phase>-<nn>`) are identical in both files.
 > Any change made here must be made in `PLAN.md` in the same step, and the user told about it.
-> Last updated: 2026-12-08 (Phase 3: `P3-01`–`P3-04` and `P3-09`–`P3-11` done).
+> Last updated: 2026-12-08 (Phase 4 done: `P4-01`–`P4-19`).
 
 ## Contents
 
@@ -28,7 +28,7 @@
 | 1 | Documentation and design | M1 | in progress: `P1-01`–`P1-09` written and checked; waits for the user to approve `design.md` and `copy-guide.md` |
 | 2 | Server foundation, database, auth | M2 | done: `P2-01`–`P2-23` checked (24 tests, staging Preview up, `ci` required on `main`) |
 | 3 | Data, labeling, training both models | M3 (parallel track) | in progress: `P3-01`–`P3-04` and `P3-09`–`P3-11` done (Model A test macro-F1 0.992, parity 5e-11); labeling waits for the Gemini key (`P0-06`) |
-| 4 | Document analysis pipeline (server) | M3 | not started |
+| 4 | Document analysis pipeline (server) | M3 | done: `P4-01`–`P4-19` (78 server tests, `CLAUSE_MODEL=off`; 6 documents analyzed on Preview, 3-page photo document 25 s) |
 | 5 | Frontend foundation (design, AR/EN) | M3 | not started |
 | 6 | User, reviewer and admin screens | M3 | not started |
 | 7 | Scheduled jobs, notifications, email | M3 | not started |
@@ -573,11 +573,11 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 
 #### 4.1 Upload and storage
 
-- [ ] `P4-01` `POST /uploads/sign` (`services/storage.js`): returns a Cloudinary signature for folder `docs/<userId>/`, type `authenticated`, `allowed_formats: jpg,png,pdf`. Limits: max 5 pages per document, 8 MB per image, 10 MB per PDF (Cloudinary free limit).
-- [ ] `P4-02` Image preparation through Cloudinary transformation URLs (no image library on our server): limit width to 2000 px, grayscale for OCR; a PDF page `n` is delivered as a JPG with `pg_n`.
-- [ ] `P4-03` `GET /documents/:id/pages/:n`: check ownership (owner or viewer), fetch the page JPG from Cloudinary with a server-side signed URL (`pg_n`, `w_2000`), and send the bytes with `Cache-Control: private, no-store`. The Cloudinary URL never reaches the browser. (Free-plan expiring URLs cannot carry transformations; found in `P0-08`.)
-- [ ] `P4-04` Explicit consent at upload: «النص بعد إخفاء الأرقام الشخصية بيتبعت لخدمة Google». Without it → 400 `CONSENT_REQUIRED`.
-- [ ] `P4-05` `POST /documents` with `{ title, files: [publicId...], consent }`: checks every `publicId` is inside the user's folder and exists, checks magic bytes of the first downloaded bytes (`FF D8` JPEG, `89 50 4E 47` PNG, `%PDF`), returns 202 with the document id, and starts `jobs/analyzeDocument.js` through `utils/runInBackground.js` (`waitUntil` on Vercel). One running analysis per user (another → 409 `ANALYSIS_RUNNING`).
+- [x] `P4-01` Status: done; checked live against Cloudinary (signed upload of `court_07.pdf`, `public_id` starts with `docs/<userId>/`, test file deleted). Task: `POST /uploads/sign` (`services/storage.js`): returns a Cloudinary signature for folder `docs/<userId>/`, type `authenticated`, `allowed_formats: jpg,png,pdf`. Limits: max 5 pages per document, 8 MB per image, 10 MB per PDF (Cloudinary free limit).
+- [x] `P4-02` Image preparation through Cloudinary transformation URLs (no image library on our server): limit width to 2000 px, grayscale for OCR; a PDF page `n` is delivered as a JPG with `pg_n`.
+- [x] `P4-03` `GET /documents/:id/pages/:n`: check ownership (owner or viewer), fetch the page JPG from Cloudinary with a server-side signed URL (`pg_n`, `w_2000`), and send the bytes with `Cache-Control: private, no-store`. The Cloudinary URL never reaches the browser. (Free-plan expiring URLs cannot carry transformations; found in `P0-08`.)
+- [x] `P4-04` Explicit consent at upload: «النص بعد إخفاء الأرقام الشخصية بيتبعت لخدمة Google، والصفحة اللي صورتها مش واضحة بتتبعت صورتها كاملة» (changed in Phase 4, decision M-11: the step 2 fallback sends a page image, which cannot be redacted). Without it → 400 `CONSENT_REQUIRED`.
+- [x] `P4-05` `POST /documents` with `{ title, files: [publicId...], consent }`: checks every `publicId` is inside the user's folder and exists, checks magic bytes of the first downloaded bytes (`FF D8` JPEG, `89 50 4E 47` PNG, `%PDF`), returns 202 with the document id, and starts `jobs/analyzeDocument.js` through `utils/runInBackground.js` (`waitUntil` on Vercel). One running analysis per user (another → 409 `ANALYSIS_RUNNING`).
 
 #### 4.2 Analysis job (`jobs/analyzeDocument.js` calls `services/analysis/pipeline.js`)
 
@@ -594,11 +594,11 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 | 9 Deadlines | `deadlines.js` | Parse dates; relative deadlines without a start date get `needsConfirmation` | saved without a date |
 | 10 Save | `pipeline.js` | Clauses, deadlines, `processingMs`; status `done`; notification | `failed` with a code |
 
-- [ ] `P4-06` … `P4-15` Implement steps 1–10 in order; each file has unit tests (Gemini, Cloudinary, Ably and Tesseract mocked in tests).
-- [ ] `P4-16` After each page and stage: save `stage` and `percent` on the document and publish `analysis:progress` (UI text like «بقرا صفحة 2 من 3»).
-- [ ] `P4-17` Time guard: the job checks elapsed time; if it passes 240 s it stops cleanly with `failed` / `TIMEOUT` (the user can retry). External calls retry with a short growing delay on 429/503.
-- [ ] `P4-18` «اسأل عن ورقتك»: question + redacted text to Gemini; the answer (in the user's language) must cite a clause id that exists, otherwise «مش لاقي إجابة في ورقتك».
-- [ ] `P4-19` **Measure on a preview deploy:** 1, 3 and 5-page documents (photos and PDFs): total time, time per stage, cold vs warm. Record in `docs/decisions.md`. **If a 3-page photo document takes more than 90 s,** apply in this order: Gemini OCR for photos, then `CLAUSE_MODEL=off`, then max 3 pages; tell the user before each change.
+- [x] `P4-06` … `P4-15` Status: done. Files: `readPages.js` (steps 1–2), `redact.js`, `typeClassifier.js`, `clauseSplitter.js` (per page, ids `c1`… across the document), `clauseModel.js` (off until `P3-13`), `gemini.js` (default model `gemini-3.5-flash`: `gemini-2.5-flash` is closed to new keys), `verify.js`, `deadlines.js`, `saveResults.js` (step 10), `pipeline.js`. Unit and integration tests mock Gemini, Cloudinary, Ably and Tesseract. Task: Implement steps 1–10 in order; each file has unit tests (Gemini, Cloudinary, Ably and Tesseract mocked in tests).
+- [x] `P4-16` After each page and stage: save `stage` and `percent` on the document and publish `analysis:progress` (UI text like «بقرا صفحة 2 من 3»).
+- [x] `P4-17` Time guard: the job checks elapsed time; if it passes 240 s it stops cleanly with `failed` / `TIMEOUT` (the user can retry). External calls retry with a short growing delay on 429/503.
+- [x] `P4-18` «اسأل عن ورقتك»: question + redacted text to Gemini; the answer (in the user's language) must cite a clause id that exists, otherwise «مش لاقي إجابة في ورقتك».
+- [x] `P4-19` Status: done; 6 documents (photos and PDFs, 1/3/5 pages) reached `done` on Preview. 3-page photos 25 s, slowest (5 photos) 82 s, cold health 2.6 s vs warm 0.33 s; no fallback needed. Table in `docs/decisions.md` section 5. Task: **Measure on a preview deploy:** 1, 3 and 5-page documents (photos and PDFs): total time, time per stage, cold vs warm. Record in `docs/decisions.md`. **If a 3-page photo document takes more than 90 s,** apply in this order: Gemini OCR for photos, then `CLAUSE_MODEL=off`, then max 3 pages; tell the user before each change.
 
 **Highlight method (keep simple):** OCR builds the text line by line and stores each line's box. The splitter returns line ranges, so a clause's highlight is the union of its lines' boxes on that page. No word-level matching.
 

@@ -17,6 +17,9 @@
     "seed": "node scripts/seed.js"
   },
   "dependencies": {
+    "@ably/pubsub-server": "^3.3.0",
+    "@google/genai": "^3.8.0",
+    "@vercel/functions": "^3.12.2",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.11.0",
     "connect-mongo": "^6.0.0",

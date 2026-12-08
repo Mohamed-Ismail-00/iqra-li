@@ -1,12 +1,16 @@
-// Documents without upload (P2-18). Upload and analysis come in Phase 4.
+// Documents: list, read, update and delete (P2-18); create, retry and page images (P4-03, P4-05).
 const mongoose = require("mongoose");
 const Document = require("../models/Document");
 const DocumentType = require("../models/DocumentType");
 const Clause = require("../models/Clause");
 const Deadline = require("../models/Deadline");
-const Share = require("../models/Share");
 const ReviewRequest = require("../models/ReviewRequest");
 const deleteDocument = require("../services/deleteDocument");
+const storage = require("../services/storage");
+const { findAccess } = require("../services/documentAccess");
+const { checkUploadedFiles } = require("../services/uploadCheck");
+const analyzeDocument = require("../jobs/analyzeDocument");
+const runInBackground = require("../utils/runInBackground");
 const ApiError = require("../utils/ApiError");
 const { listResponse } = require("../utils/pagination");
 const { validationError } = require("../validators/common");
@@ -73,19 +77,6 @@ async function listDocuments(req, res, next) {
   } catch (err) {
     next(err);
   }
-}
-
-// How the caller reaches this document: owner, viewer (share) or assigned reviewer. Otherwise null.
-async function findAccess(doc, user) {
-  if (user.role === "user") {
-    if (doc.owner.equals(user._id)) return "owner";
-    if (await Share.exists({ document: doc._id, viewer: user._id })) return "viewer";
-  }
-  if (user.role === "reviewer") {
-    const assigned = await ReviewRequest.exists({ document: doc._id, reviewer: user._id, status: "claimed" });
-    if (assigned) return "reviewer";
-  }
-  return null;
 }
 
 function toPage(page) {
@@ -169,4 +160,94 @@ async function removeDocument(req, res, next) {
   }
 }
 
-module.exports = { listDocuments, getDocument, updateDocument, removeDocument };
+// One running analysis per user (P4-05), so one person cannot fill the queue.
+async function ensureNoRunningAnalysis(userId) {
+  const running = await Document.exists({
+    owner: userId,
+    status: mongoose.trusted({ $in: ["queued", "processing"] }),
+  });
+  if (running) throw new ApiError(409, "ANALYSIS_RUNNING", "An analysis is already running");
+}
+
+// POST /documents: files were uploaded straight to Cloudinary; check them, save, answer 202, analyze.
+async function createDocument(req, res, next) {
+  try {
+    const user = req.user;
+    await ensureNoRunningAnalysis(user._id);
+    const files = await checkUploadedFiles(user._id, req.body.files);
+
+    const now = new Date();
+    const retentionDays = req.body.retentionDays || user.retentionDays;
+    const doc = await Document.create({
+      owner: user._id,
+      title: req.body.title,
+      language: user.language, // explanations come in the user's language at upload time
+      files,
+      consentAt: now,
+      retentionDays,
+      deleteAt: new Date(now.getTime() + retentionDays * DAY_MS),
+    });
+
+    runInBackground(analyzeDocument(doc._id));
+    res.status(202).json(toSummary(doc));
+  } catch (err) {
+    next(err);
+  }
+}
+
+// POST /documents/:id/retry: only a failed analysis can run again.
+async function retryDocument(req, res, next) {
+  try {
+    const doc = await findOwnDocument(req);
+    if (doc.status !== "failed")
+      throw new ApiError(409, "INVALID_STATE", "Only failed documents can be retried");
+    await ensureNoRunningAnalysis(req.user._id);
+
+    doc.set({ status: "queued", stage: null, percent: 0, errorCode: null });
+    await doc.save();
+    runInBackground(analyzeDocument(doc._id));
+    res.status(202).json(toSummary(doc));
+  } catch (err) {
+    next(err);
+  }
+}
+
+// Page n of the document: which file holds it and which page inside that file.
+function findPageFile(files, n) {
+  let first = 1;
+  for (const file of files) {
+    if (n < first + file.pageCount) return { file, pageInFile: n - first + 1 };
+    first += file.pageCount;
+  }
+  return null;
+}
+
+// GET /documents/:id/pages/:n (P4-03): the image bytes pass through us after the access check,
+// so the browser never sees a Cloudinary address (D-11).
+async function getPage(req, res, next) {
+  try {
+    const doc = await Document.findById(req.params.id).select("owner files").lean();
+    const access = doc ? await findAccess(doc, req.user) : null;
+    const location = access && findPageFile(doc.files, req.pageNumber);
+    if (!location) throw new ApiError(404, "NOT_FOUND", "Page not found");
+
+    const { file, pageInFile } = location;
+    const url = storage.pageImageUrl(file.publicId, { page: file.format === "pdf" ? pageInFile : null });
+    const image = await storage.fetchBytes(url).catch((err) => {
+      throw err.status === 404 ? new ApiError(404, "NOT_FOUND", "Page not found") : err;
+    });
+    res.set({ "Content-Type": "image/jpeg", "Cache-Control": "private, no-store" }).send(image);
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = {
+  listDocuments,
+  getDocument,
+  updateDocument,
+  removeDocument,
+  createDocument,
+  retryDocument,
+  getPage,
+};

@@ -7,7 +7,7 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 300,
-      "includeFiles": "{docs/api/openapi.yaml,server/node_modules/swagger-ui-dist/**}"
+      "includeFiles": "{docs/api/openapi.yaml,server/node_modules/swagger-ui-dist/**,server/ml-models/**,server/node_modules/tesseract.js/src/**,server/node_modules/tesseract.js-core/**}"
     }
   },
   "rewrites": [

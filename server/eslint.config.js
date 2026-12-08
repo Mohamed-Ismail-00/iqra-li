@@ -10,6 +10,8 @@ const nodeGlobals = {
   clearTimeout: "readonly",
   URL: "readonly",
   fetch: "readonly",
+  FormData: "readonly",
+  Blob: "readonly",
 };
 
 const jestGlobals = {
