@@ -274,8 +274,8 @@ These are written once and reused exactly.
 | Key | Arabic | English |
 |---|---|---|
 | `legal.limit` | «اقرأ لي» أداة فهم مبدئي، مش استشارة قانونية ملزمة. | Iqra Li is a first-reading aid, not binding legal advice. |
-| `upload.consent` | أوافق إن النص، بعد إخفاء الأرقام الشخصية، يتبعت لخدمة Google علشان يتشرح. | I agree that the text, after personal numbers are hidden, is sent to Google to be explained. |
-| `upload.consentHelp` | بنخفي الرقم القومي وأرقام التليفونات والحسابات والإيميلات قبل ما أي نص يخرج من عندنا. | We hide national IDs, phone numbers, account numbers and emails before any text leaves our server. |
+| `upload.consent` | أوافق إن النص، بعد إخفاء الأرقام الشخصية، يتبعت لخدمة Google علشان يتشرح، وإن الصفحة اللي صورتها مش واضحة تتبعت صورتها كاملة علشان تتقري. | I agree that the text, after personal numbers are hidden, is sent to Google to be explained, and that a page photo that is hard to read is sent as a full image to be read. |
+| `upload.consentHelp` | بنخفي الرقم القومي وأرقام التليفونات والحسابات والإيميلات قبل ما أي نص يخرج من عندنا. الصورة اللي بتتبعت علشان تتقري بتفضل زي ما هي، فصوّر الورقة في نور كويس علشان تتقري عندنا. | We hide national IDs, phone numbers, account numbers and emails before any text leaves our server. A page image sent to be read stays as it is, so take the photo in good light and we can read it ourselves. |
 | `upload.fakeOnly` (demo build only) | ده عرض تجريبي. ارفع نماذج فاضية أو ببيانات وهمية بس. | This is a demo. Upload blank templates or fake data only. |
 | `document.retention` | الورقة هتتمسح لوحدها يوم {date}. | This paper will be deleted automatically on {date}. |
 | `document.uncertainWhy` | الشرح والنموذج مختلفين على البند ده، أو النص مش واضح. راجعه بنفسك أو اطلب مراجعة. | The explanation and the model disagree on this clause, or the text is unclear. Check it yourself or request a review. |

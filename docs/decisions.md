@@ -54,6 +54,7 @@ Made while writing `srs.md`, `erd.md` and `openapi.yaml`. None changes `PLAN.en.
 | M-08 | A clause is "corrected" when a reviewer edited or added it; AI accuracy = corrected ÷ all clauses of reviewed documents | Gives the dashboard metric in `IDEA.md` a precise definition |
 | M-09 | Page responses never include Cloudinary ids | The browser never learns a storage address |
 | M-10 | Error codes fixed in `srs.md` section 6, including `EMAIL_TAKEN`, `USER_NOT_FOUND`, `LAST_ADMIN` | The client translates every code; one list for server, client and tests |
+| M-11 | (Phase 4, approved by the user 2026-12-08) The consent names the OCR fallback: a page under 70% confidence goes to Gemini as a full image | We have no image library to blur numbers on a photo, and dense bilingual bank pages (88 in `P3-04`) need Gemini to be read; the consent must say what is really sent |
 
 ---
 

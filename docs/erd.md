@@ -224,7 +224,7 @@ Seeded by migration `003`: the 12 codes in `PLAN.en.md` 5.6.
 | `summary` | String | max 3000, default `""` |
 | `obligations` | [String] | each max 500 |
 | `highestSeverity` | String | enum `high` `medium` `info` `none`, default `null`; computed from clauses on save and after reviewer edits; used by the severity filter |
-| `consentAt` | Date | required; when the user accepted sending redacted text to Google |
+| `consentAt` | Date | required; when the user accepted sending redacted text, and images of unclear pages, to Google |
 | `retentionDays` | Number | enum `30` `90` `365`, required (copied from the user, changeable) |
 | `deleteAt` | Date | required; `createdAt` + `retentionDays` |
 | `startedAt` | Date | set when processing starts; used to find stuck analyses |

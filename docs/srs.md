@@ -141,7 +141,7 @@ Priority: **M** = must (needed for the milestone demos), **S** = should.
 | Id | Requirement | Pri | Route | Task |
 |---|---|---|---|---|
 | FR-07 | A user uploads 1–5 pages: JPG/PNG images (≤ 8 MB each) from camera or files, or one PDF (≤ 10 MB, ≤ 5 pages). The browser uploads directly to Cloudinary into the user's own folder, using a signature from our server. Uploads are limited to 5 documents per hour per user. | M | `POST /uploads/sign` | `P4-01`, `P6-01` |
-| FR-08 | Before analysis the user must accept: «النص بعد إخفاء الأرقام الشخصية بيتبعت لخدمة Google». Without consent: 400 `CONSENT_REQUIRED`. | M | `POST /documents` | `P4-04` |
+| FR-08 | Before analysis the user must accept: «النص بعد إخفاء الأرقام الشخصية بيتبعت لخدمة Google، والصفحة اللي صورتها مش واضحة بتتبعت صورتها كاملة». Without consent: 400 `CONSENT_REQUIRED`. | M | `POST /documents` | `P4-04` |
 | FR-09 | Creating a document checks that every file is inside the user's folder and exists, checks the file type by its first bytes (JPEG, PNG, PDF), returns 202 with the document id, and starts the analysis in the background. Only one running analysis per user (409 `ANALYSIS_RUNNING`). | M | `POST /documents` | `P4-05` |
 | FR-10 | The system reads each page: a PDF page with a sound text layer uses that text; any other page uses Arabic OCR with line boxes and confidence; a page under 70% mean confidence is read by Gemini instead (no highlight boxes on that page). | M | — | `P4-06`, `P4-07` |
 | FR-11 | Before any text leaves the server, national ids (14 digits), mobile numbers, account numbers, IBANs and emails are hidden. | M | — | `P4-08` |
@@ -271,7 +271,7 @@ Priority: **M** = must (needed for the milestone demos), **S** = should.
 
 | Id | Requirement |
 |---|---|
-| NFR-24 | Personal numbers are redacted before any text is sent to Gemini (FR-11), and the user gives explicit consent (FR-08) |
+| NFR-24 | Personal numbers are redacted before any text is sent to Gemini (FR-11), and the user gives explicit consent (FR-08). Exception, named in the consent: a page under 70% OCR confidence is sent to Gemini as an image, which is not redacted (M-11) |
 | NFR-25 | Documents are deleted automatically after the chosen retention (30, 90 or 365 days; default 90) and immediately on owner request |
 | NFR-26 | The admin role never reads document content (FR-43) |
 | NFR-27 | Demo, seed and test data are fake; no real person's document in the repository |

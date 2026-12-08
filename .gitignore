@@ -37,3 +37,6 @@ Thumbs.db
 # Python caches
 __pycache__/
 *.pyc
+
+# P4-19 measurement output (copied into docs/decisions.md)
+server/measure-results.json
