@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["fra1"],
-  "installCommand": "npm ci --prefix server",
-  "buildCommand": "mkdir -p client/dist && echo '<!doctype html><title>iqra-li</title><p>The client comes in Phase 5.</p>' > client/dist/index.html",
+  "installCommand": "npm ci --prefix server && npm ci --prefix client",
+  "buildCommand": "npm run build --prefix client",
   "outputDirectory": "client/dist",
   "functions": {
     "api/index.js": {

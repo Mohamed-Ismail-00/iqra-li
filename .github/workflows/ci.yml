@@ -1,4 +1,5 @@
-# Checks every pull request and push (P2-23). The job name "ci" is the required check on main.
+# Checks every pull request and push (P2-23). The job name "ci" is the required check on main,
+# so the server and the client are checked inside this one job.
 name: ci
 
 on:
@@ -12,10 +13,7 @@ permissions:
 jobs:
   ci:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: server
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,24 +23,52 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: server/package-lock.json
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
 
-      # The in-memory MongoDB used by the tests is downloaded once and cached.
+      # The in-memory MongoDB used by the server tests is downloaded once and cached.
       - uses: actions/cache@v4
         with:
           path: ~/.cache/mongodb-binaries
           key: mongodb-binaries-${{ hashFiles('server/package-lock.json') }}
 
-      - name: Install
+      # Server
+      - name: Server install
+        working-directory: server
         run: npm ci
 
-      - name: Lint and format
+      - name: Server lint and format
+        working-directory: server
         run: npm run lint
 
-      - name: Tests
+      - name: Server tests
+        working-directory: server
         run: npm test
 
-      - name: npm audit (high and critical)
+      - name: Server npm audit (high and critical)
+        working-directory: server
+        run: npm audit --audit-level=high
+
+      # Client (P5-01)
+      - name: Client install
+        working-directory: client
+        run: npm ci
+
+      - name: Client lint and format
+        working-directory: client
+        run: npm run lint
+
+      - name: Client tests
+        working-directory: client
+        run: npm test
+
+      - name: Client build
+        working-directory: client
+        run: npm run build
+
+      - name: Client npm audit (high and critical)
+        working-directory: client
         run: npm audit --audit-level=high
 
       - name: gitleaks

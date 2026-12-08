@@ -1,0 +1,129 @@
+{
+  "app": {
+    "name": "Iqra Li",
+    "skipToContent": "Skip to content",
+    "loading": "Loading the page"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "myPapers": "My papers",
+    "login": "Log in",
+    "logout": "Log out",
+    "register": "Create an account"
+  },
+  "settings": {
+    "label": "Display settings",
+    "language": "Language",
+    "switchLanguage": "العربية",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "Same as device"
+  },
+  "legal": {
+    "limit": "Iqra Li is a first-reading aid, not binding legal advice."
+  },
+  "home": {
+    "title": "Understand your official paper before you sign it",
+    "intro": "Upload a photo of a lease, a work contract or a court notice. We mark the clauses that need your attention and tell you what each one means and what you can do.",
+    "openPapers": "Open my papers"
+  },
+  "auth": {
+    "loginTitle": "Log in to your account",
+    "registerTitle": "Create an account",
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters, with a letter and a digit.",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already have an account?",
+    "fixFields": "Some fields need fixing before you continue."
+  },
+  "validation": {
+    "nameLength": "Name must be 2 to 80 characters.",
+    "emailFormat": "Enter a full email, like name@example.com",
+    "emailRequired": "Enter your email.",
+    "passwordRule": "At least 8 characters, with a letter and a digit.",
+    "passwordRequired": "Enter your password."
+  },
+  "papers": {
+    "title": "My papers",
+    "empty": "No papers yet. Upload your first one and we'll explain it.",
+    "count": "Papers: {count}",
+    "pages": "Pages: {count}",
+    "uploadedOn": "Uploaded {date}"
+  },
+  "status": {
+    "queued": "Waiting",
+    "processing": "Reading",
+    "done": "Ready",
+    "failed": "Didn't finish"
+  },
+  "severity": {
+    "high": "Serious",
+    "medium": "Watch out",
+    "info": "For your info",
+    "uncertain": "Not sure"
+  },
+  "types": {
+    "rental": "Rental",
+    "employment": "Employment",
+    "ownership": "Sale and ownership",
+    "court": "Court",
+    "bank": "Bank",
+    "other": "Other"
+  },
+  "roles": {
+    "user": "User",
+    "reviewer": "Legal reviewer",
+    "admin": "Admin"
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "pageOf": "Page {page} of {total}"
+  },
+  "states": {
+    "retry": "Try again",
+    "close": "Close"
+  },
+  "notFound": {
+    "title": "This page doesn't exist",
+    "body": "The link may have a typo, or the page was removed.",
+    "home": "Go to the home page"
+  },
+  "forbidden": {
+    "title": "This page isn't for your account"
+  },
+  "errors": {
+    "VALIDATION": "Some fields are missing or wrong. Fix the marked fields.",
+    "INVALID_ID": "This link is not valid. Go back to your papers and open it from there.",
+    "CONSENT_REQUIRED": "To analyze the paper, agree to sending the text after personal numbers are hidden.",
+    "BAD_FILE": "This file is not an image or a PDF. Upload a JPG, PNG or PDF.",
+    "SHARE_SELF": "You don't need to share with yourself; the paper is already in your list.",
+    "UNAUTHENTICATED": "Your session ended. Log in again to continue.",
+    "INVALID_CREDENTIALS": "The email or password is not correct.",
+    "ACCOUNT_DISABLED": "This account is disabled. Contact the platform admin.",
+    "FORBIDDEN": "This page is not available to your account.",
+    "NOT_FOUND": "We can't find this. It may have been deleted.",
+    "USER_NOT_FOUND": "No account uses this email. Ask them to create an account first.",
+    "EMAIL_TAKEN": "This email already has an account. Log in, or use another email.",
+    "DUPLICATE": "This already exists.",
+    "ANALYSIS_RUNNING": "Another paper of yours is being analyzed. Wait until it finishes, then upload the next one.",
+    "REVIEW_EXISTS": "This paper already has an open review request.",
+    "INVALID_STATE": "This can't be done right now. Refresh to see the current status.",
+    "IN_USE": "This is used by existing papers, so it can't be deleted. Turn it off instead.",
+    "LAST_ADMIN": "This is the last active admin account, so it can't be disabled or deleted.",
+    "TOO_LARGE": "The file is too large or has more than 5 pages. Limits: 8 MB per image, 10 MB per PDF.",
+    "RATE_LIMIT": "Too many tries in a short time. Wait a little and try again.",
+    "SERVER_ERROR": "Something went wrong on our side. Try again in a moment.",
+    "NETWORK": "No internet connection. Check your network and try again.",
+    "OCR_FAILED": "We couldn't read the pages. Photograph them again in good light, straight on.",
+    "AI_FAILED": "We couldn't finish the explanation. Try again in a moment.",
+    "TIMEOUT": "The analysis took too long. Try again, or upload fewer pages.",
+    "FILE_MISSING": "The file is missing. Upload the paper again.",
+    "UNKNOWN": "Something went wrong. Try again in a moment."
+  }
+}

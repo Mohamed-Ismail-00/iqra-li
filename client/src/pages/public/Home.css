@@ -1,0 +1,33 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  padding-block: var(--sp-8);
+}
+
+.home-title {
+  max-inline-size: 18em;
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+}
+
+.home-intro {
+  color: var(--ink-2);
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-6);
+}
+
+@media (min-width: 768px) {
+  .home {
+    padding-block: var(--sp-16);
+  }
+
+  .home-title {
+    font-size: var(--fs-3xl);
+  }
+}

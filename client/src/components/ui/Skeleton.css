@@ -1,0 +1,11 @@
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.skeleton-row {
+  block-size: 4.5rem;
+  background: var(--surface);
+  border-radius: var(--radius);
+}

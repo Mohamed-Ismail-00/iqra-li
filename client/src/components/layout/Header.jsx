@@ -1,0 +1,63 @@
+// Site header: name, main links, language and theme. Logged-in links come from the user's state.
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import { useSettings } from "../../context/SettingsContext";
+import Button from "../ui/Button";
+import "./Header.css";
+
+function DisplaySettings() {
+  const { t, language, setLanguage, theme, update } = useSettings();
+  const otherLanguage = language === "ar" ? "en" : "ar";
+
+  return (
+    <div className="header-settings" role="group" aria-label={t("settings.label")}>
+      <Button variant="text" lang={otherLanguage} onClick={() => setLanguage(otherLanguage)}>
+        {t("settings.switchLanguage")}
+      </Button>
+      <label className="header-theme">
+        <span className="visually-hidden">{t("settings.theme")}</span>
+        <select value={theme} onChange={(event) => update({ theme: event.target.value })}>
+          <option value="system">{t("settings.themeSystem")}</option>
+          <option value="light">{t("settings.themeLight")}</option>
+          <option value="dark">{t("settings.themeDark")}</option>
+        </select>
+      </label>
+    </div>
+  );
+}
+
+export default function Header() {
+  const { user, logout } = useAuth();
+  const { t } = useSettings();
+  const navigate = useNavigate();
+
+  // Leave the protected page first; otherwise its guard would send the person to the login page.
+  async function handleLogout() {
+    navigate("/");
+    await logout().catch(() => {}); // the user is cleared either way
+  }
+
+  return (
+    <header className="header">
+      <Link className="header-name" to="/">
+        {t("app.name")}
+      </Link>
+      <nav className="header-nav" aria-label={t("nav.label")}>
+        {user ? (
+          <>
+            <NavLink to="/documents">{t("nav.myPapers")}</NavLink>
+            <Button variant="text" onClick={handleLogout}>
+              {t("nav.logout")}
+            </Button>
+          </>
+        ) : (
+          <>
+            <NavLink to="/login">{t("nav.login")}</NavLink>
+            <NavLink to="/register">{t("nav.register")}</NavLink>
+          </>
+        )}
+      </nav>
+      <DisplaySettings />
+    </header>
+  );
+}

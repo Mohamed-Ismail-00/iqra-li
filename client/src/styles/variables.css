@@ -1,0 +1,94 @@
+/* Design tokens (docs/design.md section 11). Light is the default; [data-theme="dark"] is set by
+   public/boot.js from the saved choice or prefers-color-scheme. */
+:root {
+  --paper: #ffffff;
+  --surface: #f6f6f4;
+  --ink: #0e0e0e;
+  --ink-2: #4a4a48;
+  --rule: #d9d9d6;
+  --rule-strong: #8a8a86;
+
+  --high: #b42318;
+  --high-tint: #fdecea;
+  --medium: #b54708;
+  --medium-tint: #fef0e1;
+  --info: #1d4ed8;
+  --info-tint: #e8effd;
+  --unsure: #5e5e5b;
+  --unsure-tint: #efefec;
+
+  --font-display: "Reem Kufi", "Segoe UI", Tahoma, sans-serif;
+  --font-text: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-md: 1.125rem;
+  --fs-lg: 1.375rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.25rem;
+  --fs-3xl: 3rem;
+  --lh-text: 1.85;
+  --lh-heading: 1.35;
+
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-6: 1.5rem;
+  --sp-8: 2rem;
+  --sp-12: 3rem;
+  --sp-16: 4rem;
+  --sp-24: 6rem;
+
+  --radius: 4px;
+  --mark: 4px;
+  --measure: 34em;
+  --control-height: 3rem;
+  --sidebar: 15rem;
+
+  color-scheme: light;
+}
+
+:root[lang="en"] {
+  --lh-text: 1.6;
+  --lh-heading: 1.25;
+  --measure: 66ch;
+}
+
+[data-theme="dark"] {
+  --paper: #0e0e0e;
+  --surface: #1a1a19;
+  --ink: #f2f2f0;
+  --ink-2: #b4b4b0;
+  --rule: #2e2e2c;
+  --rule-strong: #6e6e6a;
+
+  --high: #ff8a80;
+  --high-tint: #3a1714;
+  --medium: #fdb264;
+  --medium-tint: #3a2410;
+  --info: #8ab4ff;
+  --info-tint: #14223f;
+  --unsure: #a8a8a4;
+  --unsure-tint: #262625;
+
+  color-scheme: dark;
+}
+
+/* High contrast (design.md 2.3): secondary text and rules become full strength, tints disappear. */
+[data-contrast="high"] {
+  --ink-2: var(--ink);
+  --rule: var(--rule-strong);
+  --high-tint: var(--paper);
+  --medium-tint: var(--paper);
+  --info-tint: var(--paper);
+  --unsure-tint: var(--paper);
+}
+
+/* The three font-size settings scale everything, because every size is in rem. */
+[data-font-size="large"] {
+  font-size: 112.5%;
+}
+[data-font-size="larger"] {
+  font-size: 125%;
+}

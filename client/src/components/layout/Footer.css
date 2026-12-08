@@ -1,0 +1,13 @@
+.footer {
+  padding-block: var(--sp-6);
+  padding-inline: var(--sp-4);
+  border-block-start: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+@media (min-width: 768px) {
+  .footer {
+    padding-inline: var(--sp-8);
+  }
+}

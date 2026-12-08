@@ -1,0 +1,30 @@
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding-inline: var(--sp-2);
+  border-radius: var(--radius);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+.risk-badge-high {
+  background: var(--high-tint);
+  color: var(--high);
+}
+
+.risk-badge-medium {
+  background: var(--medium-tint);
+  color: var(--medium);
+}
+
+.risk-badge-info {
+  background: var(--info-tint);
+  color: var(--info);
+}
+
+.risk-badge-uncertain {
+  background: var(--unsure-tint);
+  color: var(--unsure);
+}
