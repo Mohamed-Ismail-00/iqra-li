@@ -2,7 +2,7 @@
 
 > **Canonical execution plan.** `PLAN.md` is the Arabic copy for the user. Task ids (`P<phase>-<nn>`) are identical in both files.
 > Any change made here must be made in `PLAN.md` in the same step, and the user told about it.
-> Last updated: 2026-12-05 (hosting moved to Vercel; Ably real-time; GitHub Actions CI/CD; design and AR/EN added).
+> Last updated: 2026-12-08 (Phase 3: `P3-01`–`P3-04` and `P3-09`–`P3-11` done).
 
 ## Contents
 
@@ -27,7 +27,7 @@
 | 0 | Setup, accounts, hosting proof | — | in progress: `P0-01`–`P0-05`, `P0-07` and `P0-08` done; `P0-06` waits for Gemini, Brevo and Hugging Face |
 | 1 | Documentation and design | M1 | in progress: `P1-01`–`P1-09` written and checked; waits for the user to approve `design.md` and `copy-guide.md` |
 | 2 | Server foundation, database, auth | M2 | done: `P2-01`–`P2-23` checked (24 tests, staging Preview up, `ci` required on `main`) |
-| 3 | Data, labeling, training both models | M3 (parallel track) | raw data ready |
+| 3 | Data, labeling, training both models | M3 (parallel track) | in progress: `P3-01`–`P3-04` and `P3-09`–`P3-11` done (Model A test macro-F1 0.992, parity 5e-11); labeling waits for the Gemini key (`P0-06`) |
 | 4 | Document analysis pipeline (server) | M3 | not started |
 | 5 | Frontend foundation (design, AR/EN) | M3 | not started |
 | 6 | User, reviewer and admin screens | M3 | not started |
@@ -535,10 +535,10 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 
 #### 3.1 Clauses
 
-- [ ] `P3-01` `ml/src/fill_templates.py`: fill template blanks with fake Egyptian names, dates, amounts. Priority: employment, rental, bank until each type has ≥ 100 documents. Output to `dataset/filled/`.
-- [ ] `P3-02` **Clause splitter written once in JS**: `server/src/services/analysis/clauseSplitter.js` with unit tests. Splits on «البند», «أولاً/ثانياً…», Arabic and Western numerals, bullets. Input: array of lines; output: clauses with `lineStart`, `lineEnd`, `text`.
-- [ ] `P3-03` `server/scripts/export-clauses.js` runs the same splitter over `dataset/text` and `dataset/filled` → `ml/data/clauses.jsonl`. **Training and production split text identically.**
-- [ ] `P3-04` Run the same "text layer is sound" check from step 1 of 4.2 on every PDF in the dataset (not only the lam-alef rows in `notes`). For pages that fail, replace the text in `dataset/text` with `tesseract.js` OCR text, and record the page count per document in `manifest.csv` `notes`. Known failures from `P0-08`: `hsbc_balance_transfer` (no Arabic in the layer), `court_07` pages 2–3, `hsbc_insurance` (garbled).
+- [x] `P3-01` Status: done. 157 filled copies (employment 68, rental 55, bank 34), so each of the three types has 100 documents; filled from the 117 templates with at least 3 blanks; fixed seed; list in `dataset/filled/filled.csv`. Task: `ml/src/fill_templates.py`: fill template blanks with fake Egyptian names, dates, amounts. Priority: employment, rental, bank until each type has ≥ 100 documents. Output to `dataset/filled/`.
+- [x] `P3-02` Status: done, 6 unit tests; returns `clauseId` (`c1`…) too; text before the first heading is its own clause. Task: **Clause splitter written once in JS**: `server/src/services/analysis/clauseSplitter.js` with unit tests. Splits on «البند», «أولاً/ثانياً…», Arabic and Western numerals, bullets. Input: array of lines; output: clauses with `lineStart`, `lineEnd`, `text`.
+- [x] `P3-03` Status: done. 1336 texts, 11723 clauses (median 214 characters). Each row has `docId`, `type`, `source`, `templateId`, `clauseId`, `lineStart`, `lineEnd`, `text`. Task: `server/scripts/export-clauses.js` runs the same splitter over `dataset/text` and `dataset/filled` → `ml/data/clauses.jsonl`. **Training and production split text identically.**
+- [x] `P3-04` Status: done. `pdfText.js` (`checkPageText`, the rule of 4.2 step 1) and `ocr.js` (bundled `ara.traineddata.gz`) are written now and reused in Phase 4. 138 PDFs, 458 pages: 255 pages in 87 PDFs failed (177 swapped lam-alef, 76 under 30 Arabic letters, 2 garbled), including the three known cases. Failed pages were rendered at 200 dpi (PyMuPDF) and read by `tesseract.js`; the whole text of those 87 PDFs was rebuilt page by page (sound pages from `unpdf`, others from OCR), old text kept in `dataset/manifests/text-before-p3-04/`. Median confidence 80; **88 pages are under 70** (dense bilingual bank pages such as `bank_04` and `hsbc_insurance`), which the pipeline would send to Gemini; re-read them with Gemini after `P0-06`. `pages` and `notes` updated for all 138 PDF rows; `verify_manifest.py` passes. Task: Run the same "text layer is sound" check from step 1 of 4.2 on every PDF in the dataset (not only the lam-alef rows in `notes`). For pages that fail, replace the text in `dataset/text` with `tesseract.js` OCR text, and record the page count per document in `manifest.csv` `notes`. Known failures from `P0-08`: `hsbc_balance_transfer` (no Arabic in the layer), `court_07` pages 2–3, `hsbc_insurance` (garbled).
 
 #### 3.2 Labeling
 
@@ -549,9 +549,9 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 
 #### 3.3 Splits and training
 
-- [ ] `P3-09` `splits.json`: split by source template; `near_duplicate` documents go with their original. 70 / 15 / 15.
-- [ ] `P3-10` Model A (`01_type_classifier.ipynb`): TF-IDF char 2–5 grams, class weights, macro-F1 target ≥ 0.90; export `type-classifier.json` (≤ 20000 features, < 5 MB).
-- [ ] `P3-11` `typeClassifier.js` reads the same JSON. **Parity test:** 20 texts, Python vs JS probability difference < 1e-6.
+- [x] `P3-09` Status: done (`ml/src/build_splits.py`). 1331 documents in 1139 groups; each type 70/15/15 (±1). Exact duplicates are left out. The 42 gold originals with text (`P3-08`; `employment_04` is scanned) and their filled copies always go to test, so the gold set is never trained on. Task: `splits.json`: split by source template; `near_duplicate` documents go with their original. 70 / 15 / 15.
+- [x] `P3-10` Status: done. C = 16 chosen on val; final model on train + val; **test macro-F1 0.992** (198 documents; one `other` predicted as `ownership`); 20000 features, 2.26 MB; text = first 4000 characters after the shared `prepareText` steps; report in `ml/reports/01_type_classifier.md`; nbmake passes on a copy. Limit: the test texts are clean typed text, and English documents are rare in the data (English test texts lean to `bank`). Task: Model A (`01_type_classifier.ipynb`): TF-IDF char 2–5 grams, class weights, macro-F1 target ≥ 0.90; export `type-classifier.json` (≤ 20000 features, < 5 MB).
+- [x] `P3-11` Status: done. Largest difference on the 20 parity texts: 5e-11 (texts written for the test, not taken from the dataset). Task: `typeClassifier.js` reads the same JSON. **Parity test:** 20 texts, Python vs JS probability difference < 1e-6.
 - [ ] `P3-12` Model B (`02_clause_model.ipynb`, Colab GPU): AraBERT v02 multi-label (13 outputs: 12 risks + `none`), weighted BCE, 3–5 epochs, per-label thresholds tuned for recall. Compare with ARBERTv2.
 - [ ] `P3-13` Export ONNX int8, push to a Hugging Face model repo; `thresholds.json` into `server/ml-models/`. **Parity test:** 20 clauses, Python vs Transformers.js.
 - [ ] `P3-14` Phone photos: ≥ 50 photos of printed filled templates (varied light and angles) with ground-truth text, for character error rate (CER) of `tesseract.js`.
