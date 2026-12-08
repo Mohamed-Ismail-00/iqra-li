@@ -8,6 +8,7 @@ The stack decisions with their reasons (from `PLAN.en.md` section 3, task `P1-06
 2. Design decisions in M1
 3. Library rule
 4. `P0-08` hosting spike (measured)
+5. `P4-19` analysis measurement (Preview)
 
 ---
 
@@ -136,3 +137,24 @@ Note on item 8: the deployed function is 269.98 MB, above the 250 MB figure the 
 | PDF text layers often unusable for Arabic | Per-page "sound text layer" rule (≥ 30 Arabic letters after NFKC, < 5% garbled, no lam-alef swap), OCR otherwise; re-check the whole dataset the same way | step 1 of 4.2, `P3-04` |
 | Model B packages near the 250 MB limit | The Node build of `@huggingface/transformers` never loads `onnxruntime-web`; include only the Linux x64 `onnxruntime-node` binary and exclude the rest in `vercel.json`. Item 8 on Vercel confirms the size; `CLAUSE_MODEL=off` stays as fallback | `P2-21` |
 | New Ably accounts (MAU pricing) reject the `ably` npm package (error 40168) | Use `@ably/pubsub-server` on the server and `@ably/pubsub-device` in the browser, same service and API shape. Local check: 317 ms from server publish to device receive; device publish refused | 3.2, 3.3 |
+
+---
+
+## 5. P4-19 analysis measurement (Preview)
+
+Measured 2026-12-08 on the Preview of `feat/phase-4-pipeline` (`fra1`, Atlas `staging`, `CLAUSE_MODEL=off`, `gemini-3.5-flash`), from Cairo, with `server/scripts/measure-analysis.js`. The script polls the document once a second, so stage times are accurate to about 1 s; classify, split and score take under a second and fall inside "Read".
+
+| Document | Upload to Cloudinary | Read (steps 1–6) | Gemini (steps 7–10) | Total from `POST /documents` to `done` | `processingMs` |
+|---|---|---|---|---|---|
+| Photo, 1 page | 2.8 s | 5.2 s | 10.8 s | 17.2 s | 15.6 s |
+| Photo, 3 pages | 6.7 s | 9.4 s | 12.0 s | **25.0 s** | 21.3 s |
+| Photo, 5 pages | 16.4 s | 63.1 s | 15.0 s | 82.1 s | 78.0 s |
+| PDF, 1 page | 3.3 s | 1.2 s | 7.1 s | 9.8 s | 8.0 s |
+| PDF, 3 pages | 6.5 s | 7.1 s | 13.0 s | 22.0 s | 20.2 s |
+| PDF, 5 pages | 2.5 s | 27.6 s | 32.8 s | 61.8 s | 60.8 s |
+
+- Cold vs warm: `/api/health` took 2.6 s on the first (cold) call and 0.33 s warm. The first analysis ran on a fresh instance and includes the Tesseract worker start.
+- **Target met:** a 3-page photo document took 25 s (target < 90 s). The slowest run (5 photo pages, 82 s) is far inside the 240 s guard and the 300 s limit, so none of the fallbacks in `P4-19` is needed.
+- The 5-photo set reads slowly because two of its pages are the dense bilingual HSBC pages (low OCR confidence, so Gemini reads them, step 2). The 5-page bank PDF has the longest Gemini step (many clauses).
+- Network note: from this connection about 1 in 3 new HTTPS connections timed out before opening (`UND_ERR_CONNECT_TIMEOUT`); the script retries only those. The browser client (Phase 5) should show the network error screen with a retry button (`P5-10`).
+- Live progress events are published by the server; seeing them in a browser is checked in Phase 6 (`P6-01`).

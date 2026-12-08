@@ -2,7 +2,7 @@
 
 > **Canonical execution plan.** `PLAN.md` is the Arabic copy for the user. Task ids (`P<phase>-<nn>`) are identical in both files.
 > Any change made here must be made in `PLAN.md` in the same step, and the user told about it.
-> Last updated: 2026-12-08 (Phase 4: `P4-01`–`P4-18` done; `P4-19` waits for Preview keys).
+> Last updated: 2026-12-08 (Phase 4 done: `P4-01`–`P4-19`).
 
 ## Contents
 
@@ -28,7 +28,7 @@
 | 1 | Documentation and design | M1 | in progress: `P1-01`–`P1-09` written and checked; waits for the user to approve `design.md` and `copy-guide.md` |
 | 2 | Server foundation, database, auth | M2 | done: `P2-01`–`P2-23` checked (24 tests, staging Preview up, `ci` required on `main`) |
 | 3 | Data, labeling, training both models | M3 (parallel track) | in progress: `P3-01`–`P3-04` and `P3-09`–`P3-11` done (Model A test macro-F1 0.992, parity 5e-11); labeling waits for the Gemini key (`P0-06`) |
-| 4 | Document analysis pipeline (server) | M3 | in progress: `P4-01`–`P4-18` done (78 server tests, `CLAUSE_MODEL=off`); `P4-19` waits for `GEMINI_API_KEY` and `ABLY_API_KEY` in the Vercel Preview environment |
+| 4 | Document analysis pipeline (server) | M3 | done: `P4-01`–`P4-19` (78 server tests, `CLAUSE_MODEL=off`; 6 documents analyzed on Preview, 3-page photo document 25 s) |
 | 5 | Frontend foundation (design, AR/EN) | M3 | not started |
 | 6 | User, reviewer and admin screens | M3 | not started |
 | 7 | Scheduled jobs, notifications, email | M3 | not started |
@@ -598,7 +598,7 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 - [x] `P4-16` After each page and stage: save `stage` and `percent` on the document and publish `analysis:progress` (UI text like «بقرا صفحة 2 من 3»).
 - [x] `P4-17` Time guard: the job checks elapsed time; if it passes 240 s it stops cleanly with `failed` / `TIMEOUT` (the user can retry). External calls retry with a short growing delay on 429/503.
 - [x] `P4-18` «اسأل عن ورقتك»: question + redacted text to Gemini; the answer (in the user's language) must cite a clause id that exists, otherwise «مش لاقي إجابة في ورقتك».
-- [ ] `P4-19` **Measure on a preview deploy:** 1, 3 and 5-page documents (photos and PDFs): total time, time per stage, cold vs warm. Record in `docs/decisions.md`. **If a 3-page photo document takes more than 90 s,** apply in this order: Gemini OCR for photos, then `CLAUSE_MODEL=off`, then max 3 pages; tell the user before each change.
+- [x] `P4-19` Status: done; 6 documents (photos and PDFs, 1/3/5 pages) reached `done` on Preview. 3-page photos 25 s, slowest (5 photos) 82 s, cold health 2.6 s vs warm 0.33 s; no fallback needed. Table in `docs/decisions.md` section 5. Task: **Measure on a preview deploy:** 1, 3 and 5-page documents (photos and PDFs): total time, time per stage, cold vs warm. Record in `docs/decisions.md`. **If a 3-page photo document takes more than 90 s,** apply in this order: Gemini OCR for photos, then `CLAUSE_MODEL=off`, then max 3 pages; tell the user before each change.
 
 **Highlight method (keep simple):** OCR builds the text line by line and stores each line's box. The splitter returns line ranges, so a clause's highlight is the union of its lines' boxes on that page. No word-level matching.
 

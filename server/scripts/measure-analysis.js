@@ -5,9 +5,10 @@
 // Usage (from server/): node scripts/measure-analysis.js https://<preview-url>
 // Needs in server/.env: VERCEL_BYPASS (Vercel "Protection Bypass for Automation" secret),
 // SEED_USER_EMAIL and SEED_PASSWORD (the demo user account on staging). Nothing secret is printed.
-require("dotenv").config({ quiet: true });
 const fs = require("fs");
 const path = require("path");
+// server/.env is read by its path, so the script works from any folder.
+require("dotenv").config({ path: path.join(__dirname, "..", ".env"), quiet: true });
 
 const ROOT = path.join(__dirname, "..", "..");
 const SETS = [
@@ -27,11 +28,32 @@ const SETS = [
 const baseUrl = (process.argv[2] || "").replace(/\/$/, "");
 let cookie = "";
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// Errors where the connection never opened, so nothing was sent and trying again is safe.
+const CONNECT_ERRORS = ["UND_ERR_CONNECT_TIMEOUT", "ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN"];
+
+async function fetchWithRetry(label, url, options) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fetch(url, options);
+    } catch (err) {
+      const code = err.cause && (err.cause.code || err.cause.message);
+      if (attempt >= 4 || !CONNECT_ERRORS.includes(code))
+        throw new Error(`${label}: ${err.message} (${code})`);
+      await sleep(2000 * attempt);
+    }
+  }
+}
+
 async function api(method, route, body) {
   const headers = { "x-vercel-protection-bypass": process.env.VERCEL_BYPASS || "", cookie };
   if (body) headers["content-type"] = "application/json";
   const started = Date.now();
-  const res = await fetch(`${baseUrl}${route}`, { method, headers, body: body && JSON.stringify(body) });
+  const res = await fetchWithRetry(`${method} ${route}`, `${baseUrl}${route}`, {
+    method,
+    headers,
+    body: body && JSON.stringify(body),
+  });
   const ms = Date.now() - started;
   const setCookie = res.headers.get("set-cookie");
   if (setCookie) cookie = setCookie.split(";")[0];
@@ -46,13 +68,11 @@ async function upload(signature, file) {
     form.append(key, String(signature[key]));
   }
   form.append("file", new Blob([fs.readFileSync(path.join(ROOT, file))]), path.basename(file));
-  const res = await fetch(signature.uploadUrl, { method: "POST", body: form });
+  const res = await fetchWithRetry(`upload ${file}`, signature.uploadUrl, { method: "POST", body: form });
   const data = await res.json();
   if (!res.ok) throw new Error(`Cloudinary upload failed: ${data.error && data.error.message}`);
   return data.public_id;
 }
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Polls once a second; returns { status, errorCode, totalMs, stages: { ocr: ms, ... }, processingMs }.
 async function watch(id, startedAt) {
