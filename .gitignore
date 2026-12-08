@@ -16,6 +16,7 @@ dataset/filled/
 dataset/photos/
 dataset/manifests/
 dataset/annotations/
+dataset/pages/
 ml/data/
 
 # Hosting spike sample pages (rendered from dataset documents)
@@ -32,3 +33,7 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# Python caches
+__pycache__/
+*.pyc

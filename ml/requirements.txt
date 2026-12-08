@@ -1,0 +1,7 @@
+# Model A and the data scripts (versions of the `data-science` environment used for P3-10).
+# Model B packages (transformers, datasets, optimum[onnxruntime]) are added with P3-12.
+scikit-learn==1.9.1
+pandas==3.1.1
+numpy==2.5.5
+# Checks only
+nbmake==1.5.5
