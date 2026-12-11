@@ -6,6 +6,8 @@ require("dotenv").config({ quiet: true });
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const os = require("os");
+const { execFileSync } = require("child_process");
 
 const HUB = "https://huggingface.co";
 const token = process.env.HF_TOKEN;
@@ -20,11 +22,20 @@ const FILES = [
   ["onnx/model_quantized.onnx", "onnx/model_quantized.onnx"],
 ];
 
+// A Hub request; a dropped connection is tried again, up to 4 times.
 async function hub(url, options = {}) {
-  const res = await fetch(url, {
-    ...options,
-    headers: { Authorization: `Bearer ${token}`, ...options.headers },
-  });
+  let res;
+  for (let attempt = 1; !res; attempt += 1) {
+    try {
+      res = await fetch(url, {
+        ...options,
+        headers: { Authorization: `Bearer ${token}`, ...options.headers },
+      });
+    } catch (err) {
+      if (attempt === 4) throw err;
+      await new Promise((resolve) => setTimeout(resolve, 5000 * attempt));
+    }
+  }
   if (!res.ok) throw new Error(`${options.method || "GET"} ${url} -> ${res.status} ${await res.text()}`);
   return res;
 }
@@ -83,6 +94,28 @@ async function uploadLfs(file) {
   console.log(`${file.path}: uploaded (${(file.bytes.length / 1e6).toFixed(1)} MB)`);
 }
 
+// Each part goes up with curl: on a slow link (about 90 KB/s here) fetch drops long uploads,
+// while curl keeps the connection and retries. Returns the part's ETag.
+function putPart(url, bytes) {
+  const tmp = path.join(os.tmpdir(), "clause-model-part.bin");
+  const headers = path.join(os.tmpdir(), "clause-model-part.headers");
+  fs.writeFileSync(tmp, bytes);
+  const args = ["-s", "-f", "--retry", "5", "--retry-all-errors", "--retry-delay", "5"];
+  args.push("-X", "PUT", "--upload-file", tmp, "-D", headers, "-o", os.devNull, url);
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    try {
+      execFileSync("curl", args, { stdio: "ignore" });
+      return fs
+        .readFileSync(headers, "utf8")
+        .match(/^etag:\s*(.+)$/im)[1]
+        .trim();
+    } catch {
+      console.log(`  part upload failed, try ${attempt} of 5`); // the signed URL is not printed
+    }
+  }
+  throw new Error("A part could not be uploaded after 5 tries.");
+}
+
 async function uploadParts(file, action, chunkSize) {
   const partUrls = Object.keys(action.header)
     .filter((key) => /^\d+$/.test(key))
@@ -90,12 +123,9 @@ async function uploadParts(file, action, chunkSize) {
   const parts = [];
   for (const key of partUrls) {
     const start = (Number(key) - 1) * chunkSize;
-    const put = await fetch(action.header[key], {
-      method: "PUT",
-      body: file.bytes.subarray(start, start + chunkSize),
-    });
-    if (!put.ok) throw new Error(`LFS part ${key} of ${file.path} -> ${put.status}`);
-    parts.push({ partNumber: Number(key), etag: put.headers.get("etag") });
+    const etag = putPart(action.header[key], file.bytes.subarray(start, start + chunkSize));
+    parts.push({ partNumber: Number(key), etag });
+    console.log(`  part ${Number(key)} of ${partUrls.length}`);
   }
   await hub(action.href, {
     method: "POST",
