@@ -188,3 +188,23 @@ Laptop limit: Windows Application Control blocks newly published Python wheels a
 | int8 with `per_channel` and `reduce_range` on `MatMul` and `Gather` | The default `quantize_dynamic` kept the size (136 MB) but dropped gold macro-F1 from 0.705 to 0.29. The new settings: 136 MB and the same F1 as the full model (final run: gold 0.666 int8 vs 0.663). The notebook now measures the int8 file itself |
 | `clauseModel.js` puts `[SEP]` back after cutting | Transformers.js 4.3 cuts a long clause without its closing `[SEP]`; Python keeps it. With the fix, the largest JS–Python difference on 20 clauses is 5e-7 |
 | Public Hugging Face repo, upload with `fetch` (`server/scripts/push-clause-model.js`) | The server reads a public repo without a token. The `huggingface_hub` Python client cannot run here (Application Control blocks `_ctypes` and the uv Python's `_ssl`), so the script uses the Hub HTTP API and Git LFS directly, with no new library. Only model files, tokenizer, thresholds and a model card are uploaded, never data |
+
+### 6.2 Model B on the Preview (2026-12-12)
+
+`CLAUSE_MODEL=onnx` and `CLAUSE_MODEL_ID=MohamedddIsmailll/iqra-li-clause-risk` were set for Preview only (Production unchanged). The upload to the Hub used `curl` for each 16 MB part, with retries, because `fetch` dropped long uploads on this connection (about 90 KB/s).
+
+- **First run found a silent failure:** all 6 analyses reached `done`, but every one logged `Model B failed, Gemini decides alone: Cannot find module 'onnxruntime-node'`. Transformers.js loads `onnxruntime-node` with `createRequire`, so Vercel's file tracing left it out. The pipeline fell back to Gemini as designed.
+- **Fix in `vercel.json`:** `includeFiles` adds `server/node_modules/onnxruntime-*/**`; `excludeFiles` drops `onnxruntime-web` and the Windows, macOS and arm64 binaries, so only the linux/x64 runtime ships (about 46 MB instead of 288 MB). Vercel limits `includeFiles` to 256 characters; the first two attempts (406 characters) were rejected before the build.
+- **Second run** (`server/scripts/measure-analysis.js`, same 6 documents as section 5):
+
+| Document | Total, Model B off (section 5) | Total, Model B on |
+|---|---|---|
+| Photo, 1 page (cold, first call) | 17.2 s | 20.4 s (the `score` stage took 5.5 s: download and load of the 136 MB model) |
+| Photo, 3 pages | 25.0 s | **25.4 s** |
+| Photo, 5 pages | 82.1 s | 94.8 s |
+| PDF, 1 page | 9.8 s | 14.2 s |
+| PDF, 3 pages | 22.0 s | 22.0 s |
+| PDF, 5 pages | 61.8 s | 69.4 s |
+
+- Once loaded, scoring takes under a second (the `score` stage is not seen by the once-a-second poll); the differences in the other rows come from OCR and Gemini, which vary run to run. The 3-page photo target (< 90 s) is still met.
+- Evidence that Model B ran: the `score` stage appears on the cold call (5.5 s; a failure returns at once, as in the first run). The runtime log page did not load in the browser during this check, so the absence of the failure line was not read again.
