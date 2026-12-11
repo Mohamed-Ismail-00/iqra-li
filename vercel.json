@@ -7,7 +7,7 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 300,
-      "includeFiles": "{docs/api/openapi.yaml,server/node_modules/swagger-ui-dist/**,server/ml-models/**,server/node_modules/tesseract.js/src/**,server/node_modules/tesseract.js-core/**}"
+      "includeFiles": "{docs/api/openapi.yaml,server/node_modules/swagger-ui-dist/**,server/ml-models/**,server/node_modules/tesseract.js/src/**,server/node_modules/tesseract.js-core/**,server/node_modules/onnxruntime-common/**,server/node_modules/onnxruntime-node/{package.json,dist/**,lib/**},server/node_modules/onnxruntime-node/bin/napi-v6/linux/x64/{onnxruntime_binding.node,libonnxruntime.so.1}}"
     }
   },
   "rewrites": [
