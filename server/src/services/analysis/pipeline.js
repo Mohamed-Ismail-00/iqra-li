@@ -124,7 +124,7 @@ async function runPipeline(doc) {
   const clauses = splitPages(pages);
   if (clauses.length === 0) throw new AnalysisError("OCR_FAILED", "No text found on any page");
   await progress("score", 60);
-  const modelCodes = await clauseModel.scoreClauses(clauses);
+  const modelCodes = await clauseModel.scoreClauses(clauses, type.type);
   checkTime();
   await progress("explain", 65);
   const raw = await step("AI_FAILED", () => explain(clauses, type.type, doc.language));

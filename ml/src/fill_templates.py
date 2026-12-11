@@ -63,7 +63,7 @@ RULES = [
     (r"رقم|برقم|الساعة|العمر", lambda r: str(r.randint(1, 450))),
 ]
 # The greedy «.*» makes the match use the last keyword in the text, not the first.
-RULES = [(re.compile(rf".*(^|\s)[وب]?({keys}){WORDS}", re.S), make) for keys, make in RULES]
+RULES = [(re.compile(rf".*(^|\s)[وب]?({keys}){WORDS}", re.DOTALL), make) for keys, make in RULES]
 
 
 def fill_value(before, rng):
@@ -103,7 +103,8 @@ def fill_text(text, rng):
 
 def main():
     ds = Path(sys.argv[1]).resolve()
-    rows = list(csv.DictReader(open(ds / "manifest.csv", encoding="utf-8-sig")))
+    with open(ds / "manifest.csv", encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
     rng = random.Random(42)
     out_rows = []
     for doc_type in TYPES:

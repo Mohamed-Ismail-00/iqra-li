@@ -34,5 +34,7 @@ module.exports = {
   ablyApiKey: process.env.ABLY_API_KEY,
   // "onnx" runs Model B; "off" lets Gemini decide the risks alone (PLAN.en.md 4.2 step 6).
   clauseModel: process.env.CLAUSE_MODEL === "onnx" ? "onnx" : "off",
+  // Hugging Face repo id of the exported model, or a local folder in development.
+  clauseModelId: process.env.CLAUSE_MODEL_ID || "",
   version: require("../../package.json").version,
 };

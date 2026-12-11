@@ -62,9 +62,7 @@ def assign(docs, gold):
         filled = Counter()
         for key in keys:
             size = len(groups[key])
-            if key[1] in gold:
-                split = "test"
-            elif filled["test"] + size <= SHARE["test"] * total:
+            if key[1] in gold or filled["test"] + size <= SHARE["test"] * total:
                 split = "test"
             elif filled["val"] + size <= SHARE["val"] * total:
                 split = "val"
@@ -87,7 +85,7 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    print(f"documents {len(docs)}  groups {len(set(g for _, g in docs.values()))}  gold groups {len(gold)}")
+    print(f"documents {len(docs)}  groups {len({g for _, g in docs.values()})}  gold groups {len(gold)}")
     for doc_type in sorted({t for t, _ in docs.values()}):
         counts = Counter(split_of[g] for d, (t, g) in docs.items() if t == doc_type)
         total = sum(counts.values())

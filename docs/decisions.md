@@ -9,6 +9,7 @@ The stack decisions with their reasons (from `PLAN.en.md` section 3, task `P1-06
 3. Library rule
 4. `P0-08` hosting spike (measured)
 5. `P4-19` analysis measurement (Preview)
+6. Phase 3 labeling and Model B training (changed with the user, 2026-12-10)
 
 ---
 
@@ -158,3 +159,32 @@ Measured 2026-12-08 on the Preview of `feat/phase-4-pipeline` (`fra1`, Atlas `st
 - The 5-photo set reads slowly because two of its pages are the dense bilingual HSBC pages (low OCR confidence, so Gemini reads them, step 2). The 5-page bank PDF has the longest Gemini step (many clauses).
 - Network note: from this connection about 1 in 3 new HTTPS connections timed out before opening (`UND_ERR_CONNECT_TIMEOUT`); the script retries only those. The browser client (Phase 5) should show the network error screen with a retry button (`P5-10`).
 - Live progress events are published by the server; seeing them in a browser is checked in Phase 6 (`P6-01`).
+
+---
+
+## 6. Phase 3 labeling and Model B training (changed with the user, 2026-12-10)
+
+The user works alone, so the team steps of `P3-06`–`P3-08` were replaced, with the user's approval in chat:
+
+| Plan step | What was done instead | Why |
+|---|---|---|
+| `P3-06` team review of Gemini pre-labels in Google Sheets | Two independent Gemini labelers on every distinct clause (`gemini-3.5-flash-lite` on 7173, `gemini-3.1-flash-lite` on all 8732), with the whole labeling guide (sections 1–4) in the prompt. A code only one labeler gives is kept when its keyword signal (`ml/src/risk_rules.py`) is in the text | No team; the free-tier quota of the stronger models (`3.5-flash`) ran out the same day and `2.5-pro` is closed to new keys |
+| Agreement check (200 clauses, two people, kappa ≥ 0.70) | Cohen's kappa between the two labelers on 7073 clauses: 83% exact agreement; kappa ≥ 0.70 for 8 of 12 risks, lowest `waiver_of_right` 0.57 and `notice_period` 0.62 | Same reason |
+| `P3-08` gold set labeled by two people, third settles | Where both labelers agreed (263 clauses) their labels stand; the other 285 (174 disagreements, 111 with one labeler) were decided by hand by Claude against the guide (`ml/data/review.jsonl`) | Same reason; the Gemini rows of `P3-15` are marked as biased |
+| `P3-07` ≥ 150 clauses per risk from the dataset | The dataset has too few for 7 risks (e.g. `annual_increase` 26, `non_compete` 20 in train). Written clauses (`server/scripts/synth-clauses.js`) fill train only; each is labeled again with the guide and kept only when that label matches; near misses are written too. Never in val or test | Real data cannot reach the target |
+| `P3-12` on Colab | Trained on the laptop GPU (RTX 5050, 8 GB) in the `clause` environment; the notebook also runs on Colab unchanged | The user cannot run Colab |
+| `P3-14` 50 phone photos | 50 sound dataset PDF pages turned into simulated phone photos (`ml/src/simulate_photos.py`); CER against the text layer and against the clean scan (`ml/reports/04_photo_ocr.md`) | No printer or phone available; marked as simulated |
+
+Laptop limit: Windows Application Control blocks newly published Python wheels and the `_ssl` module of the uv Python. The `clause` lock pins `regex` 2025.11.3, `scikit-learn` 1.9.1 and `pandas` 3.1.1, and the base models are downloaded with `curl` into `ml/models/base/` (not committed).
+
+
+### 6.1 Model B training and export (2026-12-11)
+
+| Choice | Measured reason |
+|---|---|
+| AraBERT v02 kept over ARBERTv2 | Chosen on val in the final run (0.672 vs 0.652); also better on test (0.665 vs 0.656) and gold (0.663 vs 0.650) |
+| Input is `[<type>] <clause>` | The same clause means different risks in different document types; with the type and 10 epochs (lr 5e-5, patience 3) gold macro-F1 went from 0.652 to 0.66–0.71. Two runs with the same settings and seed gave 0.705 and 0.663 (GPU training is not exactly repeatable); the run kept is the one with the better **val** score, never chosen on gold. `clauseModel.js` builds the same input from Model A's type |
+| Thresholds: F1 per label on val; a label with fewer than 10 val examples keeps 0.5 | Tuning on 4–5 examples picked thresholds by chance. Test is not used for tuning, because the gold documents are inside test |
+| int8 with `per_channel` and `reduce_range` on `MatMul` and `Gather` | The default `quantize_dynamic` kept the size (136 MB) but dropped gold macro-F1 from 0.705 to 0.29. The new settings: 136 MB and the same F1 as the full model (final run: gold 0.666 int8 vs 0.663). The notebook now measures the int8 file itself |
+| `clauseModel.js` puts `[SEP]` back after cutting | Transformers.js 4.3 cuts a long clause without its closing `[SEP]`; Python keeps it. With the fix, the largest JS–Python difference on 20 clauses is 5e-7 |
+| Public Hugging Face repo, upload with `fetch` (`server/scripts/push-clause-model.js`) | The server reads a public repo without a token. The `huggingface_hub` Python client cannot run here (Application Control blocks `_ctypes` and the uv Python's `_ssl`), so the script uses the Hub HTTP API and Git LFS directly, with no new library. Only model files, tokenizer, thresholds and a model card are uploaded, never data |

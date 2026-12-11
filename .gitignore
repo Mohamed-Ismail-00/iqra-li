@@ -17,7 +17,9 @@ dataset/photos/
 dataset/manifests/
 dataset/annotations/
 dataset/pages/
+dataset/photos-sim/
 ml/data/
+ml/models/
 
 # Hosting spike sample pages (rendered from dataset documents)
 spike/samples/

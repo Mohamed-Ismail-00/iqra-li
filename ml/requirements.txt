@@ -1,7 +1,16 @@
 # Model A and the data scripts (versions of the `data-science` environment used for P3-10).
-# Model B packages (transformers, datasets, optimum[onnxruntime]) are added with P3-12.
 scikit-learn==1.9.1
 pandas==3.1.1
 numpy==2.5.5
-# Checks only
+# Model B (P3-12, P3-13), versions of the `clause` environment used for the final run.
+# On Colab the preinstalled torch is fine; on the laptop: torch==2.14.1 with the CUDA 13.0 build.
+torch==2.14.1
+transformers==4.57.6
+tokenizers==0.22.2
+optimum==2.1.0
+onnx==1.23.2
+onnxruntime==1.32.0
+# Checks and running notebooks
 nbmake==1.5.5
+nbclient==0.11.0
+ipykernel==7.4.0
