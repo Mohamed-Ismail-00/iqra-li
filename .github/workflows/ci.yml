@@ -46,9 +46,10 @@ jobs:
         working-directory: server
         run: npm test
 
+      # Only the packages that ship to Vercel; test tools (mongodb-memory-server, nodemon) stay out (D-20).
       - name: Server npm audit (high and critical)
         working-directory: server
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=high --omit=dev
 
       # Client (P5-01)
       - name: Client install
