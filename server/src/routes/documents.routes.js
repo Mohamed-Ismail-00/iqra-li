@@ -3,6 +3,7 @@ const documents = require("../controllers/documents.controller");
 const questions = require("../controllers/questions.controller");
 const shares = require("../controllers/shares.controller");
 const reviews = require("../controllers/reviews.controller");
+const clauses = require("../controllers/clauses.controller");
 const requireAuth = require("../middleware/requireAuth");
 const requireRole = require("../middleware/requireRole");
 const rateLimit = require("../middleware/rateLimit");
@@ -16,6 +17,7 @@ const {
 } = require("../validators/documents");
 const { validateShareCreate, validateShareList } = require("../validators/shares");
 const { validateReviewCreate } = require("../validators/reviews");
+const { validateClauseCreate } = require("../validators/clauses");
 
 const router = express.Router();
 
@@ -55,5 +57,6 @@ router.post(
   validateReviewCreate,
   reviews.createReviewRequest,
 );
+router.post("/:id/clauses", requireRole("reviewer"), validateId, validateClauseCreate, clauses.addClause);
 
 module.exports = router;

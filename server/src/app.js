@@ -42,6 +42,7 @@ app.use("/api/v1/realtime", require("./routes/realtime.routes"));
 app.use("/api/v1/deadlines", require("./routes/deadlines.routes"));
 app.use("/api/v1/shares", require("./routes/shares.routes"));
 app.use("/api/v1/review-requests", require("./routes/reviews.routes"));
+app.use("/api/v1/clauses", require("./routes/clauses.routes"));
 
 // 4. Not found, then 5. errors
 app.use(notFound);

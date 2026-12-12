@@ -1,8 +1,9 @@
 // Login with live checks (P5-08). A field shows its message once it was left or the form was sent.
 import { useState } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useSettings } from "../../context/SettingsContext";
+import homePath from "../../utils/homePath";
 import { checkLogin, hasErrors } from "../../utils/validators";
 import Field from "../../components/ui/Field";
 import Button from "../../components/ui/Button";
@@ -12,7 +13,6 @@ import "./AuthPage.css";
 export default function Login() {
   const { user, login, sessionEnded } = useAuth();
   const { t, errorText } = useSettings();
-  const navigate = useNavigate();
   const location = useLocation();
   const [values, setValues] = useState({ email: "", password: "" });
   const [touched, setTouched] = useState({});
@@ -22,7 +22,8 @@ export default function Login() {
 
   const errors = checkLogin(values);
   const show = (field) => ((touched[field] || submitted) && errors[field] ? t(errors[field]) : null);
-  const goTo = (location.state && location.state.from) || "/documents";
+  // Once login sets the user, this page re-renders and sends the person to their role's home.
+  const goTo = (location.state && location.state.from) || homePath(user && user.role);
 
   if (user) return <Navigate to={goTo} replace />;
 
@@ -39,7 +40,6 @@ export default function Login() {
     setSending(true);
     try {
       await login(values.email, values.password);
-      navigate(goTo, { replace: true });
     } catch (err) {
       setServerError(err.code);
       setSending(false);

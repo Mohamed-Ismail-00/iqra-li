@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useSettings } from "../../context/SettingsContext";
+import homePath from "../../utils/homePath";
 import { checkRegister, hasErrors } from "../../utils/validators";
 import Field from "../../components/ui/Field";
 import Button from "../../components/ui/Button";
@@ -22,7 +23,7 @@ export default function Register() {
   const errors = checkRegister(values);
   const show = (field) => ((touched[field] || submitted) && errors[field] ? t(errors[field]) : null);
 
-  if (user) return <Navigate to="/documents" replace />;
+  if (user) return <Navigate to={homePath(user.role)} replace />;
 
   function handleChange(event) {
     setValues({ ...values, [event.target.name]: event.target.value });

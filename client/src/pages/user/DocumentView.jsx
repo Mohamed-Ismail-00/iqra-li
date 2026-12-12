@@ -165,10 +165,17 @@ export default function DocumentView() {
 
   return (
     <section className="page document-view">
-      <Link className="document-view-back" to="/documents">
-        <Icon name="previous" size={18} />
-        {t("nav.myPapers")}
-      </Link>
+      {data && data.access === "reviewer" ? (
+        <Link className="document-view-back" to={`/reviewer/requests/${data.reviewRequest._id}`}>
+          <Icon name="previous" size={18} />
+          {t("editor.back")}
+        </Link>
+      ) : (
+        <Link className="document-view-back" to="/documents">
+          <Icon name="previous" size={18} />
+          {t("nav.myPapers")}
+        </Link>
+      )}
       <h1>{data ? data.title : t("document.title")}</h1>
       {content}
     </section>

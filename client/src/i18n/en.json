@@ -16,7 +16,8 @@
     "shared": "Shared with me",
     "reviews": "Review requests",
     "settings": "Settings",
-    "menu": "Menu"
+    "menu": "Menu",
+    "queue": "Review queue"
   },
   "settings": {
     "label": "Display settings",
@@ -285,7 +286,8 @@
     "label": "Your message",
     "send": "Send",
     "waiting": "The chat opens when a reviewer takes the request.",
-    "closed": "The review is finished. You can read the chat only."
+    "closed": "The review is finished. You can read the chat only.",
+    "titleReviewer": "Chat with the paper owner"
   },
   "settingsPage": {
     "title": "Settings",
@@ -310,5 +312,37 @@
     "deleteHint": "Your account and all your papers, deadlines, shares and reviews will be deleted, and you can't undo this. Enter your password to confirm it's you.",
     "delete": "Delete my account",
     "deleteConfirm": "Delete your account and all your papers? You can't undo this."
+  },
+  "reviewer": {
+    "title": "Review queue",
+    "viewLabel": "Choose a list",
+    "view_queue": "Waiting requests",
+    "view_mine": "My requests",
+    "claim": "Take this request",
+    "pages": "Pages: {n}",
+    "emptyQueue": "No review requests in your specialties right now.",
+    "emptyMine": "You have not taken any requests yet.",
+    "noteLabel": "Owner note:"
+  },
+  "editor": {
+    "title": "Review the paper",
+    "clauses": "Clauses in the paper",
+    "categories": "Risk types",
+    "text": "Clause text",
+    "page": "Page number",
+    "severity": "Severity",
+    "uncertain": "Not sure",
+    "save": "Save correction",
+    "saved": "Correction saved.",
+    "add": "Add clause",
+    "added": "Clause added.",
+    "addTitle": "Add a clause the model missed",
+    "corrected": "Corrected",
+    "correctedCount": "Corrected clauses: {n}",
+    "openPaper": "Open the paper with its pages",
+    "finish": "Finish the review",
+    "finishConfirm": "Finish the review? After that you cannot edit clauses or send messages.",
+    "severityNone": "No risk",
+    "back": "Back to the review"
   }
 }

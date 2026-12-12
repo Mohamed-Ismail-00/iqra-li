@@ -1,9 +1,11 @@
-// Review requests and their chat (FR-31, FR-35). The owner asks for a review and chats with the
-// assigned reviewer. The reviewer's queue, claim and finish come with the reviewer screens (P6-11).
+// Review requests and their chat (FR-31 to FR-36). The owner asks for a review; a reviewer finds it
+// in the queue, claims it, corrects clauses, chats with the owner and finishes it.
 const mongoose = require("mongoose");
 const ReviewRequest = require("../models/ReviewRequest");
 const Message = require("../models/Message");
 const Document = require("../models/Document");
+const DocumentType = require("../models/DocumentType");
+const Clause = require("../models/Clause");
 const ApiError = require("../utils/ApiError");
 const realtime = require("../services/realtime");
 const { notify } = require("../services/notifier");
@@ -73,10 +75,54 @@ async function createReviewRequest(req, res, next) {
   }
 }
 
-// GET /review-requests: the user's own requests, newest first.
+// Before claiming, a reviewer sees no content: no title, no owner (FR-32).
+function toQueueItem(request) {
+  const item = toReviewRequest(request);
+  delete item.documentTitle;
+  delete item.user;
+  return item;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// requireAuth populates specialties with their key, so take the ids.
+function specialtyIds(user) {
+  return user.specialties.map((type) => String(type._id));
+}
+
+// The user: own requests. A reviewer: the queue (open, in their specialties) or the ones they claimed.
+async function buildReviewFilter(user, filters) {
+  if (user.role === "user") return { user: user._id };
+
+  const filter = {};
+  let types = specialtyIds(user);
+  if (filters.type) {
+    const type = await DocumentType.findOne({ key: filters.type }).select("_id").lean();
+    types = types.filter((id) => type && id === String(type._id));
+  }
+  if (filters.view === "queue") {
+    filter.status = "open";
+    filter.type = mongoose.trusted({ $in: types });
+  } else {
+    filter.reviewer = user._id;
+    if (filters.status) filter.status = filters.status;
+    if (filters.type) filter.type = mongoose.trusted({ $in: types });
+  }
+  if (filters.from || filters.to) {
+    const range = {};
+    if (filters.from) range.$gte = filters.from;
+    if (filters.to) range.$lt = new Date(filters.to.getTime() + DAY_MS); // "to" is inclusive
+    filter.createdAt = mongoose.trusted(range); // built here from checked dates
+  }
+  return filter;
+}
+
+// GET /review-requests
 async function listReviewRequests(req, res, next) {
   try {
-    const filter = { user: req.user._id };
+    const filter = await buildReviewFilter(req.user, req.filters);
+    const shape =
+      req.filters.view === "queue" && req.user.role === "reviewer" ? toQueueItem : toReviewRequest;
     const [items, total] = await Promise.all([
       ReviewRequest.find(filter)
         .sort(req.list.sort)
@@ -86,7 +132,54 @@ async function listReviewRequests(req, res, next) {
         .lean(),
       ReviewRequest.countDocuments(filter),
     ]);
-    res.json(listResponse(items.map(toReviewRequest), req.list, total));
+    res.json(listResponse(items.map(shape), req.list, total));
+  } catch (err) {
+    next(err);
+  }
+}
+
+// PATCH /review-requests/:id { status: "claimed" }: an open request in the reviewer's specialties.
+// The update only matches while the request is still open, so two reviewers cannot both claim it.
+async function claimRequest(req) {
+  const specialties = specialtyIds(req.user);
+  const claimed = await ReviewRequest.findOneAndUpdate(
+    { _id: req.params.id, status: "open", type: mongoose.trusted({ $in: specialties }) },
+    { status: "claimed", reviewer: req.user._id, claimedAt: new Date() },
+  );
+  if (!claimed) {
+    const exists = await ReviewRequest.exists({
+      _id: req.params.id,
+      type: mongoose.trusted({ $in: specialties }),
+    });
+    if (!exists) throw new ApiError(404, "NOT_FOUND", "Review request not found");
+    throw new ApiError(409, "INVALID_STATE", "The request is no longer open");
+  }
+  return claimed;
+}
+
+// { status: "done" }: only the assigned reviewer; the corrected clauses are counted (FR-36).
+async function finishRequest(req) {
+  const request = await ReviewRequest.findOne({ _id: req.params.id, reviewer: req.user._id });
+  if (!request) throw new ApiError(404, "NOT_FOUND", "Review request not found");
+  if (request.status !== "claimed") throw new ApiError(409, "INVALID_STATE", "The request is not claimed");
+
+  request.correctedCount = await Clause.countDocuments({
+    document: request.document,
+    editedBy: mongoose.trusted({ $ne: null }),
+  });
+  request.status = "done";
+  request.doneAt = new Date();
+  await request.save();
+  return request;
+}
+
+async function updateReviewRequest(req, res, next) {
+  try {
+    const changed = req.body.status === "claimed" ? await claimRequest(req) : await finishRequest(req);
+    const request = await ReviewRequest.findById(changed._id).populate(POPULATE).lean();
+    const type = req.body.status === "claimed" ? "review_claimed" : "review_done";
+    await notify(request.user._id, type, { title: request.document.title }, `/reviews/${request._id}`);
+    res.json(toReviewRequest(request));
   } catch (err) {
     next(err);
   }
@@ -154,4 +247,11 @@ async function sendMessage(req, res, next) {
   }
 }
 
-module.exports = { createReviewRequest, listReviewRequests, getReviewRequest, listMessages, sendMessage };
+module.exports = {
+  createReviewRequest,
+  listReviewRequests,
+  updateReviewRequest,
+  getReviewRequest,
+  listMessages,
+  sendMessage,
+};

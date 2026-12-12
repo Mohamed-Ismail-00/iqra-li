@@ -107,7 +107,7 @@ export default function ReviewChat({ request }) {
 
   return (
     <section className="chat" aria-labelledby="chat-title">
-      <h2 id="chat-title">{t("chat.title")}</h2>
+      <h2 id="chat-title">{t(user.role === "reviewer" ? "chat.titleReviewer" : "chat.title")}</h2>
       {messages.length === 0 ? (
         <p>{t("chat.empty")}</p>
       ) : (

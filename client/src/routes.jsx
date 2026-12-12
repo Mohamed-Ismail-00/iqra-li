@@ -17,6 +17,8 @@ import SharedWithMe from "./pages/user/SharedWithMe";
 import Reviews from "./pages/user/Reviews";
 import ReviewView from "./pages/user/ReviewView";
 import Settings from "./pages/user/Settings";
+import Queue from "./pages/reviewer/Queue";
+import ReviewEditor from "./pages/reviewer/ReviewEditor";
 
 export default function AppRoutes() {
   const { status, loadError, reload } = useAuth();
@@ -34,7 +36,7 @@ export default function AppRoutes() {
       <Route
         path="/documents"
         element={
-          <ProtectedRoute roles={["user", "reviewer", "admin"]}>
+          <ProtectedRoute roles={["user"]}>
             <MyDocuments />
           </ProtectedRoute>
         }
@@ -92,6 +94,22 @@ export default function AppRoutes() {
         element={
           <ProtectedRoute roles={["user", "reviewer", "admin"]}>
             <Settings />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/reviewer"
+        element={
+          <ProtectedRoute roles={["reviewer"]}>
+            <Queue />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/reviewer/requests/:id"
+        element={
+          <ProtectedRoute roles={["reviewer"]}>
+            <ReviewEditor />
           </ProtectedRoute>
         }
       />

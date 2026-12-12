@@ -2,6 +2,7 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useSettings } from "../../context/SettingsContext";
+import homePath from "../../utils/homePath";
 import "../../components/ui/Button.css";
 import "./Home.css";
 
@@ -15,7 +16,7 @@ export default function Home() {
       <p className="home-intro">{t("home.intro")}</p>
       <div className="home-actions">
         {user ? (
-          <Link className="button button-primary" to="/documents">
+          <Link className="button button-primary" to={homePath(user.role)}>
             {t("home.openPapers")}
           </Link>
         ) : (

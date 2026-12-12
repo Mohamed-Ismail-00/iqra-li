@@ -63,11 +63,11 @@ export default function Header() {
       >
         {user ? (
           <>
-            <NavLink to="/documents" end>
-              {t("nav.myPapers")}
-            </NavLink>
             {user.role === "user" && (
               <>
+                <NavLink to="/documents" end>
+                  {t("nav.myPapers")}
+                </NavLink>
                 <NavLink to="/upload">{t("nav.upload")}</NavLink>
                 <NavLink to="/deadlines">{t("nav.deadlines")}</NavLink>
                 <NavLink to="/shared">{t("nav.shared")}</NavLink>
@@ -76,6 +76,7 @@ export default function Header() {
                 </NavLink>
               </>
             )}
+            {user.role === "reviewer" && <NavLink to="/reviewer">{t("nav.queue")}</NavLink>}
             <NavLink to="/settings">{t("nav.settings")}</NavLink>
             <Button variant="text" onClick={handleLogout}>
               {t("nav.logout")}
