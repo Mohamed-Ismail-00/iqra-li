@@ -1,0 +1,49 @@
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  max-inline-size: var(--measure);
+}
+
+.chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The other side's messages have a thin rule; mine have the ink mark. No bubbles (design.md 6). */
+.chat-message {
+  padding-inline-start: var(--sp-3);
+  border-inline-start: 1px solid var(--rule-strong);
+  overflow-wrap: anywhere;
+}
+
+.chat-mine {
+  border-inline-start: var(--mark) solid var(--ink);
+}
+
+.chat-meta,
+.chat-note {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.chat-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-2);
+}
+
+.chat-form > .button {
+  align-self: flex-start;
+}
+
+.chat-input {
+  padding-block: var(--sp-2);
+  resize: vertical;
+  font: inherit;
+}

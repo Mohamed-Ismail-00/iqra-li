@@ -109,3 +109,18 @@
     column-gap: var(--sp-8);
   }
 }
+
+/* The owner's tools under the paper, one after the other. */
+.document-view-tools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-12);
+  margin-block-start: var(--sp-12);
+  padding-block-start: var(--sp-6);
+  border-block-start: 1px solid var(--rule);
+}
+
+.document-view-note {
+  margin-block-start: var(--sp-6);
+  color: var(--ink-2);
+}

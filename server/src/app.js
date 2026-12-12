@@ -39,6 +39,9 @@ app.use("/api/v1/users", require("./routes/users.routes"));
 app.use("/api/v1/documents", require("./routes/documents.routes"));
 app.use("/api/v1/uploads", require("./routes/uploads.routes"));
 app.use("/api/v1/realtime", require("./routes/realtime.routes"));
+app.use("/api/v1/deadlines", require("./routes/deadlines.routes"));
+app.use("/api/v1/shares", require("./routes/shares.routes"));
+app.use("/api/v1/review-requests", require("./routes/reviews.routes"));
 
 // 4. Not found, then 5. errors
 app.use(notFound);

@@ -4,7 +4,6 @@ const Document = require("../models/Document");
 const Clause = require("../models/Clause");
 const gemini = require("../services/analysis/gemini");
 const { redact } = require("../services/analysis/redact");
-const { findAccess } = require("../services/documentAccess");
 const withRetry = require("../utils/withRetry");
 const ApiError = require("../utils/ApiError");
 
@@ -13,9 +12,9 @@ const NOT_FOUND_ANSWER = { found: false, answer: null, clauseId: null, clauseKey
 // POST /documents/:id/questions
 async function askQuestion(req, res, next) {
   try {
-    const doc = await Document.findById(req.params.id).select("owner status").lean();
-    if (!doc || !(await findAccess(doc, req.user)))
-      throw new ApiError(404, "NOT_FOUND", "Document not found");
+    // Only the owner asks: a viewer of a share only reads (FR-30).
+    const doc = await Document.findOne({ _id: req.params.id, owner: req.user._id }).select("status").lean();
+    if (!doc) throw new ApiError(404, "NOT_FOUND", "Document not found");
     if (doc.status !== "done") throw new ApiError(409, "INVALID_STATE", "The analysis is not done yet");
 
     const clauses = await Clause.find({ document: doc._id }).select("key text").sort("order").lean();

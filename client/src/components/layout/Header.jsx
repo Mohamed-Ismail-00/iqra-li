@@ -1,5 +1,6 @@
 // Site header: name, main links, language and theme. Logged-in links come from the user's state.
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useSettings } from "../../context/SettingsContext";
 import Button from "../ui/Button";
@@ -30,6 +31,10 @@ export default function Header() {
   const { user, logout } = useAuth();
   const { t } = useSettings();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Below 1024 px the links sit behind «القائمة»; moving to another page closes it.
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => setMenuOpen(false), [location.pathname]);
 
   // Leave the protected page first; otherwise its guard would send the person to the login page.
   async function handleLogout() {
@@ -42,13 +47,36 @@ export default function Header() {
       <Link className="header-name" to="/">
         {t("app.name")}
       </Link>
-      <nav className="header-nav" aria-label={t("nav.label")}>
+      <button
+        type="button"
+        className="header-menu-button"
+        aria-expanded={menuOpen}
+        aria-controls="main-nav"
+        onClick={() => setMenuOpen(!menuOpen)}
+      >
+        {t("nav.menu")}
+      </button>
+      <nav
+        id="main-nav"
+        className={menuOpen ? "header-nav header-nav-open" : "header-nav"}
+        aria-label={t("nav.label")}
+      >
         {user ? (
           <>
             <NavLink to="/documents" end>
               {t("nav.myPapers")}
             </NavLink>
-            {user.role === "user" && <NavLink to="/upload">{t("nav.upload")}</NavLink>}
+            {user.role === "user" && (
+              <>
+                <NavLink to="/upload">{t("nav.upload")}</NavLink>
+                <NavLink to="/deadlines">{t("nav.deadlines")}</NavLink>
+                <NavLink to="/shared">{t("nav.shared")}</NavLink>
+                <NavLink to="/reviews" end>
+                  {t("nav.reviews")}
+                </NavLink>
+              </>
+            )}
+            <NavLink to="/settings">{t("nav.settings")}</NavLink>
             <Button variant="text" onClick={handleLogout}>
               {t("nav.logout")}
             </Button>

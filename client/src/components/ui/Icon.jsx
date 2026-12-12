@@ -39,6 +39,18 @@ const paths = {
     </>
   ),
   upload: <path d="M10 13V3.5M6 7.5l4-4 4 4M3.5 13v3.5h13V13" />,
+  listen: (
+    <>
+      <path d="M3 8h3l4-3.5v11L6 12H3z" />
+      <path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.5 5a7 7 0 0 1 0 10" />
+    </>
+  ),
+  stop: <path d="M5.5 5.5h9v9h-9z" />,
+  calendar: (
+    <>
+      <path d="M3 4.5h14v12H3zM3 8h14M7 2.5v4M13 2.5v4" />
+    </>
+  ),
 };
 
 const flips = ["next", "previous"];

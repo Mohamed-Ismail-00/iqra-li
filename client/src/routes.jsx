@@ -1,4 +1,4 @@
-// All client paths (P5-07). Phase 6 adds the upload, document, deadline, reviewer and admin pages.
+// All client paths (P5-07). Phase 6 adds the user pages, then the reviewer and admin pages.
 import { Route, Routes } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import { useSettings } from "./context/SettingsContext";
@@ -12,6 +12,11 @@ import NotFound from "./pages/public/NotFound";
 import MyDocuments from "./pages/user/MyDocuments";
 import Upload from "./pages/user/Upload";
 import DocumentView from "./pages/user/DocumentView";
+import Deadlines from "./pages/user/Deadlines";
+import SharedWithMe from "./pages/user/SharedWithMe";
+import Reviews from "./pages/user/Reviews";
+import ReviewView from "./pages/user/ReviewView";
+import Settings from "./pages/user/Settings";
 
 export default function AppRoutes() {
   const { status, loadError, reload } = useAuth();
@@ -47,6 +52,46 @@ export default function AppRoutes() {
         element={
           <ProtectedRoute roles={["user", "reviewer"]}>
             <DocumentView />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/deadlines"
+        element={
+          <ProtectedRoute roles={["user"]}>
+            <Deadlines />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/shared"
+        element={
+          <ProtectedRoute roles={["user"]}>
+            <SharedWithMe />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/reviews"
+        element={
+          <ProtectedRoute roles={["user"]}>
+            <Reviews />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/reviews/:id"
+        element={
+          <ProtectedRoute roles={["user"]}>
+            <ReviewView />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute roles={["user", "reviewer", "admin"]}>
+            <Settings />
           </ProtectedRoute>
         }
       />

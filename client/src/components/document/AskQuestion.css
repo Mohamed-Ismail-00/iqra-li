@@ -1,0 +1,34 @@
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  max-inline-size: var(--measure);
+}
+
+.ask-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.ask-input {
+  inline-size: 100%;
+  padding-block: var(--sp-2);
+  resize: vertical;
+  font: inherit;
+}
+
+.ask-answer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding-inline-start: var(--sp-4);
+  border-inline-start: var(--mark) solid var(--rule-strong);
+}
+
+.ask-quote {
+  margin: 0;
+  color: var(--ink-2);
+}

@@ -11,7 +11,12 @@
     "login": "Log in",
     "logout": "Log out",
     "register": "Create an account",
-    "upload": "Upload your paper"
+    "upload": "Upload your paper",
+    "deadlines": "My deadlines",
+    "shared": "Shared with me",
+    "reviews": "Review requests",
+    "settings": "Settings",
+    "menu": "Menu"
   },
   "settings": {
     "label": "Display settings",
@@ -53,7 +58,9 @@
     "empty": "No papers yet. Upload your first one and we'll explain it.",
     "count": "Papers: {count}",
     "pages": "Pages: {count}",
-    "uploadedOn": "Uploaded {date}"
+    "uploadedOn": "Uploaded {date}",
+    "noMatch": "No papers match these filters.",
+    "clearFilters": "Clear filters"
   },
   "status": {
     "queued": "Waiting",
@@ -88,7 +95,8 @@
   },
   "states": {
     "retry": "Try again",
-    "close": "Close"
+    "close": "Close",
+    "cancel": "Cancel"
   },
   "notFound": {
     "title": "This page doesn't exist",
@@ -187,5 +195,120 @@
     "whyRisky": "Why it matters",
     "whatToDo": "What you can do",
     "showOnPage": "Show me on the page"
+  },
+  "speech": {
+    "listen": "Listen to the explanation",
+    "stop": "Stop reading",
+    "noVoice": "This browser has no voice for this language. Try Chrome or Edge, or enlarge the text in settings."
+  },
+  "ask": {
+    "title": "Ask about your paper",
+    "label": "Your question",
+    "hint": "The answer comes from your paper only, not from any other source.",
+    "submit": "Ask about your paper",
+    "tooShort": "Write your question in at least 3 characters.",
+    "noAnswer": "Your paper doesn't answer this. Try asking differently, or request a legal review.",
+    "showClause": "Show me clause {n}",
+    "basedOn": "Based on clause {n}:"
+  },
+  "deadlines": {
+    "title": "My deadlines",
+    "unconfirmed": "Deadlines to confirm",
+    "upcoming": "Upcoming deadlines",
+    "empty": "No upcoming deadlines. They are saved automatically when we analyze a paper.",
+    "ofPaper": "Deadlines in this paper",
+    "noneInPaper": "This paper has no deadlines.",
+    "needsDate": "Needs a date: {text}",
+    "addToCalendar": "Add to my calendar",
+    "edit": "Edit the deadline",
+    "confirm": "Confirm the date",
+    "save": "Save changes",
+    "delete": "Delete the deadline",
+    "deleteConfirm": "Delete the deadline \"{title}\"? You can't undo this.",
+    "titleLabel": "Deadline name",
+    "dateLabel": "Date",
+    "missing": "Enter the deadline name and pick a date.",
+    "addTitle": "Add a deadline",
+    "add": "Add the deadline"
+  },
+  "filters": {
+    "label": "Paper filters",
+    "all": "All",
+    "type": "Type",
+    "status": "Status",
+    "severity": "Highest risk",
+    "severity_high": "High",
+    "severity_medium": "Medium",
+    "severity_info": "For information",
+    "severity_none": "No clauses need attention",
+    "from": "From",
+    "to": "To"
+  },
+  "share": {
+    "title": "Share the paper",
+    "hint": "They can read the paper and its explanation only, without editing or asking. They need an account.",
+    "emailLabel": "Their email",
+    "submit": "Share the paper",
+    "done": "Shared with {name}.",
+    "with": "Shared with",
+    "none": "This paper isn't shared with anyone.",
+    "stop": "Stop sharing"
+  },
+  "shared": {
+    "title": "Shared with me",
+    "empty": "No one has shared a paper with you yet.",
+    "from": "From {name}",
+    "on": "Shared {date}",
+    "remove": "Remove from my list",
+    "readOnly": "This paper is shared with you read-only."
+  },
+  "review": {
+    "title": "Legal review",
+    "listTitle": "Review requests",
+    "hint": "A legal reviewer who knows this kind of paper checks the explanation and answers you in a chat.",
+    "noteLabel": "What should the reviewer focus on? (optional)",
+    "submit": "Request a legal review",
+    "sent": "Review requested.",
+    "statusLabel": "Review status:",
+    "status_open": "Waiting for a reviewer",
+    "status_claimed": "With a reviewer",
+    "status_done": "Reviewed",
+    "open": "Open the chat",
+    "openPaper": "Open the paper",
+    "empty": "No review requests yet. You can request one from any ready paper.",
+    "requestedOn": "Requested {date}",
+    "reviewer": "Reviewer: {name}"
+  },
+  "chat": {
+    "title": "Chat with the reviewer",
+    "empty": "No messages yet.",
+    "label": "Your message",
+    "send": "Send",
+    "waiting": "The chat opens when a reviewer takes the request.",
+    "closed": "The review is finished. You can read the chat only."
+  },
+  "settingsPage": {
+    "title": "Settings",
+    "display": "Display",
+    "theme_system": "Same as device",
+    "theme_light": "Light",
+    "theme_dark": "Dark",
+    "fontSize": "Text size",
+    "font_normal": "Normal",
+    "font_large": "Large",
+    "font_larger": "Larger",
+    "contrast": "Contrast",
+    "contrast_normal": "Normal",
+    "contrast_high": "High",
+    "retention": "How long papers are kept",
+    "retentionLegend": "New papers are deleted automatically after",
+    "days": "{count} days",
+    "retentionHint": "This applies to papers you upload from now on. Older papers keep their own period.",
+    "save": "Save changes",
+    "saved": "Changes saved.",
+    "deleteTitle": "Delete my account",
+    "deleteHint": "Your account and all your papers, deadlines, shares and reviews will be deleted, and you can't undo this. Enter your password to confirm it's you.",
+    "delete": "Delete my account",
+    "deleteConfirm": "Delete your account and all your papers? You can't undo this."
   }
 }

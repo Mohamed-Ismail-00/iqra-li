@@ -1,19 +1,16 @@
-const { RETENTION_DAYS, validationError, isText, checkAllowedFields, escapeRegex } = require("./common");
+const {
+  RETENTION_DAYS,
+  validationError,
+  isText,
+  checkAllowedFields,
+  escapeRegex,
+  readDate,
+} = require("./common");
 const ApiError = require("../utils/ApiError");
 const { readPagination } = require("../utils/pagination");
 
 const STATUSES = ["queued", "processing", "done", "failed"];
 const SEVERITIES = ["high", "medium", "info", "none"];
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-
-function readDate(value, field, details) {
-  if (value === undefined) return undefined;
-  if (typeof value === "string" && DATE.test(value) && !Number.isNaN(Date.parse(value))) {
-    return new Date(`${value}T00:00:00.000Z`);
-  }
-  details.push({ field, message: `${field} must be a date like 2026-12-31` });
-  return undefined;
-}
 
 // GET /documents?page&limit&sort&type&status&severity&from&to&q -> req.list and req.filters
 function validateDocumentList(req, res, next) {

@@ -1,6 +1,7 @@
 // P6-02: one paper. While it is analyzed: live progress. When done: the summary with a mark per
 // severity, the page with boxes, and the clause cards; a box opens its card and a card's
-// "Show me on the page" goes back to its box (design.md 4.1).
+// "Show me on the page" goes back to its box (design.md 4.1). Under them the owner's tools: ask,
+// deadlines, legal review and sharing (P6-04 to P6-09); a viewer of a share only reads.
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useSettings } from "../../context/SettingsContext";
@@ -14,6 +15,11 @@ import Icon from "../../components/ui/Icon";
 import AnalysisProgress from "../../components/document/AnalysisProgress";
 import PageViewer from "../../components/document/PageViewer";
 import ClauseCard from "../../components/document/ClauseCard";
+import ListenButton from "../../components/document/ListenButton";
+import AskQuestion from "../../components/document/AskQuestion";
+import ReviewPanel from "../../components/document/ReviewPanel";
+import SharePanel from "../../components/document/SharePanel";
+import DocumentDeadlines from "../../components/deadlines/DocumentDeadlines";
 import "./DocumentView.css";
 
 const MARKS = ["high", "medium", "info", "uncertain"];
@@ -46,6 +52,9 @@ function Summary({ doc, clauses }) {
             ))}
           </ul>
         </>
+      )}
+      {doc.summary && (
+        <ListenButton text={[doc.summary, ...(doc.obligations || [])].join(". ")} language={doc.language} />
       )}
       <p className="document-view-retention">{t("document.retention", { date: formatDate(doc.deleteAt) })}</p>
     </section>
@@ -88,38 +97,58 @@ function ReadyDocument({ doc }) {
     jumpTo(`box-${clause.key}`);
   }
 
+  function showCard(key) {
+    setOpenKey(key);
+    jumpTo(`card-${key}`);
+  }
+
   return (
-    <div className="document-view-grid">
-      <Summary doc={doc} clauses={marked} />
-      <section className="document-view-page" aria-label={t("document.pageLabel")}>
-        <PageViewer
-          doc={doc}
-          pageNumber={pageNumber}
-          onPageChange={setPageNumber}
-          clauses={marked}
-          selectedKey={openKey}
-          onSelect={openFromBox}
-        />
-      </section>
-      <section className="document-view-cards" aria-labelledby="cards-title">
-        <h2 id="cards-title">{t("document.clauses")}</h2>
-        {marked.length === 0 ? (
-          <EmptyState message={t("document.noRisk")} />
-        ) : (
-          marked.map((clause) => (
-            <ClauseCard
-              key={clause.key}
-              clause={clause}
-              language={doc.language}
-              open={openKey === clause.key}
-              onToggle={() => setOpenKey(openKey === clause.key ? null : clause.key)}
-              onShowOnPage={showOnPage}
-              canShowOnPage={pageHasBoxes(clause.page) && clause.lineStart !== null}
-            />
-          ))
-        )}
-      </section>
-    </div>
+    <>
+      <div className="document-view-grid">
+        <Summary doc={doc} clauses={marked} />
+        <section className="document-view-page" aria-label={t("document.pageLabel")}>
+          <PageViewer
+            doc={doc}
+            pageNumber={pageNumber}
+            onPageChange={setPageNumber}
+            clauses={marked}
+            selectedKey={openKey}
+            onSelect={openFromBox}
+          />
+        </section>
+        <section className="document-view-cards" aria-labelledby="cards-title">
+          <h2 id="cards-title">{t("document.clauses")}</h2>
+          {marked.length === 0 ? (
+            <EmptyState message={t("document.noRisk")} />
+          ) : (
+            marked.map((clause) => (
+              <ClauseCard
+                key={clause.key}
+                clause={clause}
+                language={doc.language}
+                open={openKey === clause.key}
+                onToggle={() => setOpenKey(openKey === clause.key ? null : clause.key)}
+                onShowOnPage={showOnPage}
+                canShowOnPage={pageHasBoxes(clause.page) && clause.lineStart !== null}
+              />
+            ))
+          )}
+        </section>
+      </div>
+      {doc.access === "viewer" && <p className="document-view-note">{t("shared.readOnly")}</p>}
+      {doc.access === "owner" && (
+        <div className="document-view-tools">
+          <AskQuestion
+            doc={doc}
+            hasCard={(key) => marked.some((clause) => clause.key === key)}
+            onShowClause={showCard}
+          />
+          <DocumentDeadlines doc={doc} />
+          <ReviewPanel doc={doc} />
+          <SharePanel documentId={doc._id} />
+        </div>
+      )}
+    </>
   );
 }
 

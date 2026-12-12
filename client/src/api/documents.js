@@ -1,8 +1,12 @@
 import { ApiError, request } from "./client";
 
-// GET /documents?page=1&limit=10 -> { items, page, limit, total }
-export function listDocuments({ page = 1, limit = 10 } = {}) {
+// GET /documents?page=1&limit=10&type&status&severity&from&to -> { items, page, limit, total }
+// Empty filters are left out of the query.
+export function listDocuments({ page = 1, limit = 10, filters = {} } = {}) {
   const query = new URLSearchParams({ page, limit, sort: "-createdAt" });
+  for (const [name, value] of Object.entries(filters)) {
+    if (value) query.set(name, value);
+  }
   return request(`/documents?${query}`);
 }
 
@@ -48,4 +52,19 @@ export async function uploadFile(file, signed) {
   if (!response.ok) throw new ApiError(response.status, response.status >= 500 ? "SERVER_ERROR" : "BAD_FILE");
   const data = await response.json();
   return data.public_id;
+}
+
+// POST /documents/:id/questions -> { found, answer, clauseId, clauseKey } (P4-18)
+export function askQuestion(id, question) {
+  return request(`/documents/${id}/questions`, { method: "POST", body: { question } });
+}
+
+// DELETE /documents/:id -> its clauses, deadlines, shares, reviews and files go with it
+export function deleteDocument(id) {
+  return request(`/documents/${id}`, { method: "DELETE" });
+}
+
+// GET /document-types -> the types for the filter list
+export function listDocumentTypes() {
+  return request("/document-types");
 }

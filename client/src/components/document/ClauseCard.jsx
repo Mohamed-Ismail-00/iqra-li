@@ -4,6 +4,7 @@
 import { useSettings } from "../../context/SettingsContext";
 import { clauseMark } from "../../utils/clauses";
 import RiskBadge from "./RiskBadge";
+import ListenButton from "./ListenButton";
 import Button from "../ui/Button";
 import "./ClauseCard.css";
 
@@ -64,6 +65,12 @@ export default function ClauseCard({ clause, language, open, onToggle, onShowOnP
         <Block title={t("clause.whyRisky")} text={clause.whyRisky} language={language} />
         <Block title={t("clause.whatToDo")} text={clause.whatToDo} language={language} />
         {clause.uncertain && <p className="clause-card-uncertain">{t("document.uncertainWhy")}</p>}
+        {open && (
+          <ListenButton
+            text={[clause.plain, clause.whyRisky, clause.whatToDo].filter(Boolean).join(". ")}
+            language={language}
+          />
+        )}
         {canShowOnPage && (
           <Button variant="text" onClick={() => onShowOnPage(clause)}>
             {t("clause.showOnPage")}

@@ -1,6 +1,6 @@
 // Shared components and the four states of a list screen (P5-09).
 import { describe, expect, test, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AuthProvider } from "../../src/context/AuthContext";
 import { SettingsProvider } from "../../src/context/SettingsContext";
@@ -69,9 +69,10 @@ describe("my papers states", () => {
     renderApp("/documents");
 
     expect(await screen.findByRole("heading", { name: "عقد إيجار الشقة" })).toBeTruthy();
-    expect(screen.getByText("جاهزة")).toBeTruthy();
-    expect(screen.getByText("إيجار")).toBeTruthy();
-    expect(screen.getByText("خطير")).toBeTruthy();
+    const row = within(screen.getByRole("listitem")); // the filters above use the same words
+    expect(row.getByText("جاهزة")).toBeTruthy();
+    expect(row.getByText("إيجار")).toBeTruthy();
+    expect(row.getByText("خطير")).toBeTruthy();
   });
 
   test("error: the message and Try again", async () => {

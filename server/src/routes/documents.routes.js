@@ -1,6 +1,8 @@
 const express = require("express");
 const documents = require("../controllers/documents.controller");
 const questions = require("../controllers/questions.controller");
+const shares = require("../controllers/shares.controller");
+const reviews = require("../controllers/reviews.controller");
 const requireAuth = require("../middleware/requireAuth");
 const requireRole = require("../middleware/requireRole");
 const rateLimit = require("../middleware/rateLimit");
@@ -12,6 +14,8 @@ const {
   validatePageNumber,
   validateQuestion,
 } = require("../validators/documents");
+const { validateShareCreate, validateShareList } = require("../validators/shares");
+const { validateReviewCreate } = require("../validators/reviews");
 
 const router = express.Router();
 
@@ -40,6 +44,16 @@ router.post(
   questionLimit,
   validateQuestion,
   questions.askQuestion,
+);
+
+router.post("/:id/shares", requireRole("user"), validateId, validateShareCreate, shares.createShare);
+router.get("/:id/shares", requireRole("user"), validateId, validateShareList, shares.listDocumentShares);
+router.post(
+  "/:id/review-requests",
+  requireRole("user"),
+  validateId,
+  validateReviewCreate,
+  reviews.createReviewRequest,
 );
 
 module.exports = router;

@@ -1,0 +1,54 @@
+.settings {
+  max-inline-size: var(--measure);
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding-block: var(--sp-6);
+  border-block-start: 1px solid var(--rule);
+}
+
+.settings-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-6);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settings-choice legend {
+  margin-block-end: var(--sp-2);
+}
+
+.settings-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: 2.75rem;
+}
+
+.settings-option input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  accent-color: var(--ink);
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  max-inline-size: 28rem;
+}
+
+.settings-form .field {
+  align-self: stretch;
+}
+
+/* Deleting the account is the one red section: the action cannot be undone. */
+.settings-danger h2 {
+  color: var(--high);
+}
