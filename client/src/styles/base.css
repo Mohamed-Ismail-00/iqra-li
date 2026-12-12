@@ -12,7 +12,7 @@ html {
 body {
   margin: 0;
   min-block-size: 100vh;
-  background: var(--paper);
+  background: var(--desk);
   color: var(--ink);
   font-family: var(--font-text);
   font-size: var(--fs-md);
@@ -29,7 +29,8 @@ h3 {
 h1 {
   font-family: var(--font-display);
   font-size: var(--fs-xl);
-  font-weight: 500;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 h2 {
@@ -48,12 +49,16 @@ img {
 }
 
 a {
-  color: var(--ink);
+  color: var(--brand);
   text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
+  transition:
+    text-decoration-thickness var(--dur-fast) var(--ease-out),
+    color var(--dur-fast);
 }
 
 a:hover {
+  color: var(--brand-hover);
   text-decoration-thickness: 2px;
 }
 
@@ -67,8 +72,26 @@ textarea {
 
 /* The focus ring is never removed (design.md 9). */
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--brand);
   outline-offset: 3px;
+}
+
+::selection {
+  background: var(--brand-tint);
+  color: var(--ink);
+}
+
+/* The desk: a faint guilloche field behind everything, painted once and never scrolled. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--desk-line);
+  -webkit-mask: var(--guilloche-field) repeat;
+  mask: var(--guilloche-field) repeat;
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .visually-hidden {
@@ -85,7 +108,10 @@ textarea {
   *::before,
   *::after {
     animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }

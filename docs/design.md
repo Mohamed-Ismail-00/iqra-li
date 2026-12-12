@@ -1,6 +1,6 @@
 # Design — «اقرأ لي»
 
-Milestone M1, task `P1-08`. Phases 5, 6 and 8 build and review against this file. Words and tone: `docs/copy-guide.md`. Screens: `docs/wireframes/`.
+Milestone M1, task `P1-08`; rewritten for phase R (`R-01`, 2026-12-12, direction A «ورق الدمغة», D-19). Phases R and 9 build and review against this file. Words and tone: `docs/copy-guide.md`. Screens: `docs/wireframes/`.
 
 ## Contents
 
@@ -24,15 +24,16 @@ Milestone M1, task `P1-08`. Phases 5, 6 and 8 build and review against this file
 **Audience:** ordinary people, many over 50, often reading on a phone, often worried about the paper in their hand.
 **Primary job:** show *the paper itself* with the dangerous parts marked, and next to it what each part means and what to do.
 
-**Idea: "a careful reader's pen in the margin."** A good lawyer reading your contract does not redesign it. They put a mark in the margin beside the line that matters and write a short note. Our interface does the same: the page stays white and quiet, black text on white, and the only color in the whole product is the reviewer's mark: red, orange or blue, always with a symbol and a word. Everything else is type, white space and thin rules.
+**Idea: "stamp paper" (ورق الدمغة).** The interface is a desk with official paper on it. Every page is a sheet resting on a pale security-paper desk: a guilloche letterhead strip on top, a double rule under the title, a soft stacked-paper edge underneath. The header is the ink-blue band of an official letterhead. A careful reader's pen marks the risky lines in the severity colors, writes a note in the margin, and a red stamp closes the reading. Nothing floats: every title, list and form sits on paper.
 
 **Principles:**
 
-1. **The paper is the hero.** The home page and the document view open on a real page image, not an illustration.
-2. **Color means risk, and nothing else.** No brand color, no colored buttons, no colored links. If something is colored, it is a severity.
-3. **Read before decoration.** Large type, long line-height for Arabic, short lines, generous space. A worried person should never hunt for the answer.
-4. **Arabic first.** Layouts are drawn right-to-left first and mirrored for English with logical properties; nothing is designed in English and then flipped.
-5. **One bold thing per screen.** On the document view it is the marked page; on the home page it is the sample page; on the dashboard it is the AI-accuracy chart. The rest stays quiet.
+1. **The paper is the hero.** The home page opens on a marked sample sheet; the document view opens on the page itself.
+2. **One ink, three marks.** Ink blue (`--brand`) is the only brand color: buttons, links, the header band, the current page. Red, orange and teal mean risk and nothing else.
+3. **Everything rests on paper.** Pages are sheets (`.page`), sections inside a sheet are split by rules, small things (summary, filters, chat messages) are slips on the sheet. No free-floating text on the desk except the home headline.
+4. **Read before decoration.** Large type, long line-height for Arabic, short lines, generous space.
+5. **Arabic first.** Layouts are drawn right-to-left first and mirrored with logical properties.
+6. **One orchestrated moment per screen.** Home: the pen marks the sample and the stamp lands. Document: the boxes are drawn on the page. Dashboard: the numbers count up and the charts draw in. Everything else only answers an action.
 
 ---
 
@@ -42,41 +43,50 @@ Milestone M1, task `P1-08`. Phases 5, 6 and 8 build and review against this file
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--paper` | `#FFFFFF` | `#0E0E0E` | Page background |
-| `--surface` | `#F6F6F4` | `#1A1A19` | Quiet areas: page-image frame, sidebar, table header, input background |
-| `--ink` | `#0E0E0E` | `#F2F2F0` | Text, primary button background, focus ring |
-| `--ink-2` | `#4A4A48` | `#B4B4B0` | Secondary text, captions, placeholders |
-| `--rule` | `#D9D9D6` | `#2E2E2C` | Hairline dividers (decorative, 1 px) |
-| `--rule-strong` | `#8A8A86` | `#6E6E6A` | Input and control borders (≥ 3:1 against the background) |
+| `--desk` | `#E9EEE9` | `#0C111C` | Page background, with a faint guilloche field (`body::before`) |
+| `--paper` | `#FDFDFB` | `#141B29` | Sheets, cards, inputs |
+| `--surface` | `#F2F5F1` | `#1A2335` | Slips on a sheet: filters tray, chart frame, table header, skeletons |
+| `--ink` | `#141A24` | `#E9EDF4` | Text |
+| `--ink-2` | `#4B5462` | `#A6B0C3` | Secondary text, captions |
+| `--rule` | `#D5DCD5` | `#283349` | Hairline dividers (decorative) |
+| `--rule-strong` | `#808B81` | `#64749C` | Input and control borders (≥ 3:1) |
+| `--brand` | `#1F3A7A` | `#9FB6FF` | Ink blue: primary button, links, focus ring, current page, stamps |
+| `--brand-tint` | `#E6EBF6` | `#1C2A4C` | Chosen option, my chat messages, selection |
+| `--header-bg` | `#1F3A7A` | `#101A30` | The letterhead band |
 
-### 2.2 Severity (the only colors)
+### 2.2 Severity (the only other colors)
 
 | Severity | Word (ar / en) | Light text | Light tint | Dark text | Dark tint |
 |---|---|---|---|---|---|
-| `high` | خطير / Serious | `#B42318` | `#FDECEA` | `#FF8A80` | `#3A1714` |
-| `medium` | انتبه / Watch out | `#B54708` | `#FEF0E1` | `#FDB264` | `#3A2410` |
-| `info` | للعلم / For your info | `#1D4ED8` | `#E8EFFD` | `#8AB4FF` | `#14223F` |
-| uncertain | غير مؤكد / Not sure | `#5E5E5B` | `#EFEFEC` | `#A8A8A4` | `#262625` |
+| `high` | خطير / Serious | `#B42318` | `#FBE9E7` | `#FF8F84` | `#3B1916` |
+| `medium` | انتبه / Watch out | `#A64A06` | `#FCEFDF` | `#F6B462` | `#3A2612` |
+| `info` | للعلم / For your info | `#0B6E69` | `#E1F2F0` | `#62D3C6` | `#0F2F2C` |
+| uncertain | غير مؤكد / Not sure | `#5E5E5B` | `#ECEDEA` | `#A8ADB8` | `#232A38` |
 
-The tint fills highlight boxes on the page image (at 55% opacity over the image) and the badge background; the text color is the mark, the border and the badge text.
+`info` moved from blue to teal in phase R so it never looks like the ink-blue brand.
 
 ### 2.3 Measured contrast (WCAG 2.1)
 
-Computed on 2026-12-05 with the WCAG relative-luminance formula. Text needs ≥ 4.5:1, controls and borders ≥ 3:1.
+Computed on 2026-12-12 with the WCAG relative-luminance formula. Text needs ≥ 4.5:1, controls and borders ≥ 3:1.
 
 | Pair | Light | Dark |
 |---|---|---|
-| `--ink` on `--paper` | 19.30 | 17.22 |
-| `--ink-2` on `--paper` | 8.88 | 9.28 |
-| `--ink-2` on `--surface` | 8.21 | 8.37 |
-| `--rule-strong` on `--paper` (control border) | 3.47 | 3.77 |
-| `high` text on paper / on its tint | 6.57 / 5.75 | 8.46 / 7.01 |
-| `medium` text on paper / on its tint | 5.43 / 4.85 | 10.78 / 8.15 |
-| `info` text on paper / on its tint | 6.70 / 5.81 | 9.24 / 7.56 |
-| uncertain text on paper / on its tint | 6.51 / 5.65 | 8.09 / 6.35 |
-| Button text on `--ink` | 19.30 | 17.22 |
+| `--ink` on `--paper` / on `--desk` | 17.14 / 14.86 | 14.68 / 16.08 |
+| `--ink-2` on `--paper` / `--surface` / `--desk` | 7.52 / 6.96 / 6.51 | 7.89 / 7.20 / 8.65 |
+| `--rule-strong` on `--paper` / `--surface` | 3.48 / 3.22 | 3.71 / 3.38 |
+| `--brand` on `--paper` / on `--brand-tint` | 10.60 / 9.04 | 8.71 / 7.14 |
+| Button text on `--brand` | 10.80 | 9.54 |
+| Header text / muted links on `--header-bg` | 10.80 / 7.20 | 14.75 / 7.93 |
+| `high` on paper / on its tint | 6.46 / 5.61 | 7.81 / 7.12 |
+| `medium` on paper / on its tint | 5.72 / 5.15 | 9.54 / 7.93 |
+| `info` on paper / on its tint | 5.98 / 5.27 | 9.56 / 7.96 |
+| uncertain on paper / on its tint | 6.39 / 5.54 | 7.66 / 6.39 |
 
-**High contrast mode** (`[data-contrast="high"]`): `--ink-2` becomes `--ink`, `--rule` becomes `--rule-strong`, tints become `--paper`, and highlight boxes get a 3 px solid border in the severity color.
+**High contrast mode** (`[data-contrast="high"]`): `--ink-2` becomes `--ink`, `--rule` becomes `--rule-strong`, tints become `--paper`, the desk pattern disappears, and highlight boxes get a 3 px border.
+
+### 2.4 Guilloche
+
+Two small SVG tiles generated once from sine waves (`styles/guilloche.css`, about 8 kB): `--guilloche-band` (crossing waves, the letterhead strip, the header, the footer rule, the sample paper) and `--guilloche-field` (the faint desk pattern). They are used as CSS masks, so their color follows the theme.
 
 ---
 
@@ -116,17 +126,19 @@ Base 18 px for body text (Arabic needs more size than Latin at the same reading 
 
 ## 4. Layout and grid
 
-| Width | Columns | Margin | Gutter | Max content |
-|---|---|---|---|---|
-| < 768 px (mobile, design at 375) | 4 | 16 px | 16 px | 100% |
-| 768–1439 px (tablet) | 8 | 32 px | 24 px | 100% |
-| ≥ 1440 px (desktop) | 12 | auto | 32 px | 1200 px |
+| Width | Main padding | Sheet padding |
+|---|---|---|
+| < 768 px (design at 375) | 12 px | 32 / 16 px |
+| 768–1023 px | 32 px | 48 / 32 px |
+| ≥ 1024 px | 32 px, content max 76 rem | 48 px |
 
-- **Spacing scale** (`--sp-*`): 4, 8, 12, 16, 24, 32, 48, 64, 96 px. Sections are separated by 64 px (mobile 48), not by boxes.
-- **Separation:** a 1 px `--rule` line or white space. No card shadows. Surfaces (`--surface`) only for the page-image frame, the app sidebar and form inputs.
-- **Radius:** 4 px on inputs, buttons and badges; 2 px on highlight boxes; 0 on page images and tables. Nothing above 6 px.
-- **App shell:** on desktop a narrow start-side sidebar (240 px, `--surface`) with the main navigation; on mobile a top bar with the page title and a bottom bar with 4 destinations (مستنداتي، ارفع، مواعيدي، المزيد). Touch targets ≥ 44 × 44 px.
-- **Asymmetry:** the home hero splits 7 / 5 columns: the marked sample page on the start side (right in Arabic), the headline and the action on the end side, starting lower than the page top. On mobile the headline comes first, then the page.
+- **Spacing scale** (`--sp-*`): 4, 8, 12, 16, 24, 32, 48, 64, 96 px.
+- **The sheet** (`.page`, `.auth-page`, home sections): `--paper`, 1 px `--rule`, `--radius-sheet` 10 px, `--sheet-shadow` (two thin paper edges and a soft shadow), the guilloche strip on top, the title over a 3 px double rule.
+- **Inside a sheet:** sections split by a 1 px rule; slips (`--surface` + rule + 6 px radius) for the summary, filters, chart frames, chat and answers.
+- **Radius:** 6 px controls and slips, 10 px sheets, 2 px highlight boxes, round only for the step number and the stamp.
+- **Header:** the ink-blue band, sticky, one row on phones (name, language, theme, «القائمة»); links in one row from 1024 px with a white bar under the current page.
+- **Narrow forms** (login, register, settings) sit in a centered sheet.
+- **Asymmetry:** the home hero splits 7 / 5: the sample sheet on the start side, the headline on the end side and lower. On mobile the headline comes first.
 
 ### 4.1 Document view (the core screen)
 
@@ -167,7 +179,7 @@ The one memorable thing. A **4 px vertical bar on the inline-start edge** in the
 | Deadline row | `legal_deadline` deadlines carry the red mark |
 | Admin risk chart | Bars use the same three colors, with the words in the legend |
 
-No other element may use a colored bar, colored border or tint.
+No other element may use a severity color. Ink-blue bars (the summary slip, deadline rows, my chat messages) mean "yours" or "the reader's note", never risk.
 
 ---
 
@@ -177,9 +189,9 @@ Each component has the states: default, hover, focus-visible, active, disabled, 
 
 | Component | Default | Hover | Focus-visible | Disabled | Error / loading |
 |---|---|---|---|---|---|
-| Primary button | `--ink` background, `--paper` text, 4 px radius, 48 px tall, `--fs-md` 500 | Background `--ink-2` | 2 px `--ink` outline, 3 px offset | 40% opacity, `cursor: not-allowed` | Loading: label stays, a 16 px spinner at the end, `aria-busy="true"` |
-| Secondary button | Transparent, 1 px `--rule-strong` border, `--ink` text | Background `--surface` | Same ring | Same | — |
-| Text button / link | `--ink` text, underline 1 px with 3 px offset | Underline 2 px | Same ring | — | — |
+| Primary button | `--brand` background, `--brand-ink` text, 6 px radius, 48 px tall, `--fs-md` 600, a 2 px darker edge below | Background `--brand-hover`; pressed moves down 1 px | 2 px `--brand` outline, 3 px offset | 40% opacity, `cursor: not-allowed` | Loading: label stays, a 16 px spinner at the end, `aria-busy="true"` |
+| Secondary button | `--paper`, 1 px `--brand-line` border, `--brand` text | Background `--brand-tint` | Same ring | Same | — |
+| Text button / link | `--brand` text, underline 1 px with 4 px offset | Underline 2 px | Same ring | — | — |
 | Input | `--surface` background, 1 px `--rule-strong` border, 48 px tall, label above | Border `--ink-2` | Border 2 px `--ink` + ring | `--surface` with `--ink-2` text | Border 2 px `high` color, message below with the `high` icon, linked by `aria-describedby` |
 | Severity badge | Icon + word, `--fs-xs` 500, tint background, severity text color | — | — | — | — |
 | Clause card | Margin mark, badge, clause key («البند 4»), original text in `--ink-2` indented, then «يعني إيه» / «ليه خطير» / «تعمل إيه» as three short labeled blocks | Background `--surface` | Ring around the card | — | Uncertain: grey mark and «غير مؤكد», plus one line explaining why |
@@ -190,7 +202,7 @@ Each component has the states: default, hover, focus-visible, active, disabled, 
 | Error state | What happened, how to fix it, a «حاول تاني» button | — | — | — | — |
 | Toast | `--ink` background, `--paper` text, bottom of screen, 5 s, `role="status"` | — | Close button focusable | — | — |
 
-**Loading:** skeleton blocks in `--surface` with the real layout's shape; no spinners for whole pages. **Charts (Recharts):** `--ink` for single series, the three severity colors only for the risk chart, `--rule` grid lines, labels in Plex `--fs-sm`.
+**Loading:** skeleton blocks in `--surface` with the real layout's shape; no spinners for whole pages. **Charts (Recharts):** `--brand` for single series, drawn in once (700 ms) unless reduced motion, the three severity colors only for the risk chart, `--rule` grid lines, labels in Plex `--fs-sm`.
 
 ---
 
@@ -211,16 +223,22 @@ Other icons (upload, camera, calendar, share, speaker, send, bell, menu, close, 
 
 ## 8. Motion
 
-Only motion that answers an action or shows progress.
+CSS only (`styles/motion.css`), transform and opacity only, so nothing shifts the layout. Tokens: `--ease-out`, `--ease-stamp` (a small overshoot), `--dur-fast` 140 ms, `--dur` 240 ms, `--dur-slow` 520 ms.
 
-| Motion | Duration | Easing |
+| Motion | Where | Duration |
 |---|---|---|
-| Progress bar width | 300 ms | `ease-out` |
-| Clause card open / close (height + opacity) | 180 ms | `ease-out` |
-| Tapping a highlight box: scroll to its card, card border pulses once | 400 ms | `ease-in-out` |
-| Theme switch | none (instant) | — |
+| Page settles onto the desk (fade + 10 px rise) | Every route change (`Layout.jsx` keys the wrapper by path) | 520 ms |
+| Pen mark: tint drawn across the line from the start side, then the margin note | Home sample (in turn, 450 ms apart), page boxes in the document view | 520 ms |
+| Stamp lands (scale 1.5 to 1 with a small bounce, slight turn) | Home sample after the last mark; empty-state seal | 520 ms |
+| Reveal on scroll (`useInView`) | Home steps, 120 ms apart | 520 ms |
+| Scanner light down a small paper | Analysis progress | 2.2 s loop |
+| Shimmer over skeleton rows | Loading | 1.4 s loop |
+| Count up (`useCountUp`, requestAnimationFrame) | Dashboard numbers | 900 ms |
+| Bars and line draw in (Recharts) | Dashboard charts | 700 ms |
+| Card lift and body pop-in | Clause card open | 240 ms |
+| Progress bar width | Analysis | 300 ms |
 
-No entrance animations on page load, no hover lifts, no parallax. Under `prefers-reduced-motion: reduce` every duration is 0 and scrolling is instant.
+Under `prefers-reduced-motion: reduce` every duration and delay is 0 and loops run once, so each animation shows its last frame; `useCountUp` and the charts show the final value at once.
 
 ---
 
@@ -230,7 +248,7 @@ No entrance animations on page load, no hover lifts, no parallax. Under `prefers
 - Severity never by color alone: icon + word everywhere (section 5).
 - `<html lang dir data-theme>` set before first paint.
 - One `h1` per page; landmarks `header`, `nav`, `main`, `footer`.
-- Focus ring always visible on keyboard focus (`:focus-visible`), 2 px `--ink`, never removed.
+- Focus ring always visible on keyboard focus (`:focus-visible`), 2 px `--brand` (white inside the header band), never removed.
 - Highlight boxes are buttons with `aria-label` = severity word + clause key + first words of the clause; arrow keys move between boxes on a page.
 - Touch targets ≥ 44 × 44 px; text resizes to 125% with no horizontal scroll at 375 px.
 - Live regions: analysis progress (`polite`), toasts (`status`), form errors on submit (`assertive` summary at the top).
@@ -239,74 +257,25 @@ No entrance animations on page load, no hover lifts, no parallax. Under `prefers
 
 ## 10. Avoid list
 
-Checked in `P8-08` on every page. Any of these is a bug:
+Checked in `R-08` on every page. Any of these is a bug:
 
 | Avoid | Instead |
 |---|---|
-| Gradients, glow, glassmorphism, blurred blobs | Flat white or near-black |
-| Purple, teal, or any brand color | Black and white; the three severity colors only for risk |
-| Colored buttons or links | `--ink` buttons, underlined links |
-| Emoji as icons | The SVG set in section 7 |
-| Three equal cards under a centered heading | Asymmetric layouts, lists with rules |
+| Gradients, glow, glassmorphism, blurred blobs | Flat paper on a desk; the only gradient is the skeleton shimmer |
+| Purple or a second brand color | Ink blue only; the severity colors only for risk |
+| Text floating on the background | Every block on a sheet or a slip |
+| Emoji as icons | The SVG set in section 7 and the drawn step pictures |
+| Three equal cards under a centered heading | One sheet with three steps split by rules |
 | Lorem ipsum or invented features | Real copy from `copy-guide.md`, a real page from the seed |
-| Large rounded corners, pill buttons everywhere | 4 px radius maximum on controls |
-| Drop shadows on cards | Rules and white space |
+| Pill buttons, radius above 10 px | 6 px controls, 10 px sheets |
+| Big soft shadows on everything | The stacked-paper edge on sheets, a lift only on an open card |
 | All-caps or letter-spaced labels above headings | Plain headings |
-| Accenting one word of a headline in color or italic | The whole headline in one style |
-| Centered paragraphs | Start-aligned text |
-| Hover lifts and entrance animations | Motion only from section 8 |
-| Stock illustrations of people or robots | The real document page |
+| Accenting one word of a headline | The whole headline in one style |
+| Entrance animations on every element | The motions in section 8 only |
+| Stock illustrations of people or robots | The sample paper, line drawings of paper |
 
 ---
 
 ## 11. CSS variables
 
-`client/src/styles/variables.css` (`P5-02`) starts from this:
-
-```css
-:root {
-  --paper: #ffffff;
-  --surface: #f6f6f4;
-  --ink: #0e0e0e;
-  --ink-2: #4a4a48;
-  --rule: #d9d9d6;
-  --rule-strong: #8a8a86;
-
-  --high: #b42318;   --high-tint: #fdecea;
-  --medium: #b54708; --medium-tint: #fef0e1;
-  --info: #1d4ed8;   --info-tint: #e8effd;
-  --unsure: #5e5e5b; --unsure-tint: #efefec;
-
-  --font-display: "Reem Kufi", "Segoe UI", Tahoma, sans-serif;
-  --font-text: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-
-  --fs-xs: 0.8125rem; --fs-sm: 0.9375rem; --fs-md: 1.125rem; --fs-lg: 1.375rem;
-  --fs-xl: 1.75rem;   --fs-2xl: 2.25rem;  --fs-3xl: 3rem;
-  --lh-text: 1.85;    --lh-heading: 1.35;
-
-  --sp-1: 0.25rem; --sp-2: 0.5rem; --sp-3: 0.75rem; --sp-4: 1rem; --sp-6: 1.5rem;
-  --sp-8: 2rem;    --sp-12: 3rem;  --sp-16: 4rem;   --sp-24: 6rem;
-
-  --radius: 4px;
-  --mark: 4px;
-  --measure: 34em;
-}
-
-:root[lang="en"] { --lh-text: 1.6; --lh-heading: 1.25; --measure: 66ch; }
-
-[data-theme="dark"] {
-  --paper: #0e0e0e;
-  --surface: #1a1a19;
-  --ink: #f2f2f0;
-  --ink-2: #b4b4b0;
-  --rule: #2e2e2c;
-  --rule-strong: #6e6e6a;
-
-  --high: #ff8a80;   --high-tint: #3a1714;
-  --medium: #fdb264; --medium-tint: #3a2410;
-  --info: #8ab4ff;   --info-tint: #14223f;
-  --unsure: #a8a8a4; --unsure-tint: #262625;
-}
-```
-
-The default theme follows `prefers-color-scheme` until the user picks one in settings.
+The tokens live in `client/src/styles/variables.css` (light in `:root`, dark in `[data-theme="dark"]`, then the high-contrast and font-size overrides), the guilloche tiles in `styles/guilloche.css`, and the keyframes in `styles/motion.css`. Sections 2, 4 and 8 list their values; the CSS file is the source of truth.

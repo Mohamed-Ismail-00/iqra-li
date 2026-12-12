@@ -9,9 +9,10 @@ vi.mock("@ably/pubsub-device", () => {
   return { createClient: vi.fn(() => client) };
 });
 
-// jsdom has no matchMedia; the device is "light" unless a test says otherwise.
-window.matchMedia = vi.fn(() => ({
-  matches: false,
+// jsdom has no matchMedia; the device is "light" and asks for reduced motion (so animated numbers
+// show their final value at once) unless a test says otherwise.
+window.matchMedia = vi.fn((query) => ({
+  matches: query.includes("reduced-motion"),
   addEventListener: vi.fn(),
   removeEventListener: vi.fn(),
 }));

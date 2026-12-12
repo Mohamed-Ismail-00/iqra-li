@@ -10,14 +10,16 @@
   justify-content: center;
   inline-size: 2.75rem;
   block-size: 2.75rem;
-  background: transparent;
-  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  border: 1px solid var(--brand-line);
   border-radius: var(--radius);
+  color: var(--brand);
   cursor: pointer;
+  transition: background-color var(--dur-fast);
 }
 
 .pagination-button:hover:not(:disabled) {
-  background: var(--surface);
+  background: var(--brand-tint);
 }
 
 .pagination-button:disabled {
@@ -28,4 +30,5 @@
 .pagination-status {
   color: var(--ink-2);
   font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
 }

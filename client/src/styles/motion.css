@@ -1,0 +1,92 @@
+/* Motion system (R-02, design.md 8). Only transform and opacity move, so the browser animates on
+   the GPU and layout never shifts. base.css sets every duration to 0 under prefers-reduced-motion,
+   so each animation simply shows its last frame. */
+
+/* A new page settles onto the desk (Layout.jsx keys the wrapper by the path). */
+.page-enter {
+  animation: page-enter var(--dur-slow) var(--ease-out) both;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Content that appears when it scrolls into view (useInView adds .is-visible). */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity var(--dur-slow) var(--ease-out),
+    transform var(--dur-slow) var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* The stamp lands: big and faint, then pressed down with a small bounce and a slight turn. */
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.5) rotate(var(--stamp-turn, -12deg));
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.94) rotate(var(--stamp-turn, -12deg));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(var(--stamp-turn, -12deg));
+  }
+}
+
+/* The pen mark: a box tint drawn from the start side of the line, like a highlighter. */
+@keyframes mark-sweep {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* The scanner light moving down a page while it is read. */
+@keyframes scan {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--scan-distance, 10rem));
+    opacity: 0;
+  }
+}
+
+/* Loading rows: a soft light passes over the paper. */
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}

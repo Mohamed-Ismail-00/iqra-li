@@ -7,13 +7,20 @@
   border-block-start: 1px solid var(--rule);
 }
 
+.chart-card-chart {
+  padding: var(--sp-3);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
 .chart-card h2 {
   font-size: var(--fs-lg);
 }
 
 /* The AI-accuracy chart is the one bold thing on the dashboard (design.md 1.5). */
 .chart-card-bold {
-  border-block-start: 2px solid var(--ink);
+  border-block-start: 3px double var(--brand);
 }
 
 .chart-card-lead {
@@ -21,6 +28,7 @@
 }
 
 .chart-card-figure {
+  color: var(--brand);
   font-family: var(--font-display);
   font-size: var(--fs-3xl);
   font-weight: 700;
@@ -51,7 +59,7 @@
 
 /* Recharts writes fill/stroke as SVG attributes; these rules win over them and follow the theme. */
 .chart-ink .recharts-rectangle {
-  fill: var(--ink);
+  fill: var(--brand);
 }
 
 .chart-high .recharts-rectangle {
@@ -67,12 +75,12 @@
 }
 
 .chart-line .recharts-line-curve {
-  stroke: var(--ink);
-  stroke-width: 2;
+  stroke: var(--brand);
+  stroke-width: 2.5;
 }
 
 .chart-line .recharts-dot {
-  stroke: var(--ink);
+  stroke: var(--brand);
   fill: var(--paper);
 }
 

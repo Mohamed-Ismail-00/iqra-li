@@ -1,5 +1,5 @@
 // P6-14: the four dashboard charts (Recharts). Colors come from CSS (ChartCard.css), so they follow
-// the theme: --ink for one series, the three severity colors only for the risk chart (design.md 6).
+// the theme: --brand for one series, the three severity colors only for the risk chart (design.md 6).
 import {
   Bar,
   BarChart,
@@ -15,6 +15,8 @@ import { useSettings } from "../../context/SettingsContext";
 import ChartCard from "./ChartCard";
 
 const SEVERITIES = ["high", "medium", "info"];
+// The bars and the line draw in once (R-06), unless the device asks for reduced motion.
+const ANIMATE = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const TOOLTIP = {
   contentStyle: { background: "var(--paper)", border: "1px solid var(--rule-strong)", borderRadius: 4 },
   itemStyle: { color: "var(--ink)" },
@@ -67,7 +69,7 @@ export function AccuracyChart({ accuracy }) {
           <XAxis dataKey="week" reversed={rtl} />
           <YAxis domain={[0, 100]} unit="%" orientation={rtl ? "right" : "left"} width={48} />
           <Tooltip {...TOOLTIP} formatter={(value) => [`${value}%`, t("admin.accuracyWeekly")]} />
-          <Line dataKey="value" className="chart-line" isAnimationActive={false} />
+          <Line dataKey="value" className="chart-line" isAnimationActive={ANIMATE} animationDuration={700} />
         </LineChart>
       </ResponsiveContainer>
     </ChartCard>
@@ -91,7 +93,13 @@ export function TypesChart({ items }) {
           <XAxis type="number" allowDecimals={false} reversed={rtl} />
           <YAxis type="category" dataKey="name" orientation={rtl ? "right" : "left"} width={96} />
           <Tooltip {...TOOLTIP} formatter={(value) => [value, t("admin.count")]} />
-          <Bar dataKey="count" className="chart-ink" barSize={20} isAnimationActive={false} />
+          <Bar
+            dataKey="count"
+            className="chart-ink"
+            barSize={20}
+            isAnimationActive={ANIMATE}
+            animationDuration={700}
+          />
         </BarChart>
       </ResponsiveContainer>
     </ChartCard>
@@ -144,7 +152,8 @@ export function RisksChart({ items }) {
               stackId="severity"
               className={`chart-${severity}`}
               barSize={18}
-              isAnimationActive={false}
+              isAnimationActive={ANIMATE}
+              animationDuration={700}
             />
           ))}
         </BarChart>
@@ -182,7 +191,13 @@ export function TimeChart({ time }) {
           <XAxis dataKey="week" reversed={rtl} />
           <YAxis allowDecimals={false} orientation={rtl ? "right" : "left"} width={48} />
           <Tooltip {...TOOLTIP} formatter={(value) => [value, t("admin.seconds")]} />
-          <Bar dataKey="seconds" className="chart-ink" barSize={28} isAnimationActive={false} />
+          <Bar
+            dataKey="seconds"
+            className="chart-ink"
+            barSize={28}
+            isAnimationActive={ANIMATE}
+            animationDuration={700}
+          />
         </BarChart>
       </ResponsiveContainer>
     </ChartCard>

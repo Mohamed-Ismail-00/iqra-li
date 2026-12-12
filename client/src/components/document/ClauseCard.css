@@ -3,10 +3,23 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
-  padding-block: var(--sp-4);
-  padding-inline: var(--sp-4) 0;
-  border-block-end: 1px solid var(--rule);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--paper);
+  border: 1px solid var(--rule);
   border-inline-start: var(--mark) solid var(--card-mark);
+  border-radius: var(--radius);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out);
+}
+
+.clause-card:hover {
+  border-color: var(--rule-strong);
+  border-inline-start-color: var(--card-mark);
+}
+
+.clause-card:has(.clause-card-body:not([hidden])) {
+  box-shadow: var(--lift-shadow);
 }
 
 .clause-card-high {
@@ -27,14 +40,14 @@
 
 /* A card reached from a page box pulses once (design.md 8). */
 .clause-card:focus {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--brand);
   outline-offset: 3px;
-  animation: clause-card-pulse 400ms ease-in-out;
+  animation: clause-card-pulse 500ms var(--ease-out);
 }
 
 @keyframes clause-card-pulse {
-  50% {
-    border-inline-start-width: calc(var(--mark) * 2);
+  40% {
+    transform: scale(1.015);
   }
 }
 
@@ -75,6 +88,9 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--sp-4);
+  padding-block: var(--sp-2) var(--sp-1);
+  border-block-start: 1px dashed var(--rule);
+  animation: pop-in var(--dur) var(--ease-out);
 }
 
 .clause-card-body[hidden] {

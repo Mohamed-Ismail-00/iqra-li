@@ -16,13 +16,18 @@
 
 /* The other side's messages have a thin rule; mine have the ink mark. No bubbles (design.md 6). */
 .chat-message {
-  padding-inline-start: var(--sp-3);
-  border-inline-start: 1px solid var(--rule-strong);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-inline-start: var(--mark) solid var(--rule-strong);
+  border-radius: var(--radius);
   overflow-wrap: anywhere;
+  animation: pop-in var(--dur) var(--ease-out);
 }
 
 .chat-mine {
-  border-inline-start: var(--mark) solid var(--ink);
+  background: var(--brand-tint);
+  border-inline-start-color: var(--brand);
 }
 
 .chat-meta,

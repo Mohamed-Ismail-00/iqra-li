@@ -37,6 +37,7 @@ The first idea (`IDEA.md`) used NestJS, PostgreSQL and Docker. Each change below
 | D-16 | PDF text | `unpdf` with a per-page "sound text layer" rule, OCR otherwise | Trusting the text layer | Many official PDFs have broken Arabic text layers (found in `P0-08`) | More pages go through OCR |
 | D-17 | CI/CD | GitHub Actions: checks → migrate → production deploy → health check; Vercel Git deploys off for `main` only, so Preview deploys of other branches come from Vercel (changed in `P2-22`: no long-lived Vercel token in GitHub; a Preview can deploy before `ci` passes, and it only uses the `staging` database with fake data) | Vercel's automatic Git deploys | The specification requires an automated pipeline gated by tests | Deploy secrets live in GitHub |
 | D-18 | Rate limiting | Hand-written middleware with a MongoDB counter (TTL) | In-memory limiter | Serverless instances do not share memory | One database write per limited request |
+| D-19 | Scope (2026-12-12, with the user) | Drop phases 7 and 8; add phase R (UI redesign, direction A "stamp paper") before production | Building reminders, email, purge cron, Playwright and the full security review | A university project: the look matters more than scheduled email; most security items were built in phase 2 | No reminders or email; the auto-delete promise is removed from the UI (`R-00`); the `/cron/*` routes in section 5 stay unbuilt; two advanced workflows fewer (four remain: Ably, Cloudinary, Gemini, `waitUntil`) |
 
 ---
 

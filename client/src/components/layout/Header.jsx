@@ -45,6 +45,11 @@ export default function Header() {
   return (
     <header className="header">
       <Link className="header-name" to="/">
+        <svg className="header-seal" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="14.5" />
+          <circle cx="16" cy="16" r="11" className="header-seal-thin" />
+          <path d="M11 20.5 19.5 12l1.6 1.6-8.5 8.5-2.6.9z" />
+        </svg>
         {t("app.name")}
       </Link>
       <button

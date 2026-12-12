@@ -15,12 +15,15 @@
   max-inline-size: 14rem;
 }
 
-/* Six plain numbers split by rules, not boxes: two per row on phones, six on wide screens. */
+/* Six numbers on a ledger strip split by rules: two per row on phones, six on wide screens. */
 .dashboard-numbers {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 0;
-  border-block-start: 1px solid var(--rule);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
 }
 
 .dashboard-numbers div {
@@ -28,9 +31,11 @@
   flex-direction: column-reverse;
   justify-content: flex-end;
   gap: var(--sp-1);
-  padding-block: var(--sp-4);
-  padding-inline-end: var(--sp-4);
+  padding: var(--sp-4);
   border-block-end: 1px solid var(--rule);
+  border-inline-end: 1px solid var(--rule);
+  margin-block-end: -1px;
+  margin-inline-end: -1px;
 }
 
 .dashboard-numbers dt {
@@ -40,6 +45,7 @@
 
 .dashboard-numbers dd {
   margin: 0;
+  color: var(--brand);
   font-family: var(--font-display);
   font-size: var(--fs-2xl);
   font-weight: 700;

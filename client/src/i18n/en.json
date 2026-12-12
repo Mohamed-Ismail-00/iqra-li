@@ -50,8 +50,10 @@
     "step3Title": "Read the explanation and decide",
     "step3Text": "Each clause comes with its meaning in plain words and what to do. If you need an expert, request a review from a legal reviewer.",
     "privacyTitle": "Your papers are yours",
-    "privacyText": "We hide national IDs, phone numbers and account numbers before any text leaves our server, and papers are deleted automatically after the period you choose.",
-    "privacyLink": "Read how we handle your papers"
+    "privacyText": "We hide national IDs, phone numbers and account numbers before any text leaves our server, and you can delete any paper yourself at any time.",
+    "privacyLink": "Read how we handle your papers",
+    "stampMiddle": "READ",
+    "stampBottom": "in plain words"
   },
   "auth": {
     "loginTitle": "Log in to your account",
@@ -196,7 +198,6 @@
     "summary": "Summary",
     "countsLabel": "Clauses by severity",
     "obligations": "What you need to do",
-    "retention": "This paper will be deleted automatically on {date}.",
     "pageLabel": "Paper pages",
     "pageAlt": "Page {page} of {total} of the paper",
     "pageError": "We couldn't show this page image. Its clauses are in the cards.",
@@ -204,7 +205,11 @@
     "noRisk": "We found no clauses that need attention. That doesn't guarantee the paper is safe.",
     "clause": "Clause {n}",
     "geminiPage": "This page was read another way, so it has no marks. Its clauses are in the cards.",
-    "uncertainWhy": "The explanation and the model disagree on this clause, or the text is unclear. Check it yourself or request a review."
+    "uncertainWhy": "The explanation and the model disagree on this clause, or the text is unclear. Check it yourself or request a review.",
+    "deleteTitle": "Delete this paper",
+    "deleteHint": "The paper is deleted with its images, clauses, deadlines, shares and review requests, and it cannot be brought back.",
+    "delete": "Delete the paper",
+    "deleteConfirm": "Delete «{title}» and everything attached to it? It cannot be brought back."
   },
   "clause": {
     "original": "Text in the paper",
@@ -319,10 +324,6 @@
     "contrast": "Contrast",
     "contrast_normal": "Normal",
     "contrast_high": "High",
-    "retention": "How long papers are kept",
-    "retentionLegend": "New papers are deleted automatically after",
-    "days": "{count} days",
-    "retentionHint": "This applies to papers you upload from now on. Older papers keep their own period.",
     "save": "Save changes",
     "saved": "Changes saved.",
     "deleteTitle": "Delete my account",
@@ -462,7 +463,7 @@
     "viewTitle": "Who can see your papers",
     "viewText": "Only you. If you share a paper, the other person can read it but not change it, and you can stop sharing at any time. If you request a review, only the reviewer who takes the request can see that paper.",
     "deleteTitle": "When papers are deleted",
-    "deleteText": "Papers are deleted automatically after 30, 90 or 365 days, as you choose in settings, and you can delete any paper or your whole account yourself.",
+    "deleteText": "You can delete any paper yourself from its page at any time, or delete your whole account and all its papers from settings.",
     "limitsTitle": "Limits of the service",
     "limitsText": "The explanation can be wrong, especially when a photo is unclear. Clauses we are not sure about are marked «Not sure» so you can check them yourself. Before any important decision, ask a lawyer.",
     "openSettings": "Open settings",

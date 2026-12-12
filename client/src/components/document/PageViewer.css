@@ -10,6 +10,7 @@
   inline-size: 100%;
   background: var(--surface);
   border: 1px solid var(--rule);
+  box-shadow: var(--sheet-shadow);
 }
 
 .page-viewer-image {
@@ -28,12 +29,23 @@
   cursor: pointer;
 }
 
+/* The tint is drawn across the box like a highlighter when the page opens (motion.css). */
 .page-viewer-box::before {
   content: "";
   position: absolute;
   inset: 0;
   background: var(--box-tint);
   opacity: 0.55;
+  transform-origin: left center;
+  animation: mark-sweep var(--dur-slow) var(--ease-out) both;
+}
+
+[dir="rtl"] .page-viewer-box::before {
+  transform-origin: right center;
+}
+
+.page-viewer-box {
+  transition: border-width var(--dur-fast);
 }
 
 .page-viewer-box:hover,
@@ -42,7 +54,7 @@
 }
 
 .page-viewer-box:focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--brand);
   outline-offset: 2px;
 }
 

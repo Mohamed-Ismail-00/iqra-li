@@ -1,4 +1,6 @@
-/* Page frame and grid (design.md 4): mobile first, then 768 px and 1440 px. */
+/* Page frame and grid (design.md 4, R-03): mobile first, then 768 px and 1024 px.
+   Every page is a sheet of paper resting on the desk, with a guilloche letterhead strip on top, so
+   nothing floats: titles, lists and forms always sit on paper. */
 .layout {
   display: flex;
   flex-direction: column;
@@ -8,32 +10,86 @@
 .layout-main {
   flex: 1;
   inline-size: 100%;
-  max-inline-size: 75rem;
+  max-inline-size: 76rem;
   margin-inline: auto;
-  padding-block: var(--sp-8) var(--sp-12);
-  padding-inline: var(--sp-4);
+  padding-block: var(--sp-6) var(--sp-12);
+  padding-inline: var(--sp-3);
 }
 
-.page {
+/* The sheet. */
+.page,
+.auth-page {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--sp-6);
+  padding: var(--sp-8) var(--sp-4) var(--sp-6);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--sheet-shadow);
+  overflow: clip;
+}
+
+/* The letterhead: a band of guilloche in the ink color across the top of the sheet. */
+.page::before,
+.auth-page::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: 0.875rem;
+  background-color: var(--brand);
+  -webkit-mask: var(--guilloche-band) repeat-x center / auto 100%;
+  mask: var(--guilloche-band) repeat-x center / auto 100%;
+  opacity: 0.55;
+}
+
+.page::after,
+.auth-page::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0.875rem;
+  border-block-start: 1px solid var(--brand-line);
+}
+
+/* The page title: display face over a double rule, like the heading of an official form. */
+.page > h1,
+.auth-page > h1 {
+  padding-block-end: var(--sp-3);
+  border-block-end: 3px double var(--rule-strong);
 }
 
 .page-intro {
   color: var(--ink-2);
 }
 
+/* A section inside a sheet: separated by a rule, never by a floating box. */
+.sheet-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding-block-start: var(--sp-6);
+  border-block-start: 1px solid var(--rule);
+}
+
 @media (min-width: 768px) {
   .layout-main {
     padding-inline: var(--sp-8);
-    padding-block-end: var(--sp-16);
+    padding-block: var(--sp-8) var(--sp-16);
+  }
+
+  .page,
+  .auth-page {
+    padding: var(--sp-12) var(--sp-8) var(--sp-8);
   }
 }
 
-@media (min-width: 1440px) {
-  .layout-main {
-    padding-inline: 0;
+@media (min-width: 1024px) {
+  .page,
+  .auth-page {
+    padding-inline: var(--sp-12);
   }
 }
 
@@ -43,8 +99,8 @@
   inset-inline-start: var(--sp-4);
   inset-block-start: -10rem;
   padding: var(--sp-2) var(--sp-4);
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--brand);
+  color: var(--brand-ink);
   z-index: 10;
 }
 

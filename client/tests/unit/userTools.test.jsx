@@ -192,22 +192,6 @@ describe("settings", () => {
     expect(document.documentElement.dataset.contrast).toBe("high");
   });
 
-  test("retention is saved on the account", async () => {
-    const fetchMock = mockFetch({
-      "GET /auth/me": [200, { ...demoUser, retentionDays: 90 }],
-      "PATCH /auth/me": [200, { ...demoUser, retentionDays: 30 }],
-    });
-    renderApp("/settings");
-    const user = userEvent.setup();
-
-    await user.click(await screen.findByLabelText("30 يوم"));
-    await user.click(screen.getAllByRole("button", { name: "احفظ التعديلات" })[0]);
-
-    expect(await screen.findByText("اتحفظت التعديلات.")).toBeTruthy();
-    const patch = fetchMock.mock.calls.find(([, options]) => options && options.method === "PATCH");
-    expect(JSON.parse(patch[1].body)).toEqual({ retentionDays: 30 });
-  });
-
   test("deleting the account with a wrong password says so and keeps the user", async () => {
     vi.stubGlobal("confirm", () => true);
     mockFetch({

@@ -85,6 +85,13 @@ export default function AnalysisProgress({ doc, onDone }) {
 
   return (
     <div className="analysis-progress">
+      <div className="analysis-progress-scan" aria-hidden="true">
+        <span className="analysis-progress-line" />
+        <span className="analysis-progress-line" />
+        <span className="analysis-progress-line" />
+        <span className="analysis-progress-line" />
+        <span className="analysis-progress-light" />
+      </div>
       <p aria-live="polite">{progressText(t, state)}</p>
       <div
         className="analysis-progress-track"

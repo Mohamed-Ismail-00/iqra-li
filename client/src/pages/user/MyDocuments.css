@@ -13,8 +13,24 @@
   gap: var(--sp-1);
   padding-block: var(--sp-4);
   padding-inline: var(--sp-4) 0;
+  padding-inline-end: var(--sp-4);
   border-block-end: 1px solid var(--rule);
-  border-inline-start: var(--mark) solid transparent;
+  border-inline-start: var(--mark) solid var(--rule);
+  transition: background-color var(--dur-fast);
+}
+
+.my-documents-row:hover {
+  background: var(--surface);
+}
+
+.my-documents-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.my-documents-title a:hover {
+  color: var(--brand);
+  text-decoration: underline;
 }
 
 .my-documents-row-high {

@@ -1,0 +1,55 @@
+.stamp {
+  display: block;
+  flex: none;
+  color: var(--brand);
+  opacity: 0.9;
+  transform: rotate(var(--stamp-turn, -12deg));
+  fill: none;
+  stroke: currentColor;
+}
+
+.stamp-high {
+  color: var(--high);
+}
+
+.stamp-info {
+  color: var(--info);
+}
+
+.stamp-ring {
+  stroke-width: 2.6;
+}
+
+.stamp-ring-thin {
+  stroke-width: 1;
+  stroke-dasharray: 1.5 2.5;
+}
+
+.stamp line {
+  stroke-width: 1.2;
+}
+
+.stamp text {
+  fill: currentColor;
+  stroke: none;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.stamp-big {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.stamp-small {
+  font-family: var(--font-text);
+  font-size: 8.5px;
+  font-weight: 600;
+}
+
+/* The stamp lands once, when it first shows (motion.css). */
+.stamp-animate {
+  animation: stamp-in var(--dur-slow) var(--ease-stamp) both;
+  animation-delay: var(--stamp-delay, 0ms);
+}

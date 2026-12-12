@@ -20,12 +20,13 @@ import AskQuestion from "../../components/document/AskQuestion";
 import ReviewPanel from "../../components/document/ReviewPanel";
 import SharePanel from "../../components/document/SharePanel";
 import DocumentDeadlines from "../../components/deadlines/DocumentDeadlines";
+import DeletePaper from "../../components/document/DeletePaper";
 import "./DocumentView.css";
 
 const MARKS = ["high", "medium", "info", "uncertain"];
 
 function Summary({ doc, clauses }) {
-  const { t, formatDate, formatNumber } = useSettings();
+  const { t, formatNumber } = useSettings();
   const counts = countMarks(clauses);
   return (
     <section className="document-view-summary" aria-labelledby="summary-title">
@@ -56,7 +57,6 @@ function Summary({ doc, clauses }) {
       {doc.summary && (
         <ListenButton text={[doc.summary, ...(doc.obligations || [])].join(". ")} language={doc.language} />
       )}
-      <p className="document-view-retention">{t("document.retention", { date: formatDate(doc.deleteAt) })}</p>
     </section>
   );
 }
@@ -146,6 +146,7 @@ function ReadyDocument({ doc }) {
           <DocumentDeadlines doc={doc} />
           <ReviewPanel doc={doc} />
           <SharePanel documentId={doc._id} />
+          <DeletePaper doc={doc} />
         </div>
       )}
     </>

@@ -1,16 +1,22 @@
+/* What went wrong, on a red-tinted slip with the warning mark on its start edge (R-07). */
 .error-state {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--sp-4);
-  padding-block: var(--sp-6);
-  border-block: 1px solid var(--rule);
+  padding: var(--sp-6);
+  background: var(--high-tint);
+  border: 1px solid var(--high);
+  border-inline-start-width: var(--mark);
+  border-radius: var(--radius);
+  animation: pop-in var(--dur) var(--ease-out);
 }
 
 .error-state-message {
   display: flex;
   align-items: flex-start;
   gap: var(--sp-2);
+  font-weight: 500;
 }
 
 .error-state-message .icon {

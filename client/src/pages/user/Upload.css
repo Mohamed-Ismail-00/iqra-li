@@ -6,10 +6,16 @@
   max-inline-size: var(--measure);
 }
 
+/* The pickers sit in a dashed tray, the place a paper is dropped on the desk. */
 .upload-pickers {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-3);
+  inline-size: 100%;
+  padding: var(--sp-6) var(--sp-4);
+  background: var(--surface);
+  border: 1.5px dashed var(--brand-line);
+  border-radius: var(--radius-sheet);
 }
 
 .upload-limits,
@@ -19,7 +25,7 @@
 }
 
 .upload-limits {
-  margin-block-start: calc(-1 * var(--sp-4));
+  margin-block-start: calc(-1 * var(--sp-3));
 }
 
 .upload-list {
@@ -36,6 +42,7 @@
   gap: var(--sp-3);
   padding-block: var(--sp-3);
   border-block-end: 1px solid var(--rule);
+  animation: pop-in var(--dur) var(--ease-out);
 }
 
 /* The photo as a small page thumbnail; no radius on page images (design.md 4). */
@@ -46,6 +53,9 @@
   object-fit: cover;
   background: var(--surface);
   border: 1px solid var(--rule);
+  box-shadow:
+    0 2px 0 -1px var(--paper),
+    0 3px 0 -1px var(--rule);
 }
 
 .upload-preview-pdf {
@@ -75,7 +85,7 @@
 }
 
 .upload-status-uploaded {
-  color: var(--ink);
+  color: var(--info);
   font-weight: 500;
 }
 
@@ -95,7 +105,7 @@
   inline-size: 1.5rem;
   block-size: 1.5rem;
   margin-block-start: 0.2em;
-  accent-color: var(--ink);
+  accent-color: var(--brand);
 }
 
 .upload-consent-help {

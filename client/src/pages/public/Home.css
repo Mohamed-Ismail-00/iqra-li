@@ -1,14 +1,19 @@
+/* R-04 home: the hero sits on the desk (headline beside the sample sheet); the steps and the privacy
+   promise sit on their own sheets underneath, so every block rests on paper. */
 .home {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-12);
-  padding-block: var(--sp-8);
+  gap: var(--sp-8);
+  padding-block: var(--sp-4) var(--sp-8);
 }
 
 /* Mobile: headline first, then the sample page (design.md 3, asymmetry). */
+/* overflow-x: clip keeps the stamp from widening the page while it is still big, before it lands. */
 .home-hero {
   display: grid;
   gap: var(--sp-8);
+  overflow-x: clip;
+  overflow-clip-margin: var(--sp-4);
 }
 
 .home-lead {
@@ -19,14 +24,18 @@
 }
 
 .home-title {
-  max-inline-size: 18em;
+  max-inline-size: 14em;
   font-size: var(--fs-2xl);
   font-weight: 700;
+  line-height: 1.25;
+  animation: page-enter var(--dur-slow) var(--ease-out) both;
 }
 
 .home-intro {
   max-inline-size: var(--measure);
   color: var(--ink-2);
+  font-size: var(--fs-md);
+  animation: page-enter var(--dur-slow) var(--ease-out) 90ms both;
 }
 
 .home-actions {
@@ -34,22 +43,32 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-6);
+  animation: page-enter var(--dur-slow) var(--ease-out) 180ms both;
 }
 
+/* The lower sheets. */
 .home-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-  max-inline-size: var(--measure);
-  padding-block-start: var(--sp-8);
-  border-block-start: 1px solid var(--rule);
-}
-
-/* A real sequence, so the steps keep their numbers. */
-.home-steps {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--sp-6);
+  padding: var(--sp-8) var(--sp-4);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--sheet-shadow);
+}
+
+.home-section h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+}
+
+/* A real sequence, so the steps keep their numbers, written beside each drawing. */
+.home-steps {
+  display: grid;
+  gap: var(--sp-8);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -58,22 +77,68 @@
 
 .home-steps li {
   display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
+  grid-template-columns: 4rem minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
   column-gap: var(--sp-4);
+  row-gap: var(--sp-1);
   counter-increment: step;
 }
 
-.home-steps li::before {
-  content: counter(step);
+.step-art {
   grid-row: span 2;
-  font-family: var(--font-display);
-  font-size: var(--fs-2xl);
-  font-weight: 700;
-  line-height: 1;
+  inline-size: 4rem;
+  block-size: 4rem;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.step-art-fill {
+  fill: var(--paper);
+  stroke: var(--brand);
+}
+
+.step-art-high {
+  fill: var(--high-tint);
+  stroke: var(--high);
+}
+
+.step-art-medium {
+  fill: var(--medium-tint);
+  stroke: var(--medium);
+}
+
+.step-art-pen {
+  stroke: var(--info);
+  stroke-width: 3;
 }
 
 .home-steps h3 {
   font-size: var(--fs-md);
+}
+
+/* The step number in a small ink circle before the title. */
+.home-steps h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.home-steps h3::before {
+  content: counter(step);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: 1.5px solid var(--brand);
+  border-radius: 50%;
+  color: var(--brand);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  line-height: 1;
 }
 
 .home-steps p {
@@ -81,14 +146,78 @@
   color: var(--ink-2);
 }
 
-.home-privacy p {
+.home-privacy {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sp-6);
+}
+
+.home-privacy-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-inline-size: 0;
+  max-inline-size: var(--measure);
+}
+
+.home-privacy-text p {
   margin: 0;
+}
+
+.home-privacy-art {
+  display: none;
+  flex: none;
+  inline-size: 7rem;
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.home-privacy-lock {
+  fill: var(--brand-tint);
+  stroke: var(--brand);
 }
 
 @media (min-width: 768px) {
   .home {
-    gap: var(--sp-16);
-    padding-block: var(--sp-12);
+    gap: var(--sp-12);
+    padding-block: var(--sp-8) var(--sp-12);
+  }
+
+  .home-section {
+    padding: var(--sp-12) var(--sp-8);
+  }
+
+  .home-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-6);
+  }
+
+  .home-steps li {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    row-gap: var(--sp-2);
+    padding-inline-start: var(--sp-6);
+    border-inline-start: 1px solid var(--rule);
+  }
+
+  .home-steps li:first-child {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .step-art {
+    grid-row: auto;
+    margin-block-end: var(--sp-2);
+  }
+
+  .home-privacy-art {
+    display: block;
+  }
+
+  .home-privacy {
+    justify-content: space-between;
   }
 }
 
@@ -113,5 +242,9 @@
 
   .home-title {
     font-size: var(--fs-3xl);
+  }
+
+  .home-section {
+    padding-inline: var(--sp-12);
   }
 }

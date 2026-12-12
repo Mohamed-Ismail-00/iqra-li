@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { useSettings } from "../../context/SettingsContext";
 import { getDashboard } from "../../api/admin";
 import useFetch from "../../hooks/useFetch";
+import useCountUp from "../../hooks/useCountUp";
 import Button from "../../components/ui/Button";
 import Skeleton from "../../components/ui/Skeleton";
 import ErrorState from "../../components/ui/ErrorState";
@@ -53,8 +54,14 @@ function RangeFilter({ range, onChange }) {
   );
 }
 
+// One overview number counts up from 0 when the dashboard opens (R-06).
+function CountUp({ value }) {
+  const { formatNumber } = useSettings();
+  return formatNumber(useCountUp(value, true));
+}
+
 function Overview({ overview }) {
-  const { t, formatNumber } = useSettings();
+  const { t } = useSettings();
   return (
     <section aria-labelledby="overview-title">
       <h2 id="overview-title" className="visually-hidden">
@@ -64,7 +71,9 @@ function Overview({ overview }) {
         {OVERVIEW.map((name) => (
           <div key={name}>
             <dt>{t(`admin.${name}`)}</dt>
-            <dd>{formatNumber(overview[name])}</dd>
+            <dd>
+              <CountUp value={overview[name]} />
+            </dd>
           </div>
         ))}
       </dl>

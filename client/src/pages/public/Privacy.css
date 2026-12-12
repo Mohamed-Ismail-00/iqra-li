@@ -1,9 +1,11 @@
-/* One readable column of short sections split by rules (design.md 3). */
+/* One readable column of short sections split by rules, on a centered sheet (design.md 4). */
 .privacy {
   display: flex;
   flex-direction: column;
   gap: var(--sp-8);
-  max-inline-size: var(--measure);
+  inline-size: 100%;
+  max-inline-size: 48rem;
+  margin-inline: auto;
 }
 
 .privacy-intro {

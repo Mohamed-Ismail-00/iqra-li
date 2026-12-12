@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useSettings } from "../../context/SettingsContext";
-import { deleteMe, updateMe } from "../../api/auth";
+import { deleteMe } from "../../api/auth";
 import Button from "../../components/ui/Button";
 import Field from "../../components/ui/Field";
 import "../../components/ui/Field.css";
@@ -72,52 +72,6 @@ function DisplaySettings() {
   );
 }
 
-function RetentionSettings() {
-  const { user, setUser } = useAuth();
-  const { t, errorText } = useSettings();
-  const [days, setDays] = useState(String(user.retentionDays));
-  const [state, setState] = useState({ saving: false, message: "", error: null });
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setState({ saving: true, message: "", error: null });
-    try {
-      setUser(await updateMe({ retentionDays: Number(days) }));
-      setState({ saving: false, message: t("settingsPage.saved"), error: null });
-    } catch (err) {
-      setState({ saving: false, message: "", error: errorText(err.code) });
-    }
-  }
-
-  return (
-    <section className="settings-section" aria-labelledby="retention-title">
-      <h2 id="retention-title">{t("settingsPage.retention")}</h2>
-      <form className="settings-form" onSubmit={handleSubmit}>
-        <Choice
-          name="retention"
-          legend={t("settingsPage.retentionLegend")}
-          value={days}
-          onChange={setDays}
-          options={["30", "90", "365"].map((value) => ({
-            value,
-            label: t("settingsPage.days", { count: value }),
-          }))}
-        />
-        <p className="field-hint">{t("settingsPage.retentionHint")}</p>
-        <Button type="submit" loading={state.saving}>
-          {t("settingsPage.save")}
-        </Button>
-        <p role="status">{state.message}</p>
-        {state.error && (
-          <p className="field-error" role="alert">
-            {state.error}
-          </p>
-        )}
-      </form>
-    </section>
-  );
-}
-
 function DeleteAccount() {
   const { logout } = useAuth();
   const { t, errorText } = useSettings();
@@ -162,13 +116,11 @@ function DeleteAccount() {
 }
 
 export default function Settings() {
-  const { user } = useAuth();
   const { t } = useSettings();
   return (
     <section className="page settings">
       <h1>{t("settingsPage.title")}</h1>
       <DisplaySettings />
-      {user.role === "user" && <RetentionSettings />}
       <DeleteAccount />
     </section>
   );

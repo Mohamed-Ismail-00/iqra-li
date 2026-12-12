@@ -19,9 +19,14 @@
   align-items: flex-start;
   gap: var(--sp-2);
   padding-block: var(--sp-4);
-  padding-inline: var(--sp-4) 0;
+  padding-inline: var(--sp-4);
   border-block-end: 1px solid var(--rule);
-  border-inline-start: var(--mark) solid transparent;
+  border-inline-start: var(--mark) solid var(--brand-line);
+  transition: background-color var(--dur-fast);
+}
+
+.deadline:hover {
+  background: var(--surface);
 }
 
 /* A deadline without a date waits for the person: the grey "uncertain" mark (design.md 5). */
@@ -40,9 +45,14 @@
   color: var(--ink-2);
 }
 
+/* The date reads like a date stamp: ink-blue, boxed, tabular figures. */
 .deadline-date {
-  color: var(--ink);
-  font-weight: 500;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius);
+  color: var(--brand);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .deadline-actions {

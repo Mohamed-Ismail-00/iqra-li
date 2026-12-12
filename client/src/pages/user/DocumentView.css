@@ -4,7 +4,14 @@
   gap: var(--sp-1);
   align-self: flex-start;
   min-block-size: 2.75rem;
-  color: var(--ink);
+  margin-block-end: calc(-1 * var(--sp-4));
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
+.document-view-back:hover {
+  color: var(--brand);
 }
 
 /* Mobile (design.md 4.1): summary first, then the page, then the cards. */
@@ -17,12 +24,18 @@
   gap: var(--sp-12);
 }
 
+/* The summary is the cover slip clipped to the paper: a tinted card with an ink edge. */
 .document-view-summary {
   grid-area: summary;
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
   max-inline-size: var(--measure);
+  padding: var(--sp-6) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-inline-start: var(--mark) solid var(--brand);
+  border-radius: var(--radius);
 }
 
 .document-view-page {
@@ -33,11 +46,12 @@
   grid-area: cards;
   display: flex;
   flex-direction: column;
-  border-block-start: 1px solid var(--rule);
+  gap: var(--sp-3);
 }
 
 .document-view-cards h2 {
-  padding-block: var(--sp-4) var(--sp-2);
+  padding-block-end: var(--sp-2);
+  border-block-end: 3px double var(--rule);
 }
 
 /* One mark per severity with its count: "┃ خطير 3" (design.md 5). */
@@ -54,9 +68,13 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
-  padding-inline-start: var(--sp-2);
-  border-inline-start: var(--mark) solid currentColor;
-  font-weight: 500;
+  padding: var(--sp-1) var(--sp-3);
+  background: var(--paper);
+  border: 1px solid currentColor;
+  border-inline-start-width: var(--mark);
+  border-radius: var(--radius);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .document-view-count-high {
@@ -78,11 +96,6 @@
 .document-view-obligations {
   margin: 0;
   padding-inline-start: var(--sp-6);
-}
-
-.document-view-retention {
-  color: var(--ink-2);
-  font-size: var(--fs-sm);
 }
 
 /* Wide screens: the page on the start side stays in view while the cards scroll (7 / 5). At 768 px
@@ -110,14 +123,36 @@
   }
 }
 
-/* The owner's tools under the paper, one after the other. */
+/* The owner's tools under the paper: each one a ruled section of the same sheet, two columns on
+   wide screens so nothing hangs alone in a wide empty space. */
 .document-view-tools {
+  display: grid;
+  gap: var(--sp-8);
+  margin-block-start: var(--sp-8);
+  padding-block-start: var(--sp-8);
+  border-block-start: 3px double var(--rule-strong);
+}
+
+.document-view-tools > * {
+  min-inline-size: 0;
+}
+
+.tool-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-12);
-  margin-block-start: var(--sp-12);
-  padding-block-start: var(--sp-6);
-  border-block-start: 1px solid var(--rule);
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+.tool-panel-danger h2 {
+  color: var(--high);
+}
+
+@media (min-width: 1024px) {
+  .document-view-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--sp-12);
+  }
 }
 
 .document-view-note {

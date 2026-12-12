@@ -1,3 +1,5 @@
+/* Buttons (R-01): the primary is a block of ink blue that presses down a pixel; the secondary is a
+   paper button with an ink outline; the text button is an underlined link in the ink color. */
 .button {
   display: inline-flex;
   align-items: center;
@@ -9,13 +11,23 @@
   border: 1px solid transparent;
   border-radius: var(--radius);
   font-size: var(--fs-md);
-  font-weight: 500;
+  font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
   text-decoration: none;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .button:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -25,31 +37,39 @@
 }
 
 .button-primary {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--brand);
+  color: var(--brand-ink);
+  box-shadow: 0 2px 0 var(--brand-hover);
 }
 
 .button-primary:hover:not(:disabled) {
-  background: var(--ink-2);
+  background: var(--brand-hover);
+  color: var(--brand-ink);
+}
+
+.button-primary:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--brand-hover);
 }
 
 .button-secondary {
-  background: transparent;
-  border-color: var(--rule-strong);
-  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--brand-line);
+  color: var(--brand);
 }
 
 .button-secondary:hover:not(:disabled) {
-  background: var(--surface);
+  background: var(--brand-tint);
+  border-color: var(--brand);
+  color: var(--brand);
 }
 
 .button-text {
   padding-inline: var(--sp-2);
   background: transparent;
-  color: var(--ink);
+  color: var(--brand);
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
 }
 
 .button-text:hover:not(:disabled) {
