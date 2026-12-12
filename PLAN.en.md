@@ -30,7 +30,7 @@
 | 3 | Data, labeling, training both models | M3 (parallel track) | done: `P3-01`–`P3-15`; Model B runs on Preview from the Hub (decisions.md 6.2). Model A test macro-F1 0.992; Model B (AraBERT, int8) gold macro-F1 0.67, JS parity 5e-7; labeling and photos done differently (decisions.md 6) |
 | 4 | Document analysis pipeline (server) | M3 | done: `P4-01`–`P4-19` (78 server tests, `CLAUSE_MODEL=off`; 6 documents analyzed on Preview, 3-page photo document 25 s) |
 | 5 | Frontend foundation (design, AR/EN) | M3 | done: `P5-01`–`P5-11` (37 client tests; on Preview login, logout and session restore pass in both languages and both themes, zero console errors) |
-| 6 | User, reviewer and admin screens | M3 | not started |
+| 6 | User, reviewer and admin screens | M3 | in progress: `P6-01`–`P6-03` done (50 client tests; checked locally against staging at 375, 768 and 1440 px in both languages and themes); Preview check waits for a push |
 | 7 | Scheduled jobs, notifications, email | M3 | not started |
 | 8 | Security, tests, accessibility, design review | M4 | not started |
 | 9 | Production deploy, CI/CD, report, defense | M4 | not started |
@@ -639,9 +639,9 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 
 #### 6.1 User
 
-- [ ] `P6-01` Upload: camera images or PDF, preview, consent, upload to Cloudinary with per-file status, then live analysis progress with an `aria-live` region.
-- [ ] `P6-02` Document view: page image with colored boxes over clauses (5.6 colors, always with icon and word); clause cards beside it on desktop, below on mobile; clicking a box opens its card and vice versa. Pages without boxes show text view.
-- [ ] `P6-03` Clause card: original text, «يعني إيه», «ليه خطير», «تعمل إيه» (English labels from `en.json`). `uncertain` → grey «غير مؤكد».
+- [x] `P6-01` Status: done. `pages/user/Upload.jsx`; the browser checks type, size, page count and "one PDF alone" first (`utils/uploadRules.js`, same limits as the server). After `202` the person goes to the document page, which shows the progress (`components/document/AnalysisProgress.jsx`); a check every 15 s covers a missed Ably event. Task: Upload: camera images or PDF, preview, consent, upload to Cloudinary with per-file status, then live analysis progress with an `aria-live` region.
+- [x] `P6-02` Status: done. `pages/user/DocumentView.jsx` + `components/document/PageViewer.jsx`; a clause box is the union of its lines' boxes (`utils/clauses.js`). Cards sit beside the page from 1024 px (at 768 px the cards column would be under 300 px), stacked below that. Task: Document view: page image with colored boxes over clauses (5.6 colors, always with icon and word); clause cards beside it on desktop, below on mobile; clicking a box opens its card and vice versa. Pages without boxes show text view.
+- [x] `P6-03` Status: done. `components/document/ClauseCard.jsx`; headings follow the glossary in `copy-guide.md` 5.1 («ليه ده مهم» / "Why it matters"). Task: Clause card: original text, «يعني إيه», «ليه خطير», «تعمل إيه» (English labels from `en.json`). `uncertain` → grey «غير مؤكد».
 - [ ] `P6-04` «اسمع» button with Web Speech API in the document language; clear message if no matching voice exists.
 - [ ] `P6-05` «اسأل عن ورقتك» with a link to the clause the answer is based on.
 - [ ] `P6-06` Deadlines: upcoming list, edit, confirm relative deadlines, «أضف لتقويمي» downloads `.ics`.

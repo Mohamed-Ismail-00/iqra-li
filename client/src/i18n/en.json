@@ -10,7 +10,8 @@
     "myPapers": "My papers",
     "login": "Log in",
     "logout": "Log out",
-    "register": "Create an account"
+    "register": "Create an account",
+    "upload": "Upload your paper"
   },
   "settings": {
     "label": "Display settings",
@@ -124,6 +125,67 @@
     "AI_FAILED": "We couldn't finish the explanation. Try again in a moment.",
     "TIMEOUT": "The analysis took too long. Try again, or upload fewer pages.",
     "FILE_MISSING": "The file is missing. Upload the paper again.",
-    "UNKNOWN": "Something went wrong. Try again in a moment."
+    "UNKNOWN": "Something went wrong. Try again in a moment.",
+    "NO_FILE": "Choose a photo or a PDF first.",
+    "NO_TITLE": "Give the paper a name so you can find it later.",
+    "PDF_ALONE": "Upload photos, or one PDF on its own."
+  },
+  "upload": {
+    "title": "Upload your paper",
+    "intro": "Photograph the pages in good light, straight on, or choose a PDF. We will read it and mark the clauses that need your attention.",
+    "camera": "Photograph the paper",
+    "chooseFile": "Choose a file",
+    "limits": "Up to 5 pages: JPG or PNG photos (8 MB each), or one PDF (10 MB).",
+    "listLabel": "Files you chose",
+    "previewAlt": "Photo {name}",
+    "pdf": "PDF",
+    "sizeMb": "{size} MB",
+    "remove": "Remove {name}",
+    "fileStatus": {
+      "waiting": "Waiting to upload",
+      "uploading": "Uploading",
+      "uploaded": "Uploaded",
+      "failed": "Not uploaded"
+    },
+    "paperTitle": "Paper name",
+    "paperTitleHint": "A name that reminds you of it, like \"Flat lease\".",
+    "consent": "I agree that the text, after personal numbers are hidden, is sent to Google to be explained, and that a page photo that is hard to read is sent as a full image to be read.",
+    "consentHelp": "We hide national IDs, phone numbers, account numbers and emails before any text leaves our server. A page image sent to be read stays as it is, so take the photo in good light and we can read it ourselves.",
+    "start": "Start the analysis"
+  },
+  "progress": {
+    "label": "Analysis progress",
+    "queued": "Your paper is next in line",
+    "ocrStart": "Reading the pages",
+    "ocr": "Reading page {page} of {total}",
+    "classify": "Finding the paper type",
+    "split": "Splitting the paper into clauses",
+    "score": "Looking for clauses that need attention",
+    "explain": "Writing the explanation",
+    "verify": "Checking the explanation against the paper",
+    "save": "Done"
+  },
+  "document": {
+    "title": "Paper",
+    "summary": "Summary",
+    "countsLabel": "Clauses by severity",
+    "obligations": "What you need to do",
+    "retention": "This paper will be deleted automatically on {date}.",
+    "pageLabel": "Paper pages",
+    "pageAlt": "Page {page} of {total} of the paper",
+    "pageError": "We couldn't show this page image. Its clauses are in the cards.",
+    "clauses": "Clauses that need your attention",
+    "noRisk": "We found no clauses that need attention. That doesn't guarantee the paper is safe.",
+    "clause": "Clause {n}",
+    "geminiPage": "This page was read another way, so it has no marks. Its clauses are in the cards.",
+    "uncertainWhy": "The explanation and the model disagree on this clause, or the text is unclear. Check it yourself or request a review."
+  },
+  "clause": {
+    "original": "Text in the paper",
+    "quote": "“{text}”",
+    "plain": "What it means",
+    "whyRisky": "Why it matters",
+    "whatToDo": "What you can do",
+    "showOnPage": "Show me on the page"
   }
 }

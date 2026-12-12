@@ -10,6 +10,8 @@ import Login from "./pages/public/Login";
 import Register from "./pages/public/Register";
 import NotFound from "./pages/public/NotFound";
 import MyDocuments from "./pages/user/MyDocuments";
+import Upload from "./pages/user/Upload";
+import DocumentView from "./pages/user/DocumentView";
 
 export default function AppRoutes() {
   const { status, loadError, reload } = useAuth();
@@ -29,6 +31,22 @@ export default function AppRoutes() {
         element={
           <ProtectedRoute roles={["user", "reviewer", "admin"]}>
             <MyDocuments />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/upload"
+        element={
+          <ProtectedRoute roles={["user"]}>
+            <Upload />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/documents/:id"
+        element={
+          <ProtectedRoute roles={["user", "reviewer"]}>
+            <DocumentView />
           </ProtectedRoute>
         }
       />

@@ -148,6 +148,7 @@ Desktop, Arabic (RTL)                                   Mobile, Arabic
 ```
 
 - Desktop: page image on the start side, sticky while the cards scroll on the end side.
+- The two columns start at 1024 px (approved 2026-12-12, `P6-02`): at 768 px the cards column would be under 300 px, so tablets keep the mobile order.
 - Mobile: summary and severity counts first, then the page, then the cards. Tapping a box scrolls to its card and opens it; the card has «ورّيني في الورقة» to go back.
 - English mirrors the whole layout (page on the left).
 

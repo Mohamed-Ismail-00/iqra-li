@@ -1,0 +1,31 @@
+.analysis-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  max-inline-size: var(--measure);
+}
+
+/* A thin ink bar on a rule (design.md 6); its width moves in 300 ms (design.md 8). */
+.analysis-progress-track {
+  inline-size: 100%;
+  block-size: 4px;
+  background: var(--rule);
+}
+
+.analysis-progress-bar {
+  block-size: 100%;
+  background: var(--ink);
+  transition: inline-size 300ms ease-out;
+}
+
+.analysis-progress-error {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: flex-start;
+  color: var(--high);
+}
+
+.analysis-progress-error .icon {
+  margin-block-start: 0.3em;
+}

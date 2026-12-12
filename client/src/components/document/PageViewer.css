@@ -1,0 +1,107 @@
+.page-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+/* The page sits on a quiet surface; page images have no radius (design.md 4). */
+.page-viewer-frame {
+  position: relative;
+  inline-size: 100%;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+
+.page-viewer-image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* Highlight box: tint at 55% and a 2 px border in the severity color (design.md 2.2 and 6). */
+.page-viewer-box {
+  position: absolute;
+  padding: 0;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.page-viewer-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--box-tint);
+  opacity: 0.55;
+}
+
+.page-viewer-box:hover,
+.page-viewer-box-selected {
+  border-width: 3px;
+}
+
+.page-viewer-box:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.page-viewer-box-high {
+  color: var(--high);
+  --box-tint: var(--high-tint);
+}
+
+.page-viewer-box-medium {
+  color: var(--medium);
+  --box-tint: var(--medium-tint);
+}
+
+.page-viewer-box-info {
+  color: var(--info);
+  --box-tint: var(--info-tint);
+}
+
+.page-viewer-box-uncertain {
+  color: var(--unsure);
+  --box-tint: var(--unsure-tint);
+}
+
+/* The small tab with the icon on the box's start edge (design.md 5). */
+.page-viewer-tab {
+  position: absolute;
+  /* Inside the box, so a box at the page edge never causes sideways scrolling on a phone. */
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  background: currentColor;
+  border-radius: 2px;
+}
+
+.page-viewer-tab .icon {
+  stroke: var(--paper);
+}
+
+[data-contrast="high"] .page-viewer-box {
+  border-width: 3px;
+}
+
+[data-contrast="high"] .page-viewer-box::before {
+  opacity: 0;
+}
+
+.page-viewer-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+
+.page-viewer-note {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}

@@ -32,6 +32,13 @@ const paths = {
   next: <path d="m7.5 4 6 6-6 6" />,
   previous: <path d="m12.5 4-6 6 6 6" />,
   close: <path d="m5 5 10 10M15 5 5 15" />,
+  camera: (
+    <>
+      <path d="M2.5 6.5h3l1.5-2h6l1.5 2h3v9h-15z" />
+      <circle cx="10" cy="11" r="3" />
+    </>
+  ),
+  upload: <path d="M10 13V3.5M6 7.5l4-4 4 4M3.5 13v3.5h13V13" />,
 };
 
 const flips = ["next", "previous"];

@@ -1,0 +1,111 @@
+.document-view-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  align-self: flex-start;
+  min-block-size: 2.75rem;
+  color: var(--ink);
+}
+
+/* Mobile (design.md 4.1): summary first, then the page, then the cards. */
+.document-view-grid {
+  display: grid;
+  grid-template-areas:
+    "summary"
+    "page"
+    "cards";
+  gap: var(--sp-12);
+}
+
+.document-view-summary {
+  grid-area: summary;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  max-inline-size: var(--measure);
+}
+
+.document-view-page {
+  grid-area: page;
+}
+
+.document-view-cards {
+  grid-area: cards;
+  display: flex;
+  flex-direction: column;
+  border-block-start: 1px solid var(--rule);
+}
+
+.document-view-cards h2 {
+  padding-block: var(--sp-4) var(--sp-2);
+}
+
+/* One mark per severity with its count: "┃ خطير 3" (design.md 5). */
+.document-view-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.document-view-count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-inline-start: var(--sp-2);
+  border-inline-start: var(--mark) solid currentColor;
+  font-weight: 500;
+}
+
+.document-view-count-high {
+  color: var(--high);
+}
+
+.document-view-count-medium {
+  color: var(--medium);
+}
+
+.document-view-count-info {
+  color: var(--info);
+}
+
+.document-view-count-uncertain {
+  color: var(--unsure);
+}
+
+.document-view-obligations {
+  margin: 0;
+  padding-inline-start: var(--sp-6);
+}
+
+.document-view-retention {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+/* Wide screens: the page on the start side stays in view while the cards scroll (7 / 5). At 768 px
+   the cards column would be under 300 px, so tablets keep the stacked mobile order. */
+@media (min-width: 1024px) {
+  .document-view-grid {
+    grid-template-columns: 7fr 5fr;
+    grid-template-areas:
+      "page summary"
+      "page cards";
+    grid-template-rows: auto 1fr;
+    gap: var(--sp-8) var(--sp-6);
+  }
+
+  .document-view-page {
+    position: sticky;
+    inset-block-start: var(--sp-4);
+    align-self: start;
+  }
+}
+
+@media (min-width: 1440px) {
+  .document-view-grid {
+    column-gap: var(--sp-8);
+  }
+}

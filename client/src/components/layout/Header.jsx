@@ -45,7 +45,10 @@ export default function Header() {
       <nav className="header-nav" aria-label={t("nav.label")}>
         {user ? (
           <>
-            <NavLink to="/documents">{t("nav.myPapers")}</NavLink>
+            <NavLink to="/documents" end>
+              {t("nav.myPapers")}
+            </NavLink>
+            {user.role === "user" && <NavLink to="/upload">{t("nav.upload")}</NavLink>}
             <Button variant="text" onClick={handleLogout}>
               {t("nav.logout")}
             </Button>

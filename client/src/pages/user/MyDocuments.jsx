@@ -1,5 +1,5 @@
 // The user's papers, newest first, with the four states (lecture 6). P6-07 adds filters and links.
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useSettings } from "../../context/SettingsContext";
 import { listDocuments } from "../../api/documents";
 import useFetch from "../../hooks/useFetch";
@@ -19,7 +19,9 @@ function DocumentRow({ doc }) {
 
   return (
     <li className={severity ? `my-documents-row my-documents-row-${severity}` : "my-documents-row"}>
-      <h2 className="my-documents-title">{doc.title}</h2>
+      <h2 className="my-documents-title">
+        <Link to={`/documents/${doc._id}`}>{doc.title}</Link>
+      </h2>
       <p className="my-documents-meta">
         {typeKey && <span>{t(`types.${typeKey}`)}</span>}
         <span>{t(`status.${doc.status}`)}</span>
@@ -40,7 +42,14 @@ export default function MyDocuments() {
   let content;
   if (status === "loading") content = <Skeleton rows={3} label={t("app.loading")} />;
   else if (status === "error") content = <ErrorState code={error} onRetry={retry} />;
-  else if (data.items.length === 0) content = <EmptyState message={t("papers.empty")} />;
+  else if (data.items.length === 0)
+    content = (
+      <EmptyState message={t("papers.empty")}>
+        <Link className="button button-primary" to="/upload">
+          {t("upload.title")}
+        </Link>
+      </EmptyState>
+    );
   else {
     content = (
       <>

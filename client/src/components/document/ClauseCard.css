@@ -1,0 +1,102 @@
+/* The margin mark: a 4 px bar on the start edge in the severity color (design.md 5). */
+.clause-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-block: var(--sp-4);
+  padding-inline: var(--sp-4) 0;
+  border-block-end: 1px solid var(--rule);
+  border-inline-start: var(--mark) solid var(--card-mark);
+}
+
+.clause-card-high {
+  --card-mark: var(--high);
+}
+
+.clause-card-medium {
+  --card-mark: var(--medium);
+}
+
+.clause-card-info {
+  --card-mark: var(--info);
+}
+
+.clause-card-uncertain {
+  --card-mark: var(--unsure);
+}
+
+/* A card reached from a page box pulses once (design.md 8). */
+.clause-card:focus {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  animation: clause-card-pulse 400ms ease-in-out;
+}
+
+@keyframes clause-card-pulse {
+  50% {
+    border-inline-start-width: calc(var(--mark) * 2);
+  }
+}
+
+.clause-card-heading {
+  font-size: var(--fs-md);
+}
+
+.clause-card-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.clause-card-toggle:hover .clause-card-number {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.clause-card-categories {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+
+.clause-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-4);
+}
+
+.clause-card-body[hidden] {
+  display: none;
+}
+
+.clause-card-block h4 {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* The original text is told apart by setting, not by another face (design.md 3.1). */
+.clause-card-original {
+  margin: 0;
+  padding-inline-start: var(--sp-4);
+  border-inline-start: 1px solid var(--rule-strong);
+  color: var(--ink-2);
+  white-space: pre-line;
+}
+
+.clause-card-uncertain {
+  color: var(--unsure);
+  font-size: var(--fs-sm);
+}

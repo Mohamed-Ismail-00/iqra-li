@@ -8,11 +8,15 @@ const browserGlobals = {
   console: "readonly",
   setTimeout: "readonly",
   clearTimeout: "readonly",
+  setInterval: "readonly",
+  clearInterval: "readonly",
+  URL: "readonly",
+  FormData: "readonly",
   URLSearchParams: "readonly",
   Intl: "readonly",
 };
 
-const testGlobals = { global: "readonly", globalThis: "readonly", Response: "readonly" };
+const testGlobals = { global: "readonly", globalThis: "readonly", Response: "readonly", File: "readonly" };
 
 export default [
   { ignores: ["dist/", "node_modules/", "coverage/"] },

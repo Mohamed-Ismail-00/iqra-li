@@ -1,6 +1,6 @@
 // Loads data for a screen and tracks its state (lecture 6: async/await, try/catch, response.ok is
 // checked inside api/client.js). status: "loading" | "success" | "error".
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export default function useFetch(load, deps) {
   const [state, setState] = useState({ status: "loading", data: null, error: null });
@@ -25,5 +25,7 @@ export default function useFetch(load, deps) {
     };
   }, [...deps, attempt]);
 
-  return { ...state, retry: () => setAttempt((count) => count + 1) };
+  // Stable between renders, so a child can list it in its effect dependencies.
+  const retry = useCallback(() => setAttempt((count) => count + 1), []);
+  return { ...state, retry };
 }
