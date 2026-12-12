@@ -2,7 +2,7 @@
 
 > **Canonical execution plan.** `PLAN.md` is the Arabic copy for the user. Task ids (`P<phase>-<nn>`) are identical in both files.
 > Any change made here must be made in `PLAN.md` in the same step, and the user told about it.
-> Last updated: 2026-12-12 (`P6-11`–`P6-13` checked on Preview with two browsers; `P6-14`–`P6-16` built and checked locally, Preview waits for a push).
+> Last updated: 2026-12-12 (`P6-11`–`P6-13` checked on Preview with two browsers; `P6-14`–`P6-16` done and pushed at `f8fb1b6`, accepted by the user without a Preview test; `P6-17` built and checked locally, waits for your approval).
 
 ## Contents
 
@@ -30,7 +30,7 @@
 | 3 | Data, labeling, training both models | M3 (parallel track) | done: `P3-01`–`P3-15`; Model B runs on Preview from the Hub (decisions.md 6.2). Model A test macro-F1 0.992; Model B (AraBERT, int8) gold macro-F1 0.67, JS parity 5e-7; labeling and photos done differently (decisions.md 6) |
 | 4 | Document analysis pipeline (server) | M3 | done: `P4-01`–`P4-19` (78 server tests, `CLAUSE_MODEL=off`; 6 documents analyzed on Preview, 3-page photo document 25 s) |
 | 5 | Frontend foundation (design, AR/EN) | M3 | done: `P5-01`–`P5-11` (37 client tests; on Preview login, logout and session restore pass in both languages and both themes, zero console errors) |
-| 6 | User, reviewer and admin screens | M3 | in progress: `P6-01`–`P6-03` done (50 client tests; on Preview: upload, live Ably progress, box and card links, 375 / 768 / 1440 px in both languages and themes, zero console errors); `P6-04`–`P6-10` done (62 client and 89 server tests, checked locally against staging; on Preview at `174484e`: ask with «ورّيني البند», add deadline and its `.ics`, share to an unknown email gives `USER_NOT_FOUND`, review request and chat token, 7 pages at 375 / 768 / 1440 px in both languages and themes, zero console errors); `P6-11`–`P6-13` done (65 client and 93 server tests; on Preview at `7abf927` with two browsers: claim, clause correction, added clause, finish with 2 corrected clauses, live messages both ways, reviewer and owner pages at 375 / 768 / 1440 px in both languages and themes, no layout overflow). Three fixes from that test are local until the next push: the owner's request page now reloads on `notification:new`, the editor's text fields stack under their labels, and user-written titles and names get `dir="auto"` / `<bdi>`. `P6-14`–`P6-16` built (69 client and 96 server tests; `/stats/*` with 3 new server tests; tried locally against staging with a throwaway admin: dashboard, role and specialties change, add / edit / turn off / delete a paper type, 4 pages at 375 / 768 / 1440 px in both languages and themes with no overflow); Preview test waits for a push |
+| 6 | User, reviewer and admin screens | M3 | in progress: `P6-01`–`P6-03` done (50 client tests; on Preview: upload, live Ably progress, box and card links, 375 / 768 / 1440 px in both languages and themes, zero console errors); `P6-04`–`P6-10` done (62 client and 89 server tests, checked locally against staging; on Preview at `174484e`: ask with «ورّيني البند», add deadline and its `.ics`, share to an unknown email gives `USER_NOT_FOUND`, review request and chat token, 7 pages at 375 / 768 / 1440 px in both languages and themes, zero console errors); `P6-11`–`P6-13` done (65 client and 93 server tests; on Preview at `7abf927` with two browsers: claim, clause correction, added clause, finish with 2 corrected clauses, live messages both ways, reviewer and owner pages at 375 / 768 / 1440 px in both languages and themes, no layout overflow). Three fixes from that test are local until the next push: the owner's request page now reloads on `notification:new`, the editor's text fields stack under their labels, and user-written titles and names get `dir="auto"` / `<bdi>`. `P6-14`–`P6-16` built (69 client and 96 server tests; `/stats/*` with 3 new server tests; tried locally against staging with a throwaway admin: dashboard, role and specialties change, add / edit / turn off / delete a paper type, 4 pages at 375 / 768 / 1440 px in both languages and themes with no overflow); pushed at `f8fb1b6` and accepted by the user without a Preview test. `P6-17` built (72 client tests; home with the marked seed sample page as the hero, three steps and the privacy promise; `/privacy` page and a footer link; tried locally at 375 / 768 / 1440 px in Arabic dark and English light with no overflow); not pushed yet |
 | 7 | Scheduled jobs, notifications, email | M3 | not started |
 | 8 | Security, tests, accessibility, design review | M4 | not started |
 | 9 | Production deploy, CI/CD, report, defense | M4 | not started |
@@ -658,13 +658,13 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 
 #### 6.3 Admin
 
-- [ ] `P6-14` Dashboard (Recharts, loaded with `React.lazy`): documents by type, risk distribution, **corrected-clause ratio as the AI accuracy metric**, average processing time; date-range filter. *(Built and checked locally; Recharts is only in the lazy `Dashboard` chunk; Preview pending.)*
-- [ ] `P6-15` Users and reviewers table: pagination, filters, search; change role, specialties, active flag. *(Built and checked locally; Preview pending.)*
-- [ ] `P6-16` Manage document types and risk categories (Arabic and English names). *(Built and checked locally; Preview pending.)*
+- [x] `P6-14` Dashboard (Recharts, loaded with `React.lazy`): documents by type, risk distribution, **corrected-clause ratio as the AI accuracy metric**, average processing time; date-range filter. *(Done: checked locally; Recharts is only in the lazy `Dashboard` chunk; pushed at `f8fb1b6`; the user accepted it without a Preview test.)*
+- [x] `P6-15` Users and reviewers table: pagination, filters, search; change role, specialties, active flag. *(Done: checked locally; pushed at `f8fb1b6`; accepted by the user without a Preview test.)*
+- [x] `P6-16` Manage document types and risk categories (Arabic and English names). *(Done: checked locally; pushed at `f8fb1b6`; accepted by the user without a Preview test.)*
 
 #### 6.4 Public
 
-- [ ] `P6-17` Home and privacy pages per `design.md` and `copy-guide.md`: what the service does, how it works in three steps, a real analyzed sample page from the seed, privacy and limits statement; both languages.
+- [ ] `P6-17` Home and privacy pages per `design.md` and `copy-guide.md`: what the service does, how it works in three steps, a real analyzed sample page from the seed, privacy and limits statement; both languages. *(Built and checked locally: the sample is the seed's rental paper in Arabic and its loan paper in English, copied to `client/src/data/sample-pages.json`; not pushed yet.)*
 
 **Hands over:** complete UI for testing and review.
 **Checks:** client check command; manual run of the three role journeys on a preview deploy at 375, 768 and 1440 px, in both languages and both themes.

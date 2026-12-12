@@ -1,0 +1,99 @@
+.sample {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.sample-label,
+.sample-caption {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+/* The paper: a quiet surface frame with no radius, like the page image in the document view. */
+.sample-paper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-6) var(--sp-4);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+}
+
+.sample-title {
+  font-size: var(--fs-lg);
+}
+
+.sample-summary {
+  padding-block-end: var(--sp-4);
+  border-block-end: 1px solid var(--rule);
+  color: var(--ink-2);
+}
+
+.sample-line {
+  margin: 0;
+}
+
+.sample-clause {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+/* The mark: a 2 px box in the severity color over its tint (design.md 2.2). */
+.sample-mark {
+  padding: var(--sp-1) var(--sp-2);
+  border: 2px solid var(--rule-strong);
+  border-radius: 2px;
+}
+
+.sample-mark-high {
+  border-color: var(--high);
+  background: var(--high-tint);
+}
+
+.sample-mark-medium {
+  border-color: var(--medium);
+  background: var(--medium-tint);
+}
+
+.sample-mark-info {
+  border-color: var(--info);
+  background: var(--info-tint);
+}
+
+/* The margin note: a pen line on the start side, then the badge and the plain explanation. */
+.sample-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  padding-inline-start: var(--sp-4);
+  border-inline-start: var(--mark) solid currentColor;
+  font-size: var(--fs-sm);
+}
+
+.sample-note p {
+  margin: 0;
+  color: var(--ink);
+}
+
+.sample-note-high {
+  color: var(--high);
+}
+
+.sample-note-medium {
+  color: var(--medium);
+}
+
+.sample-note-info {
+  color: var(--info);
+}
+
+@media (min-width: 768px) {
+  .sample-paper {
+    padding: var(--sp-8);
+  }
+}

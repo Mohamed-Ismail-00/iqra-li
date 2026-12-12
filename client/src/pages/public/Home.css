@@ -1,8 +1,21 @@
 .home {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-6);
+  gap: var(--sp-12);
   padding-block: var(--sp-8);
+}
+
+/* Mobile: headline first, then the sample page (design.md 3, asymmetry). */
+.home-hero {
+  display: grid;
+  gap: var(--sp-8);
+}
+
+.home-lead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  min-inline-size: 0;
 }
 
 .home-title {
@@ -12,6 +25,7 @@
 }
 
 .home-intro {
+  max-inline-size: var(--measure);
   color: var(--ink-2);
 }
 
@@ -22,9 +36,79 @@
   gap: var(--sp-6);
 }
 
+.home-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-inline-size: var(--measure);
+  padding-block-start: var(--sp-8);
+  border-block-start: 1px solid var(--rule);
+}
+
+/* A real sequence, so the steps keep their numbers. */
+.home-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.home-steps li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  column-gap: var(--sp-4);
+  counter-increment: step;
+}
+
+.home-steps li::before {
+  content: counter(step);
+  grid-row: span 2;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.home-steps h3 {
+  font-size: var(--fs-md);
+}
+
+.home-steps p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.home-privacy p {
+  margin: 0;
+}
+
 @media (min-width: 768px) {
   .home {
-    padding-block: var(--sp-16);
+    gap: var(--sp-16);
+    padding-block: var(--sp-12);
+  }
+}
+
+/* Desktop: 7 / 5 split, the sample page on the start side, the headline on the end side and lower. */
+@media (min-width: 1024px) {
+  .home-hero {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--sp-12);
+    align-items: start;
+  }
+
+  .home-hero .sample {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .home-lead {
+    grid-column: 2;
+    grid-row: 1;
+    margin-block-start: var(--sp-24);
   }
 
   .home-title {

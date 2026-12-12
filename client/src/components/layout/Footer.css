@@ -1,4 +1,10 @@
+/* The limit sentence and the privacy link on one line when there is room. */
 .footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-6);
   padding-block: var(--sp-6);
   padding-inline: var(--sp-4);
   border-block-start: 1px solid var(--rule);
@@ -10,4 +16,12 @@
   .footer {
     padding-inline: var(--sp-8);
   }
+}
+
+.footer p {
+  margin: 0;
+}
+
+.footer a {
+  color: var(--ink-2);
 }

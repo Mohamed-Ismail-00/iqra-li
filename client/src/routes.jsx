@@ -10,6 +10,7 @@ import Home from "./pages/public/Home";
 import Login from "./pages/public/Login";
 import Register from "./pages/public/Register";
 import NotFound from "./pages/public/NotFound";
+import Privacy from "./pages/public/Privacy";
 import MyDocuments from "./pages/user/MyDocuments";
 import Upload from "./pages/user/Upload";
 import DocumentView from "./pages/user/DocumentView";
@@ -42,6 +43,7 @@ export default function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/privacy" element={<Privacy />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route

@@ -38,7 +38,20 @@
   "home": {
     "title": "Understand your official paper before you sign it",
     "intro": "Upload a photo of a lease, a work contract or a court notice. We mark the clauses that need your attention and tell you what each one means and what you can do.",
-    "openPapers": "Open my papers"
+    "openPapers": "Open my papers",
+    "sampleLabel": "Sample: an analyzed paper",
+    "sampleNote": "This sample paper uses fake data from the app's demo. Your paper will look the same.",
+    "whatToDo": "What to do",
+    "stepsTitle": "How it works",
+    "step1Title": "Photograph the paper or upload a PDF",
+    "step1Text": "Up to 5 clear photos taken in good light, or one PDF.",
+    "step2Title": "We read it and mark the clauses",
+    "step2Text": "We hide personal numbers first, then mark every clause that needs your attention with its color and level.",
+    "step3Title": "Read the explanation and decide",
+    "step3Text": "Each clause comes with its meaning in plain words and what to do. If you need an expert, request a review from a legal reviewer.",
+    "privacyTitle": "Your papers are yours",
+    "privacyText": "We hide national IDs, phone numbers and account numbers before any text leaves our server, and papers are deleted automatically after the period you choose.",
+    "privacyLink": "Read how we handle your papers"
   },
   "auth": {
     "loginTitle": "Log in to your account",
@@ -435,5 +448,24 @@
     "nameRule": "The name is 2 to 60 characters.",
     "disable": "Disable",
     "enable": "Enable"
+  },
+  "footer": {
+    "privacy": "Privacy and limits"
+  },
+  "privacyPage": {
+    "title": "Privacy and limits",
+    "intro": "This page explains what we do with your papers, who can see them, when they are deleted, and what the service does not do.",
+    "keepTitle": "What we keep",
+    "keepText": "The photos or PDF you upload, the text read from them, the explanation and clauses, and the deadlines you add. From your account: your name, email and language.",
+    "sendTitle": "What leaves our server",
+    "sendText": "Only the text is sent to Google to be explained, after national IDs, phone numbers, account numbers and emails are hidden from it. If a page photo is too unclear for us to read, the full image is sent to be read, so take the photo in good light.",
+    "viewTitle": "Who can see your papers",
+    "viewText": "Only you. If you share a paper, the other person can read it but not change it, and you can stop sharing at any time. If you request a review, only the reviewer who takes the request can see that paper.",
+    "deleteTitle": "When papers are deleted",
+    "deleteText": "Papers are deleted automatically after 30, 90 or 365 days, as you choose in settings, and you can delete any paper or your whole account yourself.",
+    "limitsTitle": "Limits of the service",
+    "limitsText": "The explanation can be wrong, especially when a photo is unclear. Clauses we are not sure about are marked «Not sure» so you can check them yourself. Before any important decision, ask a lawyer.",
+    "openSettings": "Open settings",
+    "admin": "The platform admin never sees your papers' content, only total numbers."
   }
 }
