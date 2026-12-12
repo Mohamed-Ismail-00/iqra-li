@@ -2,7 +2,7 @@
 
 > **Canonical execution plan.** `PLAN.md` is the Arabic copy for the user. Task ids (`P<phase>-<nn>`) are identical in both files.
 > Any change made here must be made in `PLAN.md` in the same step, and the user told about it.
-> Last updated: 2026-12-12 (`P6-11`–`P6-13` checked on Preview with two browsers; `P6-14`–`P6-16` done and pushed at `f8fb1b6`, accepted by the user without a Preview test; `P6-17` built and checked locally, waits for your approval).
+> Last updated: 2026-12-12 (the user closed the build as it is: phases 6 and R done, Lighthouse performance 81 accepted (D-20); `deploy.yml` and `health.yml` written for production.)
 
 ## Contents
 
@@ -30,11 +30,11 @@
 | 3 | Data, labeling, training both models | M3 (parallel track) | done: `P3-01`–`P3-15`; Model B runs on Preview from the Hub (decisions.md 6.2). Model A test macro-F1 0.992; Model B (AraBERT, int8) gold macro-F1 0.67, JS parity 5e-7; labeling and photos done differently (decisions.md 6) |
 | 4 | Document analysis pipeline (server) | M3 | done: `P4-01`–`P4-19` (78 server tests, `CLAUSE_MODEL=off`; 6 documents analyzed on Preview, 3-page photo document 25 s) |
 | 5 | Frontend foundation (design, AR/EN) | M3 | done: `P5-01`–`P5-11` (37 client tests; on Preview login, logout and session restore pass in both languages and both themes, zero console errors) |
-| 6 | User, reviewer and admin screens | M3 | in progress: `P6-01`–`P6-03` done (50 client tests; on Preview: upload, live Ably progress, box and card links, 375 / 768 / 1440 px in both languages and themes, zero console errors); `P6-04`–`P6-10` done (62 client and 89 server tests, checked locally against staging; on Preview at `174484e`: ask with «ورّيني البند», add deadline and its `.ics`, share to an unknown email gives `USER_NOT_FOUND`, review request and chat token, 7 pages at 375 / 768 / 1440 px in both languages and themes, zero console errors); `P6-11`–`P6-13` done (65 client and 93 server tests; on Preview at `7abf927` with two browsers: claim, clause correction, added clause, finish with 2 corrected clauses, live messages both ways, reviewer and owner pages at 375 / 768 / 1440 px in both languages and themes, no layout overflow). Three fixes from that test are local until the next push: the owner's request page now reloads on `notification:new`, the editor's text fields stack under their labels, and user-written titles and names get `dir="auto"` / `<bdi>`. `P6-14`–`P6-16` built (69 client and 96 server tests; `/stats/*` with 3 new server tests; tried locally against staging with a throwaway admin: dashboard, role and specialties change, add / edit / turn off / delete a paper type, 4 pages at 375 / 768 / 1440 px in both languages and themes with no overflow); pushed at `f8fb1b6` and accepted by the user without a Preview test. `P6-17` built (72 client tests; home with the marked seed sample page as the hero, three steps and the privacy promise; `/privacy` page and a footer link; tried locally at 375 / 768 / 1440 px in Arabic dark and English light with no overflow); pushed at `9248561`, waits for your approval |
+| 6 | User, reviewer and admin screens | M3 | done (2026-12-12) |
 | 7 | Scheduled jobs, notifications, email | M3 | dropped by the user (D-19, 2026-12-12) |
 | 8 | Security, tests, accessibility, design review | M4 | dropped by the user (D-19); `P8-06` and `P8-07` move into `R-08` |
-| R | UI redesign (direction A, stamp paper) | M4 | R-00..R-07 done (2026-12-12); R-08 local part done, Lighthouse and Preview left |
-| 9 | Production deploy, CI/CD, report, defense | M4 | not started |
+| R | UI redesign (direction A, stamp paper) | M4 | done (2026-12-12); performance 81 accepted (D-20) |
+| 9 | Production deploy, CI/CD, report, defense | M4 | in progress: deploy and health workflows written; production waits for secrets |
 
 Update: tick `[x]` on each finished task inside its phase, and set the phase status here (`in progress` / `done`). Mirror the change in `PLAN.md`.
 
@@ -665,7 +665,7 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 
 #### 6.4 Public
 
-- [ ] `P6-17` Home and privacy pages per `design.md` and `copy-guide.md`: what the service does, how it works in three steps, a real analyzed sample page from the seed, privacy and limits statement; both languages. *(Built and checked locally: the sample is the seed's rental paper in Arabic and its loan paper in English, copied to `client/src/data/sample-pages.json`; pushed at `9248561`, waits for your approval.)*
+- [x] `P6-17` Home and privacy pages per `design.md` and `copy-guide.md`: what the service does, how it works in three steps, a real analyzed sample page from the seed, privacy and limits statement; both languages. *(Built and checked locally: the sample is the seed's rental paper in Arabic and its loan paper in English, copied to `client/src/data/sample-pages.json`; pushed at `9248561`, waits for your approval.)*
 
 **Hands over:** complete UI for testing and review.
 **Checks:** client check command; manual run of the three role journeys on a preview deploy at 375, 768 and 1440 px, in both languages and both themes.
@@ -746,7 +746,7 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 - [x] `R-05` User screens: my documents, upload (scan line), document view (marks drawn in, card links), deadlines, shared, reviews, settings.
 - [x] `R-06` Reviewer and admin screens: queue, clause editor, dashboard (numbers count up, charts draw in), accounts, paper and risk types. *(Done; the dashboard was checked by its tests only, not by eye.)*
 - [x] `R-07` States: paper-like loading skeletons, illustrated empty states, error states.
-- [ ] `R-08` Check (takes over `P8-06` and `P8-07`): every page at 375, 768, 1440 px in both languages and both themes, with motion on and reduced; AA contrast; zero console errors; Lighthouse mobile; all tests; Preview test; screenshots in `docs/design/`. *(Local part done 2026-12-12: 71 client tests, lint, format, build; no overflow on 9 pages at 375 / 768 / 1440 in ar light and en dark; console clean except the known local `/realtime/token` 500; contrast AA; 15 screenshots. Left: Lighthouse, Preview, an eye check of the admin dashboard.)*
+- [x] `R-08` Check (takes over `P8-06` and `P8-07`): every page at 375, 768, 1440 px in both languages and both themes, with motion on and reduced; AA contrast; zero console errors; Lighthouse mobile; all tests; Preview test; screenshots in `docs/design/`. *(Local part done 2026-12-12: 71 client tests, lint, format, build; no overflow on 9 pages at 375 / 768 / 1440 in ar light and en dark; console clean except the known local `/realtime/token` 500; contrast AA; 15 screenshots. On Preview at `329aa17` (reviewer account): 7 pages × 375 / 768 / 1440 × both languages and themes = 84 checks with no overflow and an h1 each; no code errors in the console; home marks, stamp and step reveal play. `web-qa` on the local build: 25/25 (3 engines, 2 phones, WCAG 2.2 AA); Lighthouse mobile: performance 81 / accessibility 100 / best practices 100 / SEO 90; simulated LCP 5.1 s (observed 0.37 s) because of 362 KiB unused JavaScript on the home page. **Misses the 2.4 targets (≥ 85, LCP < 2.5 s); waits for the user to choose a fix.** Admin dashboard not checked by eye.)* *(Closed by the user 2026-12-12 with Lighthouse performance 81 accepted as is, D-20.)*
 
 **Checks:** client check command after each step; screenshots at the three sizes shown to the user after each step.
 **Done when:** every screen follows the new `docs/design.md`; `R-08` passes; the user approves the look.
@@ -759,8 +759,8 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 **Depends on:** Phase R (phases 7 and 8 were dropped, D-19).
 
 - [ ] `P9-01` Vercel Production environment with the Atlas `prod` database (env vars set by the user); migrations and seed.
-- [ ] `P9-02` `deploy.yml` (Preview deploys come from Vercel's Git integration since `P2-22`, D-17): on a PR → checks; on push to `main` → checks, `migrate-mongo up` on prod, `vercel build --prod` + `vercel deploy --prebuilt --prod`, then `curl` `/api/health` must return 200 or the job fails. Failed production deploys are rolled back with `vercel rollback` (documented in README).
-- [ ] `P9-03` `health.yml`: every 30 minutes, `GET /api/health` on production; a failure marks the run red and GitHub emails the team (the spec's "active health checks").
+- [ ] `P9-02` `deploy.yml` (Preview deploys come from Vercel's Git integration since `P2-22`, D-17): on a PR → checks; on push to `main` → checks, `migrate-mongo up` on prod, `vercel build --prod` + `vercel deploy --prebuilt --prod`, then `curl` `/api/health` must return 200 or the job fails. Failed production deploys are rolled back with `vercel rollback` (documented in README). *(Written 2026-12-12: `deploy.yml` reuses `ci.yml`, then migrate, seed, deploy, health; waits for the GitHub secrets.)*
+- [ ] `P9-03` `health.yml`: every 30 minutes, `GET /api/health` on production; a failure marks the run red and GitHub emails the team (the spec's "active health checks"). *(Written 2026-12-12; uses the `PROD_URL` repo variable.)*
 - [ ] `P9-04` `README.md`: live URL, architecture diagram, demo accounts for the 3 roles, local run steps, pipeline description, docs links; screenshots in both languages.
 - [ ] `P9-05` Final PDF report: problem, architecture, ERD, decisions and reasons (with `P0-08` and `P4-19` numbers), both models with the comparison table, security, tests, design, limits.
 - [ ] `P9-06` Written 20-minute demo script: from photographing a page to reviewer correction and the admin dashboard, switching language once.
