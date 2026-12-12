@@ -1,0 +1,152 @@
+.chart-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-inline-size: 0;
+  padding-block: var(--sp-6);
+  border-block-start: 1px solid var(--rule);
+}
+
+.chart-card-chart {
+  padding: var(--sp-3);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.chart-card h2 {
+  font-size: var(--fs-lg);
+}
+
+/* The AI-accuracy chart is the one bold thing on the dashboard (design.md 1.5). */
+.chart-card-bold {
+  border-block-start: 3px double var(--brand);
+}
+
+.chart-card-lead {
+  max-inline-size: var(--measure);
+}
+
+.chart-card-figure {
+  color: var(--brand);
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.chart-card-empty {
+  color: var(--ink-2);
+}
+
+/* SVG geometry stays left-to-right; RTL is handled by reversed axes in AdminCharts.jsx. */
+.chart-card-chart svg {
+  direction: ltr;
+  overflow: visible;
+}
+
+.chart-card-chart .recharts-text {
+  fill: var(--ink-2);
+  font-family: var(--font-text);
+  font-size: var(--fs-sm);
+}
+
+.chart-card-chart .recharts-cartesian-grid line,
+.chart-card-chart .recharts-cartesian-axis-line,
+.chart-card-chart .recharts-cartesian-axis-tick-line {
+  stroke: var(--rule);
+}
+
+/* Recharts writes fill/stroke as SVG attributes; these rules win over them and follow the theme. */
+.chart-ink .recharts-rectangle {
+  fill: var(--brand);
+}
+
+.chart-high .recharts-rectangle {
+  fill: var(--high);
+}
+
+.chart-medium .recharts-rectangle {
+  fill: var(--medium);
+}
+
+.chart-info .recharts-rectangle {
+  fill: var(--info);
+}
+
+.chart-line .recharts-line-curve {
+  stroke: var(--brand);
+  stroke-width: 2.5;
+}
+
+.chart-line .recharts-dot {
+  stroke: var(--brand);
+  fill: var(--paper);
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+}
+
+.chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.chart-legend-swatch {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  border-radius: 2px;
+}
+
+.chart-legend-high {
+  background: var(--high);
+}
+
+.chart-legend-medium {
+  background: var(--medium);
+}
+
+.chart-legend-info {
+  background: var(--info);
+}
+
+.chart-card-numbers summary {
+  min-block-size: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.chart-card-numbers table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.chart-card-numbers th,
+.chart-card-numbers td {
+  padding: var(--sp-2) var(--sp-3);
+  border-block-end: 1px solid var(--rule);
+  text-align: start;
+}
+
+.chart-card-numbers thead th {
+  background: var(--surface);
+  font-weight: 500;
+}
+
+/* Numbers end-aligned (design.md 6, admin table). */
+.chart-card-numbers td {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}

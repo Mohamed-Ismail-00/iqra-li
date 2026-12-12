@@ -2,7 +2,7 @@
 
 > **Canonical execution plan.** `PLAN.md` is the Arabic copy for the user. Task ids (`P<phase>-<nn>`) are identical in both files.
 > Any change made here must be made in `PLAN.md` in the same step, and the user told about it.
-> Last updated: 2026-12-05 (hosting moved to Vercel; Ably real-time; GitHub Actions CI/CD; design and AR/EN added).
+> Last updated: 2026-12-12 (the user closed the build as it is: phases 6 and R done, Lighthouse performance 81 accepted (D-20); `deploy.yml` and `health.yml` written for production.)
 
 ## Contents
 
@@ -24,16 +24,17 @@
 
 | Phase | Name | Milestone | Status |
 |---|---|---|---|
-| 0 | Setup, accounts, hosting proof | — | in progress: `P0-01`–`P0-04` done; `P0-08` local part done, Vercel part waits for `P0-06` |
-| 1 | Documentation and design | M1 | not started |
-| 2 | Server foundation, database, auth | M2 | not started |
-| 3 | Data, labeling, training both models | M3 (parallel track) | raw data ready |
-| 4 | Document analysis pipeline (server) | M3 | not started |
-| 5 | Frontend foundation (design, AR/EN) | M3 | not started |
-| 6 | User, reviewer and admin screens | M3 | not started |
-| 7 | Scheduled jobs, notifications, email | M3 | not started |
-| 8 | Security, tests, accessibility, design review | M4 | not started |
-| 9 | Production deploy, CI/CD, report, defense | M4 | not started |
+| 0 | Setup, accounts, hosting proof | — | in progress: `P0-01`–`P0-05`, `P0-07` and `P0-08` done; `P0-06` waits for Gemini, Brevo and Hugging Face |
+| 1 | Documentation and design | M1 | in progress: `P1-01`–`P1-09` written and checked; waits for the user to approve `design.md` and `copy-guide.md` |
+| 2 | Server foundation, database, auth | M2 | done: `P2-01`–`P2-23` checked (24 tests, staging Preview up, `ci` required on `main`) |
+| 3 | Data, labeling, training both models | M3 (parallel track) | done: `P3-01`–`P3-15`; Model B runs on Preview from the Hub (decisions.md 6.2). Model A test macro-F1 0.992; Model B (AraBERT, int8) gold macro-F1 0.67, JS parity 5e-7; labeling and photos done differently (decisions.md 6) |
+| 4 | Document analysis pipeline (server) | M3 | done: `P4-01`–`P4-19` (78 server tests, `CLAUSE_MODEL=off`; 6 documents analyzed on Preview, 3-page photo document 25 s) |
+| 5 | Frontend foundation (design, AR/EN) | M3 | done: `P5-01`–`P5-11` (37 client tests; on Preview login, logout and session restore pass in both languages and both themes, zero console errors) |
+| 6 | User, reviewer and admin screens | M3 | done (2026-12-12) |
+| 7 | Scheduled jobs, notifications, email | M3 | dropped by the user (D-19, 2026-12-12) |
+| 8 | Security, tests, accessibility, design review | M4 | dropped by the user (D-19); `P8-06` and `P8-07` move into `R-08` |
+| R | UI redesign (direction A, stamp paper) | M4 | done (2026-12-12); performance 81 accepted (D-20) |
+| 9 | Production deploy, CI/CD, report, defense | M4 | in progress: deploy and health workflows written; production waits for secrets |
 
 Update: tick `[x]` on each finished task inside its phase, and set the phase status here (`in progress` / `done`). Mirror the change in `PLAN.md`.
 
@@ -164,7 +165,7 @@ ML notebooks (on a copy):
 | Server | Node.js 22 + Express 5, deployed as one Vercel function (region `fra1`) |
 | Database | MongoDB Atlas M0 (Frankfurt) + Mongoose + migrate-mongo |
 | Sessions | express-session + connect-mongo |
-| Real time | Ably: analysis progress, notifications, review chat |
+| Real time | Ably: analysis progress, notifications, review chat. Packages: `@ably/pubsub-server` (`createHttpClient`) on the server and `@ably/pubsub-device` (`createClient`) in the browser; new Ably accounts reject the old `ably` package (found in `P0-08`) |
 | Background work | `waitUntil` (analysis after the 202 response); Vercel Cron (daily reminders, daily purge) |
 | File storage | Cloudinary, `authenticated` type, direct signed upload, pages served only through our API after an ownership check, transformations for resize/grayscale/PDF page images |
 | OCR | `tesseract.js` with Arabic data bundled; Gemini fallback under 70% confidence |
@@ -181,9 +182,9 @@ ML notebooks (on a copy):
 
 | Place | Libraries |
 |---|---|
-| Server | `express` `mongoose` `dotenv` `bcryptjs` `express-session` `connect-mongo` `cors` `helmet` `cloudinary` `ably` `@vercel/functions` `tesseract.js` `unpdf` `@google/genai` `@huggingface/transformers` `nodemailer` `swagger-ui-express` `yaml` |
+| Server | `express` `mongoose` `dotenv` `bcryptjs` `express-session` `connect-mongo` `cors` `helmet` `cloudinary` `@ably/pubsub-server` `@vercel/functions` `tesseract.js` `unpdf` `@google/genai` `@huggingface/transformers` `nodemailer` `swagger-ui-express` `yaml` |
 | Server dev | `nodemon` `jest` `supertest` `mongodb-memory-server` `migrate-mongo` `eslint` `prettier` |
-| Client | `react` `react-dom` `react-router-dom` `ably` `recharts` |
+| Client | `react` `react-dom` `react-router-dom` `@ably/pubsub-device` `recharts` |
 | Client dev | `vite` `@vitejs/plugin-react` `vitest` `@testing-library/react` `@testing-library/user-event` `jsdom` `@playwright/test` `eslint` `prettier` |
 | CI only | `vercel` CLI (pinned version, run with `npx` in workflows) |
 | ML (Python, Colab/venv) | `scikit-learn` `transformers` `datasets` `optimum[onnxruntime]` `pandas` |
@@ -198,7 +199,7 @@ Rate limiting is a small hand-written middleware with a MongoDB counter (`P2-15`
 Web project/
 ├── PLAN.en.md  PLAN.md  IDEA.md  CLAUDE.md
 ├── README.md                    live URL, architecture diagram, demo accounts for 3 roles
-├── vercel.json                  build, rewrites, region fra1, crons, maxDuration, git deploys off
+├── vercel.json                  build, rewrites, region fra1, crons, maxDuration, git deploys off for main
 ├── api/index.js                 Vercel entry: exports the Express app from server/src/app.js
 ├── .gitignore  .nvmrc  .editorconfig
 ├── .github/workflows/
@@ -395,10 +396,10 @@ Each phase: goal, depends on, numbered tasks, hands over, checks, done when.
 - [x] `P0-02` `.nvmrc` = `22`, plus `.editorconfig`; `"engines": { "node": ">=22 <23" }` in each `package.json` (done in `spike/`; `P2-01` and `P5-01` add it to `server/` and `client/`).
 - [x] `P0-03` `CLAUDE.md` pointing to this file, with the communication and simplicity rules.
 - [x] `P0-04` Update the "الربط" section of `IDEA.md` per 3.1 (Arabic, same style as the file).
-- [ ] `P0-05` Every member: Node 22 through fnm, Git, an editor. Check: `node -v` prints 22. (The user's laptop: Node 22.23.5 through fnm, Git 2.56, gh logged in. Other members still to confirm.)
+- [x] `P0-05` Every member: Node 22 through fnm, Git, an editor. Check: `node -v` prints 22. (The user's laptop: Node 22.23.5 through fnm, Git 2.56, gh logged in. Other members are not tracked here, by the user's choice.)
 - [ ] `P0-06` Free accounts, no card needed: MongoDB Atlas (one M0 cluster in Frankfurt with databases `staging` and `prod`), Cloudinary, Gemini API key, Brevo, Vercel, Ably, Hugging Face. **The user creates the accounts and puts keys in `.env`, Vercel and GitHub secrets only.**
-- [ ] `P0-07` GitHub repo; protect `main` (PR + passing `ci` check); add the instructor as collaborator before final submission. Status: private repo `Mohamed-Ismail-00/iqra-li` created, `main` and `spike/hosting` pushed. Protecting `main` returned 403: GitHub needs Pro (free with the GitHub Student Developer Pack) or a public repo. The `ci` check is added to the rule in `P2-23`.
-- [ ] `P0-08` **Hosting proof (go / no-go)** on a throwaway branch `spike/hosting`, deployed as a Vercel preview. Prove and time each item, and write the numbers in `docs/decisions.md`:
+- [x] `P0-07` GitHub repo; protect `main` (PR + passing `ci` check); add the instructor as collaborator before final submission. Status: public repo https://github.com/Mohamed-Ismail-00/iqra-li (public was the user's choice; private needs GitHub Pro for branch protection). `main` is protected: pull request with 1 approving review, stale reviews dismissed, no force pushes, no deletion. The `ci` check is added to the rule in `P2-23`. The instructor is added as a collaborator before final submission.
+- [x] `P0-08` **Hosting proof (go / no-go)** on a throwaway branch `spike/hosting`, deployed as a Vercel preview. Prove and time each item, and write the numbers in `docs/decisions.md`:
   1. Express function answers and connects to Atlas; cold start time.
   2. Session cookie survives requests (`httpOnly`, `secure`).
   3. `waitUntil` keeps a 60-second task running after a 202 response.
@@ -420,8 +421,8 @@ Each phase: goal, depends on, numbered tasks, hands over, checks, done when.
 **Goal:** all design written before code; the frozen contracts come out of it.
 **Depends on:** Phase 0.
 
-- [ ] `P1-01` `docs/srs.md`: problem, the 3 roles and permissions, functional requirements `FR-xx`, non-functional `NFR-xx` (section 2.4 targets, accessibility, security, privacy, both languages), and the limit statement: «أداة فهم مبدئي، مش استشارة قانونية ملزمة».
-- [ ] `P1-02` `docs/erd.md` with a Mermaid ER diagram of the 10 entities:
+- [x] `P1-01` `docs/srs.md`: problem, the 3 roles and permissions, functional requirements `FR-xx`, non-functional `NFR-xx` (section 2.4 targets, accessibility, security, privacy, both languages), and the limit statement: «أداة فهم مبدئي، مش استشارة قانونية ملزمة».
+- [x] `P1-02` `docs/erd.md` with a Mermaid ER diagram of the 10 entities:
 
 | Entity | Key fields | Relationships |
 |---|---|---|
@@ -438,36 +439,36 @@ Each phase: goal, depends on, numbered tasks, hands over, checks, done when.
 
 Technical collections (not business entities): `sessions` (managed by `connect-mongo`) and `ratelimits` (`RateLimit` model, auto-deleted by a TTL index). `Notification` stores a `type` and `params`, and the client builds the text with `t()`, so notifications appear in the reader's language.
 
-- [ ] `P1-03` `docs/api/openapi.yaml` with every route below, request/response examples and status codes from 5.2:
+- [x] `P1-03` `docs/api/openapi.yaml` with every route below, request/response examples and status codes from 5.2:
 
 | Resource | Routes | Who |
 |---|---|---|
-| Auth | `POST /auth/register` `POST /auth/login` `POST /auth/logout` `GET /auth/me` `PATCH /auth/me` (name, language) | all |
+| Auth | `POST /auth/register` `POST /auth/login` `POST /auth/logout` `GET /auth/me` `PATCH /auth/me` (name, language, retention) `DELETE /auth/me` | all |
 | Uploads | `POST /uploads/sign` | logged in |
 | Documents | `POST /documents` `GET /documents` `GET /documents/:id` `PATCH /documents/:id` `DELETE /documents/:id` `POST /documents/:id/retry` `GET /documents/:id/pages/:n` | owner (viewer read-only) |
 | Questions | `POST /documents/:id/questions` | owner |
 | Clauses | `PATCH /clauses/:id` `POST /documents/:id/clauses` | assigned reviewer |
 | Deadlines | `GET /deadlines` `POST /deadlines` `PATCH /deadlines/:id` `DELETE /deadlines/:id` `GET /deadlines/:id/ics` | owner |
-| Shares | `POST /documents/:id/shares` `DELETE /shares/:id` `GET /shares/with-me` | owner, viewer |
-| Reviews | `POST /documents/:id/review-requests` `GET /review-requests` `PATCH /review-requests/:id` `GET /review-requests/:id/messages` `POST /review-requests/:id/messages` | user, reviewer |
+| Shares | `POST /documents/:id/shares` `GET /documents/:id/shares` `DELETE /shares/:id` `GET /shares/with-me` | owner, viewer |
+| Reviews | `POST /documents/:id/review-requests` `GET /review-requests` `GET /review-requests/:id` `PATCH /review-requests/:id` `GET /review-requests/:id/messages` `POST /review-requests/:id/messages` | user, reviewer |
 | Notifications | `GET /notifications` `PATCH /notifications/:id/read` `PATCH /notifications/read-all` | all |
 | Real time | `GET /realtime/token` | logged in |
 | Admin | `GET /users` `PATCH /users/:id` CRUD `/document-types` CRUD `/risk-categories` | admin (public read for types and categories) |
 | Stats | `GET /stats/overview` `/stats/documents-by-type` `/stats/risk-distribution` `/stats/ai-accuracy` `/stats/processing-time` | admin |
 | Cron | `GET /cron/reminders` `GET /cron/purge` | Vercel Cron only (`CRON_SECRET`) |
 
-- [ ] `P1-04` Permission table in `srs.md`: for each route, allowed role and ownership condition. **Admin never reads document content**; only aggregates.
-- [ ] `P1-05` Low-fidelity wireframes (mobile + desktop) in `docs/wireframes/`: home, login, upload with progress, document view (highlights + clause cards), deadlines, reviewer queue, review editor with chat, admin dashboard. Each in Arabic (RTL); English (LTR) for home and document view.
-- [ ] `P1-06` `docs/architecture.md` (system diagram: browser, Vercel CDN, Vercel function, Atlas, Cloudinary, Ably, Gemini, Brevo, GitHub Actions; analysis pipeline diagram; Mermaid) and `docs/decisions.md` (section 3 decisions with reasons, plus the `P0-08` numbers).
-- [ ] `P1-07` `docs/labeling-guide.md`: each of the 12 risks defined, two positive and one negative example from the dataset, edge-case rules.
-- [ ] `P1-08` `docs/design.md` — a human, editorial look, not a template:
+- [x] `P1-04` Permission table in `srs.md`: for each route, allowed role and ownership condition. **Admin never reads document content**; only aggregates.
+- [x] `P1-05` Low-fidelity wireframes (mobile + desktop) in `docs/wireframes/`: home, login, upload with progress, document view (highlights + clause cards), deadlines, reviewer queue, review editor with chat, admin dashboard. Each in Arabic (RTL); English (LTR) for home and document view.
+- [x] `P1-06` `docs/architecture.md` (system diagram: browser, Vercel CDN, Vercel function, Atlas, Cloudinary, Ably, Gemini, Brevo, GitHub Actions; analysis pipeline diagram; Mermaid) and `docs/decisions.md` (section 3 decisions with reasons, plus the `P0-08` numbers).
+- [x] `P1-07` `docs/labeling-guide.md`: each of the 12 risks defined, two positive and one negative example from the dataset, edge-case rules.
+- [x] `P1-08` `docs/design.md` — a human, editorial look, not a template:
   - **Palette:** white `#FFFFFF` and warm off-white surfaces; near-black `#0E0E0E` text; greys for lines; dark theme is the inverse. The three severity colors (5.6) are the only accents.
   - **Type:** one Arabic face with character for headings and one calm face for body text (both Arabic + Latin, self-hosted, chosen and justified here); a clear size scale.
   - **Layout:** strong grid, generous white space, thin rules instead of boxes and shadows, asymmetric hero showing a real analyzed page (from the seed), not a stock illustration.
   - **Avoid (looks AI-made):** gradients, glow, glassmorphism, purple accents, emoji as icons, three equal cards under a centered headline, lorem ipsum, oversized rounded corners everywhere.
   - **Components:** states for buttons, fields, cards, badges (default, hover, focus, disabled, error) in both themes.
   - **Motion:** short and functional only (progress, opening a clause card); respects `prefers-reduced-motion`.
-- [ ] `P1-09` `docs/copy-guide.md`:
+- [x] `P1-09` `docs/copy-guide.md`:
   - **Arabic:** Egyptian, warm and professional («ارفع ورقتك»، «دوس وارفع ورقتك»، «مش لاقي إجابة في ورقتك»); no heavy slang; legal terms stay correct.
   - **English:** plain and short.
   - **Buttons and links say the action** (never a bare «دوس هنا» / "click here"; WCAG link purpose).
@@ -486,41 +487,41 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 
 #### 2.1 Structure
 
-- [ ] `P2-01` `server/` with `npm init`; scripts: `dev` (nodemon), `start`, `test`, `lint`, `migrate`, `seed`.
-- [ ] `P2-02` `config/env.js`: read required variables; exit with a clear message if one is missing.
-- [ ] `P2-03` `app.js` in lecture order, exported (no `listen` here): `app.set("trust proxy", 1)` (Vercel runs behind a proxy; needed for client IPs and `Secure` cookies), `helmet`, `cors` (only `APP_URL`; plus `http://localhost:5173` in development), `express.json({ limit: "1mb" })`, `connectDb`, session middleware, general rate limit, routes under `/api/v1`, `/api/health`, `/api/docs`, `notFound`, `errorHandler`.
-- [ ] `P2-04` `config/db.js` keeps one cached Mongoose connection (reused by warm function instances); `middleware/connectDb.js` awaits it. `server.js` (local): connect, then listen, like lecture 9.
-- [ ] `P2-05` `GET /api/health` → `{ status: "ok", db: "up", version }`; 503 if the DB is not connected.
-- [ ] `P2-06` Central error handler (4 parameters): Mongoose `ValidationError` → 400 `VALIDATION` with field `details`; `CastError` → 400 `INVALID_ID`; `11000` → 409 `DUPLICATE`; `ApiError` → its status and code; anything else → 500 `SERVER_ERROR` with a generic message (stack logged only).
+- [x] `P2-01` `server/` with `npm init`; scripts: `dev` (nodemon), `start`, `test`, `lint`, `migrate`, `seed`.
+- [x] `P2-02` `config/env.js`: read required variables; exit with a clear message if one is missing.
+- [x] `P2-03` `app.js` in lecture order, exported (no `listen` here): `app.set("trust proxy", 1)` (Vercel runs behind a proxy; needed for client IPs and `Secure` cookies), `helmet`, `cors` (only `APP_URL`; plus `http://localhost:5173` in development), `express.json({ limit: "1mb" })`, `connectDb`, session middleware, general rate limit, routes under `/api/v1`, `/api/health`, `/api/docs`, `notFound`, `errorHandler`.
+- [x] `P2-04` `config/db.js` keeps one cached Mongoose connection (reused by warm function instances); `middleware/connectDb.js` awaits it. `server.js` (local): connect, then listen, like lecture 9.
+- [x] `P2-05` `GET /api/health` → `{ status: "ok", db: "up", version }`; 503 if the DB is not connected.
+- [x] `P2-06` Central error handler (4 parameters): Mongoose `ValidationError` → 400 `VALIDATION` with field `details`; `CastError` → 400 `INVALID_ID`; `11000` → 409 `DUPLICATE`; `ApiError` → its status and code; anything else → 500 `SERVER_ERROR` with a generic message (stack logged only).
 
 #### 2.2 Database
 
-- [ ] `P2-07` The 10 Mongoose models from `docs/erd.md` plus `RateLimit`, validation in schemas, `timestamps`; `mongoose.set("sanitizeFilter", true)` against NoSQL injection.
-- [ ] `P2-08` migrate-mongo: `001` indexes (`User.email` unique, `Document {owner, createdAt}`, `Clause {document, order}`, `Deadline {user, date}`, `Notification {user, isRead}`, `ReviewRequest {status, reviewer}`, `Share {viewer}`, `RateLimit.expiresAt` TTL); `002` six document types (Arabic + English names); `003` twelve risk categories.
-- [ ] `P2-09` `seed.js`: one account per role (from `SEED_*` env vars), 20 fake users, and **already analyzed** demo documents loaded from `seed-data/analyzed-documents.json` (fake data from filled templates; some Arabic, one English explanation) so the dashboard, home page and e2e tests work without calling Gemini.
-- [ ] `P2-10` Referential integrity (MongoDB does not enforce foreign keys): controllers check referenced documents exist before saving; deleting a document deletes its clauses, deadlines, shares, review requests, messages and Cloudinary images.
+- [x] `P2-07` The 10 Mongoose models from `docs/erd.md` plus `RateLimit`, validation in schemas, `timestamps`; `mongoose.set("sanitizeFilter", true)` against NoSQL injection.
+- [x] `P2-08` migrate-mongo: `001` indexes (`User.email` unique, `Document {owner, createdAt}`, `Clause {document, order}`, `Deadline {user, date}`, `Notification {user, isRead}`, `ReviewRequest {status, reviewer}`, `Share {viewer}`, `RateLimit.expiresAt` TTL); `002` six document types (Arabic + English names); `003` twelve risk categories.
+- [x] `P2-09` `seed.js`: one account per role (from `SEED_*` env vars), 20 fake users, and **already analyzed** demo documents loaded from `seed-data/analyzed-documents.json` (fake data from filled templates; some Arabic, one English explanation) so the dashboard, home page and e2e tests work without calling Gemini.
+- [x] `P2-10` Referential integrity (MongoDB does not enforce foreign keys): controllers check referenced documents exist before saving; deleting a document deletes its clauses, deadlines, shares, review requests, messages and Cloudinary images.
 
 #### 2.3 Auth and roles
 
-- [ ] `P2-11` Register: `validators/auth.js` (name, email format, password ≥ 8 with a letter and a digit, language `ar`/`en`), `bcryptjs` with 12 rounds, role always `user` (never taken from the request).
-- [ ] `P2-12` Login: compare hash; `req.session.regenerate()` (prevents session fixation); store `userId` and `role`. Cookie: `httpOnly`, `secure` in production, `sameSite: "strict"`, `maxAge` = `SESSION_TTL_DAYS`. Store: `connect-mongo`.
-- [ ] `P2-13` Logout destroys the session and clears the cookie; `GET /auth/me` returns the current user or 401; `PATCH /auth/me` changes name and language.
-- [ ] `P2-14` `requireAuth` (loads the user each request; inactive users get 401) and `requireRole(...roles)`; ownership checks inside controllers. All enforcement on the server.
-- [ ] `P2-15` `middleware/rateLimit.js`: one function `rateLimit({ name, max, windowMinutes, by })` that increments a `RateLimit` document with `findOneAndUpdate` + `$inc` (upsert) and returns 429 `RATE_LIMIT` over the max. Limits: login 10 per 15 min per IP; general 100 per min per IP; uploads 5 per hour per user; questions 20 per hour per user.
+- [x] `P2-11` Register: `validators/auth.js` (name, email format, password ≥ 8 with a letter and a digit, language `ar`/`en`), `bcryptjs` with 12 rounds, role always `user` (never taken from the request).
+- [x] `P2-12` Login: compare hash; `req.session.regenerate()` (prevents session fixation); store `userId` and `role`. Cookie: `httpOnly`, `secure` in production, `sameSite: "strict"`, `maxAge` = `SESSION_TTL_DAYS`. Store: `connect-mongo`.
+- [x] `P2-13` Logout destroys the session and clears the cookie; `GET /auth/me` returns the current user or 401; `PATCH /auth/me` changes name, language and `retentionDays` (30, 90 or 365); `DELETE /auth/me` deletes the account and everything it owns after the password is re-entered (never the last active admin).
+- [x] `P2-14` `requireAuth` (loads the user each request; inactive users get 401) and `requireRole(...roles)`; ownership checks inside controllers. All enforcement on the server.
+- [x] `P2-15` `middleware/rateLimit.js`: one function `rateLimit({ name, max, windowMinutes, by })` that increments a `RateLimit` document with `findOneAndUpdate` + `$inc` (upsert) and returns 429 `RATE_LIMIT` over the max. Limits: login 10 per 15 min per IP; general 100 per min per IP; uploads 5 per hour per user; questions 20 per hour per user.
 
 #### 2.4 Core routes
 
-- [ ] `P2-16` Document types and risk categories: CRUD for admin; read for everyone.
-- [ ] `P2-17` Users (admin): paginated list with filters (`role`, `isActive`, name/email search); change role, specialties, active flag.
-- [ ] `P2-18` Documents without upload: list (pagination + filters `type`, `status`, `severity`, date range; `.lean()`), details with clauses, `PATCH` title/retention, delete. Upload comes in Phase 4.
-- [ ] `P2-19` Serve `openapi.yaml` at `/api/docs`.
+- [x] `P2-16` Document types and risk categories: CRUD for admin; read for everyone.
+- [x] `P2-17` Users (admin): paginated list with filters (`role`, `isActive`, name/email search); change role, specialties, active flag.
+- [x] `P2-18` Documents without upload: list (pagination + filters `type`, `status`, `severity`, date range; `.lean()`), details with clauses, `PATCH` title/retention, delete. Upload comes in Phase 4.
+- [x] `P2-19` Serve `openapi.yaml` at `/api/docs`.
 
 #### 2.5 Tests and staging deploy
 
-- [ ] `P2-20` Integration tests (15 in this phase): register 201; duplicate email 409; wrong password 401; login sets an `httpOnly` cookie; `me` with session 200 and without 401; logout then `me` 401; user on admin route 403; another user's document 404; invalid id 400 with code `INVALID_ID`; health 200; paginated list shape; filter by type; create type without name 400; deleting a document removes its clauses; login rate limit 429.
-- [ ] `P2-21` `vercel.json` and `api/index.js`: build the client into `client/dist`; rewrite `/api/*` to the function and everything else to `index.html`; `regions: ["fra1"]`; `maxDuration: 300`; `includeFiles` for the bundled Arabic data, `tesseract.js-core` and only the Linux x64 `onnxruntime-node` binary, and `excludeFiles` for `onnxruntime-web` and the other platforms (the Node build never loads them; this keeps the function far under 250 MB, found in `P0-08`); `git.deploymentEnabled: false` (deploys only through GitHub Actions).
-- [ ] `P2-22` Staging = Vercel Preview environment with the Atlas `staging` database (env vars set per environment by the user); run migrations and seed on staging.
-- [ ] `P2-23` `ci.yml`: install, lint, tests, `gitleaks`, `npm audit --audit-level=high` on every PR and push; required check on `main`.
+- [x] `P2-20` Integration tests (15 in this phase): register 201; duplicate email 409; wrong password 401; login sets an `httpOnly` cookie; `me` with session 200 and without 401; logout then `me` 401; user on admin route 403; another user's document 404; invalid id 400 with code `INVALID_ID`; health 200; paginated list shape; filter by type; create type without name 400; deleting a document removes its clauses; login rate limit 429.
+- [x] `P2-21` Status: done. `P5-01` switched the build: `installCommand` installs `server/` and `client/`, `buildCommand` is `npm run build --prefix client`. Earlier note: done for the server. Until `P5-01` creates `client/`, the build command only writes a one-line placeholder `client/dist/index.html` (Vercel refuses an empty output folder); `P5-01` switches it to the client build. The `tesseract.js`/`onnxruntime` include and exclude globs are added in Phase 4 with those packages. `includeFiles` already carries `docs/api/openapi.yaml` and `swagger-ui-dist`. Task: `vercel.json` and `api/index.js`: build the client into `client/dist`; rewrite `/api/*` to the function and everything else to `index.html`; `regions: ["fra1"]`; `maxDuration: 300`; `includeFiles` for the bundled Arabic data, `tesseract.js-core` and only the Linux x64 `onnxruntime-node` binary, and `excludeFiles` for `onnxruntime-web` and the other platforms (the Node build never loads them; `P0-08` measured the deployed function at 270 MB with Model B, and it built and ran; if a later build is refused for size, set `CLAUSE_MODEL=off`, approved by the user); `git.deploymentEnabled: { "main": false }` (production deploys only through GitHub Actions; Preview deploys of other branches come from Vercel's Git integration, decision D-17).
+- [x] `P2-22` Status: done. Atlas `staging` migrated (3 migrations) and seeded (23 accounts, 3 documents), checked locally (health 200, demo login 200, 3 documents). The Preview deploy https://iqra-li-git-feat-phase-2-server-huawei2.vercel.app returns `/api/health` 200 with `db: "up"` and the 6 document types (Preview env vars set on the `iqra-li` project; branches deploy from Vercel, D-17). Task: Staging = Vercel Preview environment with the Atlas `staging` database (env vars set per environment by the user); run migrations and seed on staging.
+- [x] `P2-23` Status: done. Phase 5 added the client steps (install, lint, tests, build, audit) inside the same `ci` job, so the required check name stays `ci`. `.github/workflows/ci.yml` written (job `ci`, `server/` only until `P5-01` adds the client); first run passed on PR #3; `ci` is a required check on `main` (checked with the GitHub API). Task: `ci.yml`: install, lint, tests, `gitleaks`, `npm audit --audit-level=high` on every PR and push; required check on `main`.
 
 **Hands over:** to Phase 4 — `Document`, `Clause`, `Deadline` models and document routes; to Phase 5 — final auth contract and demo accounts.
 **Checks:** server check command; `curl https://<preview-url>/api/health`.
@@ -535,30 +536,30 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 
 #### 3.1 Clauses
 
-- [ ] `P3-01` `ml/src/fill_templates.py`: fill template blanks with fake Egyptian names, dates, amounts. Priority: employment, rental, bank until each type has ≥ 100 documents. Output to `dataset/filled/`.
-- [ ] `P3-02` **Clause splitter written once in JS**: `server/src/services/analysis/clauseSplitter.js` with unit tests. Splits on «البند», «أولاً/ثانياً…», Arabic and Western numerals, bullets. Input: array of lines; output: clauses with `lineStart`, `lineEnd`, `text`.
-- [ ] `P3-03` `server/scripts/export-clauses.js` runs the same splitter over `dataset/text` and `dataset/filled` → `ml/data/clauses.jsonl`. **Training and production split text identically.**
-- [ ] `P3-04` Run the same "text layer is sound" check from step 1 of 4.2 on every PDF in the dataset (not only the lam-alef rows in `notes`). For pages that fail, replace the text in `dataset/text` with `tesseract.js` OCR text, and record the page count per document in `manifest.csv` `notes`. Known failures from `P0-08`: `hsbc_balance_transfer` (no Arabic in the layer), `court_07` pages 2–3, `hsbc_insurance` (garbled).
+- [x] `P3-01` Status: done. 157 filled copies (employment 68, rental 55, bank 34), so each of the three types has 100 documents; filled from the 117 templates with at least 3 blanks; fixed seed; list in `dataset/filled/filled.csv`. Task: `ml/src/fill_templates.py`: fill template blanks with fake Egyptian names, dates, amounts. Priority: employment, rental, bank until each type has ≥ 100 documents. Output to `dataset/filled/`.
+- [x] `P3-02` Status: done, 6 unit tests; returns `clauseId` (`c1`…) too; text before the first heading is its own clause. Task: **Clause splitter written once in JS**: `server/src/services/analysis/clauseSplitter.js` with unit tests. Splits on «البند», «أولاً/ثانياً…», Arabic and Western numerals, bullets. Input: array of lines; output: clauses with `lineStart`, `lineEnd`, `text`.
+- [x] `P3-03` Status: done. 1336 texts, 11723 clauses (median 214 characters). Each row has `docId`, `type`, `source`, `templateId`, `clauseId`, `lineStart`, `lineEnd`, `text`. Task: `server/scripts/export-clauses.js` runs the same splitter over `dataset/text` and `dataset/filled` → `ml/data/clauses.jsonl`. **Training and production split text identically.**
+- [x] `P3-04` Status: done. `pdfText.js` (`checkPageText`, the rule of 4.2 step 1) and `ocr.js` (bundled `ara.traineddata.gz`) are written now and reused in Phase 4. 138 PDFs, 458 pages: 255 pages in 87 PDFs failed (177 swapped lam-alef, 76 under 30 Arabic letters, 2 garbled), including the three known cases. Failed pages were rendered at 200 dpi (PyMuPDF) and read by `tesseract.js`; the whole text of those 87 PDFs was rebuilt page by page (sound pages from `unpdf`, others from OCR), old text kept in `dataset/manifests/text-before-p3-04/`. Median confidence 80; **88 pages are under 70** (dense bilingual bank pages such as `bank_04` and `hsbc_insurance`), which the pipeline would send to Gemini; re-read them with Gemini after `P0-06`. `pages` and `notes` updated for all 138 PDF rows; `verify_manifest.py` passes. Task: Run the same "text layer is sound" check from step 1 of 4.2 on every PDF in the dataset (not only the lam-alef rows in `notes`). For pages that fail, replace the text in `dataset/text` with `tesseract.js` OCR text, and record the page count per document in `manifest.csv` `notes`. Known failures from `P0-08`: `hsbc_balance_transfer` (no Arabic in the layer), `court_07` pages 2–3, `hsbc_insurance` (garbled).
 
 #### 3.2 Labeling
 
-- [ ] `P3-05` `ml/src/prelabel_gemini.py`: pre-label with Gemini Flash-Lite; cache results on disk; respect free-tier rate limits.
-- [ ] `P3-06` Human review of every clause in `labels.csv` (Google Sheets), split across the team. 200 clauses labeled by two people to measure agreement.
-- [ ] `P3-07` Target 4000–6000 clauses, ≥ 150 per risk. Short categories: keyword search in the dataset to find more.
-- [ ] `P3-08` **Gold test set:** the 43 original documents and the phone photos, labeled by hand **without** Gemini pre-labels, to avoid bias.
+- [x] `P3-05` Status: done, in Node (`server/scripts/prelabel-gemini.js`, decisions.md 6). 8732 distinct clauses (11723 before removing duplicates); every one labeled by `gemini-3.1-flash-lite` and 7173 by `gemini-3.5-flash-lite`, with the whole labeling guide in the prompt; results cached in `ml/data/prelabels/`. Task: `ml/src/prelabel_gemini.py`: pre-label with Gemini Flash-Lite; cache results on disk; respect free-tier rate limits.
+- [x] `P3-06` Status: done differently (decisions.md 6, the user works alone). Two Gemini labelers instead of the team; kappa between them on 7073 clauses: 83% exact agreement, ≥ 0.70 for 8 of 12 risks (lowest `waiver_of_right` 0.57). A code from one labeler only is kept when its keyword signal is in the text. `ml/src/build_labels.py` writes `labels.csv`: 11712 clauses, 1437 marked uncertain. Task: Human review of every clause in `labels.csv` (Google Sheets), split across the team. 200 clauses labeled by two people to measure agreement.
+- [x] `P3-07` Status: done, partly with written clauses. 8732 distinct real clauses; 7 rare risks are too few in the data, so 532 written clauses (plus 120 near misses), each checked against the guide, go to **train only** (`server/scripts/synth-clauses.js`). Train now has 92 to 428 examples per risk; under 150 are `non_compete` 92, `annual_increase` 119, `guarantor` 142; the free quota stopped generation. Task: Target 4000–6000 clauses, ≥ 150 per risk. Short categories: keyword search in the dataset to find more.
+- [x] `P3-08` Status: done differently. 568 clauses from the gold originals (548 distinct): 263 where both labelers agreed, 285 decided by hand by Claude with the guide (`ml/data/review.jsonl`). No team and no real photos, so Gemini rows of `P3-15` are biased. Task: **Gold test set:** the 43 original documents and the phone photos, labeled by hand **without** Gemini pre-labels, to avoid bias.
 
 #### 3.3 Splits and training
 
-- [ ] `P3-09` `splits.json`: split by source template; `near_duplicate` documents go with their original. 70 / 15 / 15.
-- [ ] `P3-10` Model A (`01_type_classifier.ipynb`): TF-IDF char 2–5 grams, class weights, macro-F1 target ≥ 0.90; export `type-classifier.json` (≤ 20000 features, < 5 MB).
-- [ ] `P3-11` `typeClassifier.js` reads the same JSON. **Parity test:** 20 texts, Python vs JS probability difference < 1e-6.
-- [ ] `P3-12` Model B (`02_clause_model.ipynb`, Colab GPU): AraBERT v02 multi-label (13 outputs: 12 risks + `none`), weighted BCE, 3–5 epochs, per-label thresholds tuned for recall. Compare with ARBERTv2.
-- [ ] `P3-13` Export ONNX int8, push to a Hugging Face model repo; `thresholds.json` into `server/ml-models/`. **Parity test:** 20 clauses, Python vs Transformers.js.
-- [ ] `P3-14` Phone photos: ≥ 50 photos of printed filled templates (varied light and angles) with ground-truth text, for character error rate (CER) of `tesseract.js`.
+- [x] `P3-09` Status: done (`ml/src/build_splits.py`). 1331 documents in 1139 groups; each type 70/15/15 (±1). Exact duplicates are left out. The 42 gold originals with text (`P3-08`; `employment_04` is scanned) and their filled copies always go to test, so the gold set is never trained on. Task: `splits.json`: split by source template; `near_duplicate` documents go with their original. 70 / 15 / 15.
+- [x] `P3-10` Status: done. C = 16 chosen on val; final model on train + val; **test macro-F1 0.992** (198 documents; one `other` predicted as `ownership`); 20000 features, 2.26 MB; text = first 4000 characters after the shared `prepareText` steps; report in `ml/reports/01_type_classifier.md`; nbmake passes on a copy. Limit: the test texts are clean typed text, and English documents are rare in the data (English test texts lean to `bank`). Task: Model A (`01_type_classifier.ipynb`): TF-IDF char 2–5 grams, class weights, macro-F1 target ≥ 0.90; export `type-classifier.json` (≤ 20000 features, < 5 MB).
+- [x] `P3-11` Status: done. Largest difference on the 20 parity texts: 5e-11 (texts written for the test, not taken from the dataset). Task: `typeClassifier.js` reads the same JSON. **Parity test:** 20 texts, Python vs JS probability difference < 1e-6.
+- [x] `P3-12` Status: done on the laptop GPU (decisions.md 6, 6.1). AraBERT v02 chosen on val (0.672 vs ARBERTv2 0.652). Final run: test macro-F1 0.665, gold 0.663; input `[<type>] <clause>`, lr 5e-5, 10 epochs, F1 thresholds on val (0.5 for labels with < 10 val examples). Two runs with the same settings gave gold 0.663 and 0.705. Report `ml/reports/02_clause_model.md`. Task: Model B (`02_clause_model.ipynb`, Colab GPU): AraBERT v02 multi-label (13 outputs: 12 risks + `none`), weighted BCE, 3–5 epochs, per-label thresholds tuned for recall. Compare with ARBERTv2.
+- [x] `P3-13` Status: done. Uploaded to `MohamedddIsmailll/iqra-li-clause-risk`; loads from the Hub with the same parity (5e-7); runs on Preview with `CLAUSE_MODEL=onnx` (first cold call 5.5 s for the model, then under 1 s; `vercel.json` ships the linux/x64 ONNX runtime, decisions.md 6.2). Before: int8 ONNX 136 MB (per-channel quantization; the default one lost half the F1), gold macro-F1 of the int8 file 0.666; `thresholds.json` in `server/ml-models/`; `clauseModel.js` runs it with Transformers.js, **parity on 20 clauses: 5e-7** (`tests/unit/clauseModel.test.js`, runs where the model folder exists). Repo `MohamedddIsmailll/iqra-li-clause-risk` created (public); the upload `server/scripts/push-clause-model.js` waits for `HF_TOKEN` in `server/.env`. Task: Export ONNX int8, push to a Hugging Face model repo; `thresholds.json` into `server/ml-models/`. **Parity test:** 20 clauses, Python vs Transformers.js.
+- [x] `P3-14` Status: done with simulated photos (decisions.md 6). 50 sound PDF pages turned into phone-like photos (`ml/src/simulate_photos.py`: tilt, perspective, shadow, blur, JPEG). Median CER on reliable pages: clean scan 0.20, photo 0.35; median confidence 79 vs 67, so real photos mostly go to the Gemini fallback (under 70). Report `ml/reports/04_photo_ocr.md`. Task: Phone photos: ≥ 50 photos of printed filled templates (varied light and angles) with ground-truth text, for character error rate (CER) of `tesseract.js`.
 
 #### 3.4 Measurement
 
-- [ ] `P3-15` Comparison on the gold set in `ml/reports/`: keyword rules vs AraBERT vs ARBERTv2 vs Gemini-only. Precision, recall, F1 per risk; analysis time.
+- [x] `P3-15` Status: done (`ml/reports/03_method_comparison.md`). Gold macro-F1: keyword rules 0.512, Model B int8 0.666, Gemini alone 0.767 (`3.5-flash-lite`) and 0.860 (`3.1-flash-lite`) on 356 clauses, with a bias note (gold labels partly from Gemini). Model B about 60 ms per clause in Node. Task: Comparison on the gold set in `ml/reports/`: keyword rules vs AraBERT vs ARBERTv2 vs Gemini-only. Precision, recall, F1 per risk; analysis time.
 
 **Hands over:** `type-classifier.json`, Model B on Hugging Face, `thresholds.json`, tested splitter.
 **Checks:** notebook run with nbmake (on a copy); `npm test -- typeClassifier clauseSplitter` in `server/`.
@@ -573,11 +574,11 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 
 #### 4.1 Upload and storage
 
-- [ ] `P4-01` `POST /uploads/sign` (`services/storage.js`): returns a Cloudinary signature for folder `docs/<userId>/`, type `authenticated`, `allowed_formats: jpg,png,pdf`. Limits: max 5 pages per document, 8 MB per image, 10 MB per PDF (Cloudinary free limit).
-- [ ] `P4-02` Image preparation through Cloudinary transformation URLs (no image library on our server): limit width to 2000 px, grayscale for OCR; a PDF page `n` is delivered as a JPG with `pg_n`.
-- [ ] `P4-03` `GET /documents/:id/pages/:n`: check ownership (owner or viewer), fetch the page JPG from Cloudinary with a server-side signed URL (`pg_n`, `w_2000`), and send the bytes with `Cache-Control: private, no-store`. The Cloudinary URL never reaches the browser. (Free-plan expiring URLs cannot carry transformations; found in `P0-08`.)
-- [ ] `P4-04` Explicit consent at upload: «النص بعد إخفاء الأرقام الشخصية بيتبعت لخدمة Google». Without it → 400 `CONSENT_REQUIRED`.
-- [ ] `P4-05` `POST /documents` with `{ title, files: [publicId...], consent }`: checks every `publicId` is inside the user's folder and exists, checks magic bytes of the first downloaded bytes (`FF D8` JPEG, `89 50 4E 47` PNG, `%PDF`), returns 202 with the document id, and starts `jobs/analyzeDocument.js` through `utils/runInBackground.js` (`waitUntil` on Vercel). One running analysis per user (another → 409 `ANALYSIS_RUNNING`).
+- [x] `P4-01` Status: done; checked live against Cloudinary (signed upload of `court_07.pdf`, `public_id` starts with `docs/<userId>/`, test file deleted). Task: `POST /uploads/sign` (`services/storage.js`): returns a Cloudinary signature for folder `docs/<userId>/`, type `authenticated`, `allowed_formats: jpg,png,pdf`. Limits: max 5 pages per document, 8 MB per image, 10 MB per PDF (Cloudinary free limit).
+- [x] `P4-02` Image preparation through Cloudinary transformation URLs (no image library on our server): limit width to 2000 px, grayscale for OCR; a PDF page `n` is delivered as a JPG with `pg_n`.
+- [x] `P4-03` `GET /documents/:id/pages/:n`: check ownership (owner or viewer), fetch the page JPG from Cloudinary with a server-side signed URL (`pg_n`, `w_2000`), and send the bytes with `Cache-Control: private, no-store`. The Cloudinary URL never reaches the browser. (Free-plan expiring URLs cannot carry transformations; found in `P0-08`.)
+- [x] `P4-04` Explicit consent at upload: «النص بعد إخفاء الأرقام الشخصية بيتبعت لخدمة Google، والصفحة اللي صورتها مش واضحة بتتبعت صورتها كاملة» (changed in Phase 4, decision M-11: the step 2 fallback sends a page image, which cannot be redacted). Without it → 400 `CONSENT_REQUIRED`.
+- [x] `P4-05` `POST /documents` with `{ title, files: [publicId...], consent }`: checks every `publicId` is inside the user's folder and exists, checks magic bytes of the first downloaded bytes (`FF D8` JPEG, `89 50 4E 47` PNG, `%PDF`), returns 202 with the document id, and starts `jobs/analyzeDocument.js` through `utils/runInBackground.js` (`waitUntil` on Vercel). One running analysis per user (another → 409 `ANALYSIS_RUNNING`).
 
 #### 4.2 Analysis job (`jobs/analyzeDocument.js` calls `services/analysis/pipeline.js`)
 
@@ -594,11 +595,11 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 | 9 Deadlines | `deadlines.js` | Parse dates; relative deadlines without a start date get `needsConfirmation` | saved without a date |
 | 10 Save | `pipeline.js` | Clauses, deadlines, `processingMs`; status `done`; notification | `failed` with a code |
 
-- [ ] `P4-06` … `P4-15` Implement steps 1–10 in order; each file has unit tests (Gemini, Cloudinary, Ably and Tesseract mocked in tests).
-- [ ] `P4-16` After each page and stage: save `stage` and `percent` on the document and publish `analysis:progress` (UI text like «بقرا صفحة 2 من 3»).
-- [ ] `P4-17` Time guard: the job checks elapsed time; if it passes 240 s it stops cleanly with `failed` / `TIMEOUT` (the user can retry). External calls retry with a short growing delay on 429/503.
-- [ ] `P4-18` «اسأل عن ورقتك»: question + redacted text to Gemini; the answer (in the user's language) must cite a clause id that exists, otherwise «مش لاقي إجابة في ورقتك».
-- [ ] `P4-19` **Measure on a preview deploy:** 1, 3 and 5-page documents (photos and PDFs): total time, time per stage, cold vs warm. Record in `docs/decisions.md`. **If a 3-page photo document takes more than 90 s,** apply in this order: Gemini OCR for photos, then `CLAUSE_MODEL=off`, then max 3 pages; tell the user before each change.
+- [x] `P4-06` … `P4-15` Status: done. Files: `readPages.js` (steps 1–2), `redact.js`, `typeClassifier.js`, `clauseSplitter.js` (per page, ids `c1`… across the document), `clauseModel.js` (off until `P3-13`), `gemini.js` (default model `gemini-3.5-flash`: `gemini-2.5-flash` is closed to new keys), `verify.js`, `deadlines.js`, `saveResults.js` (step 10), `pipeline.js`. Unit and integration tests mock Gemini, Cloudinary, Ably and Tesseract. Task: Implement steps 1–10 in order; each file has unit tests (Gemini, Cloudinary, Ably and Tesseract mocked in tests).
+- [x] `P4-16` After each page and stage: save `stage` and `percent` on the document and publish `analysis:progress` (UI text like «بقرا صفحة 2 من 3»).
+- [x] `P4-17` Time guard: the job checks elapsed time; if it passes 240 s it stops cleanly with `failed` / `TIMEOUT` (the user can retry). External calls retry with a short growing delay on 429/503.
+- [x] `P4-18` «اسأل عن ورقتك»: question + redacted text to Gemini; the answer (in the user's language) must cite a clause id that exists, otherwise «مش لاقي إجابة في ورقتك».
+- [x] `P4-19` Status: done; 6 documents (photos and PDFs, 1/3/5 pages) reached `done` on Preview. 3-page photos 25 s, slowest (5 photos) 82 s, cold health 2.6 s vs warm 0.33 s; no fallback needed. Table in `docs/decisions.md` section 5. Task: **Measure on a preview deploy:** 1, 3 and 5-page documents (photos and PDFs): total time, time per stage, cold vs warm. Record in `docs/decisions.md`. **If a 3-page photo document takes more than 90 s,** apply in this order: Gemini OCR for photos, then `CLAUSE_MODEL=off`, then max 3 pages; tell the user before each change.
 
 **Highlight method (keep simple):** OCR builds the text line by line and stores each line's box. The splitter returns line ranges, so a clause's highlight is the union of its lines' boxes on that page. No word-level matching.
 
@@ -613,21 +614,22 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 **Goal:** a clean React base in Arabic (RTL) and English (LTR), light and dark themes, with login and route guards.
 **Depends on:** Phase 2 (auth contract), `P1-08`, `P1-09`.
 
-- [ ] `P5-01` `client/` with Vite; `index.html` with `lang`, `dir` and `data-theme` set before first paint (no flash), viewport meta; dev proxy for `/api` to the local server.
-- [ ] `P5-02` Styles from `docs/design.md`: variables for the light theme and `[data-theme="dark"]`, default from `prefers-color-scheme`; self-hosted fonts with `font-display: swap`; `box-sizing` reset; `img { max-width: 100%; height: auto }`; mobile-first with breakpoints 768 and 1440; logical properties (`margin-inline-start`) so RTL and LTR both work with no extra CSS.
-- [ ] `P5-03` `api/client.js`: one `fetch` helper — same-origin cookies, JSON headers, checks `response.ok`, throws an error carrying the server `code`; on 401 clears the user and goes to login.
-- [ ] `P5-04` `AuthContext`: current user from `GET /auth/me` on load; `login`, `logout`, `register`.
-- [ ] `P5-05` `RealtimeContext`: after login, connect to Ably with `authUrl: "/api/v1/realtime/token"`, subscribe to `user:<id>`; close on logout. Pages subscribe to review channels when open.
-- [ ] `P5-06` `SettingsContext`: language (`ar`/`en`), theme (light/dark/system), font size (3 levels), high contrast; saved in `localStorage`; language also saved to the profile with `PATCH /auth/me`. Changing language updates `<html lang dir>`.
-- [ ] `P5-07` Routes and `ProtectedRoute` by role. **Real protection is on the server; this is for UX only.**
-- [ ] `P5-08` Login and register with live validation while typing (`utils/validators.js`, lecture 6 idea), `label` for each field, errors linked with `aria-describedby`.
-- [ ] `P5-09` Shared `ui/` components per `design.md`, including loading, empty and error states and `Pagination`.
-- [ ] `P5-10` Error screen for network failures and 5xx with a retry button.
-- [ ] `P5-11` `i18n/`: `ar.json`, `en.json`, and `index.js` with `t(key, params)` (about 20 lines, no library). Dates and numbers with `Intl.DateTimeFormat` / `Intl.NumberFormat` in the current language. Unit test: both files have exactly the same keys.
+- [x] `P5-01` Status: done. `public/boot.js` sets `lang`, `dir`, `data-theme`, contrast and font size from `localStorage` before the first paint (a small classic script, so a later CSP needs no inline hash). Task: `client/` with Vite; `index.html` with `lang`, `dir` and `data-theme` set before first paint (no flash), viewport meta; dev proxy for `/api` to the local server.
+- [x] `P5-02` Status: done. Fonts are the Arabic and Latin `woff2` subsets from Google Fonts (OFL) in `client/public/fonts/`; Reem Kufi is one variable file for 500–700. Task: Styles from `docs/design.md`: variables for the light theme and `[data-theme="dark"]`, default from `prefers-color-scheme`; self-hosted fonts with `font-display: swap`; `box-sizing` reset; `img { max-width: 100%; height: auto }`; mobile-first with breakpoints 768 and 1440; logical properties (`margin-inline-start`) so RTL and LTR both work with no extra CSS.
+- [x] `P5-03` Status: done. Only the code `UNAUTHENTICATED` clears the user (a wrong password at login is also 401 but must not). No connection becomes the client code `NETWORK`; a 5xx without JSON becomes `SERVER_ERROR`. Task: `api/client.js`: one `fetch` helper — same-origin cookies, JSON headers, checks `response.ok`, throws an error carrying the server `code`; on 401 clears the user and goes to login.
+- [x] `P5-04` Status: done. A `signedIn` flag in `localStorage` (not a secret; the cookie stays `httpOnly`) means a first-time guest does not call `GET /auth/me`, so the console shows no 401. Task: `AuthContext`: current user from `GET /auth/me` on load; `login`, `logout`, `register`.
+- [x] `P5-05` Status: done; tests mock `@ably/pubsub-device`. Pages use `useRealtime().userChannel`. Task: `RealtimeContext`: after login, connect to Ably with `authUrl: "/api/v1/realtime/token"`, subscribe to `user:<id>`; close on logout. Pages subscribe to review channels when open.
+- [x] `P5-06` Status: done. After login the account's language wins; a change while logged in is saved with `PATCH /auth/me`. The settings page with font size and contrast controls is `P6-10`. Task: `SettingsContext`: language (`ar`/`en`), theme (light/dark/system), font size (3 levels), high contrast; saved in `localStorage`; language also saved to the profile with `PATCH /auth/me`. Changing language updates `<html lang dir>`.
+- [x] `P5-07` Status: done. Paths now: `/`, `/login`, `/register`, `/documents` (a first «مستنداتي» list with the four states and pagination; `P6-07` adds filters and links). Task: Routes and `ProtectedRoute` by role. **Real protection is on the server; this is for UX only.**
+- [x] `P5-08` Status: done. A field shows its message once it was left or the form was sent, then updates while typing. Task: Login and register with live validation while typing (`utils/validators.js`, lecture 6 idea), `label` for each field, errors linked with `aria-describedby`.
+- [x] `P5-09` Status: done: `Button`, `Field`, `Icon`, `Spinner`, `Skeleton`, `EmptyState`, `ErrorState`, `Pagination`, and `document/RiskBadge`. `Modal` and the toast come with their first use in Phase 6 (delete confirmation, saved messages). Task: Shared `ui/` components per `design.md`, including loading, empty and error states and `Pagination`.
+- [x] `P5-10` Status: done (`ErrorState` with «حاول تاني», also when `GET /auth/me` fails on load). Task: Error screen for network failures and 5xx with a retry button.
+- [x] `P5-11` Status: done. Task: `i18n/`: `ar.json`, `en.json`, and `index.js` with `t(key, params)` (about 20 lines, no library). Dates and numbers with `Intl.DateTimeFormat` / `Intl.NumberFormat` in the current language. Unit test: both files have exactly the same keys.
 
 **Hands over:** base, shared components, contexts, translations.
 **Checks:** client check command.
 **Done when:** login, logout and session restore on reload work against a preview deploy, in both languages and both themes; zero console errors.
+**Status:** done on https://iqra-li-git-feat-phase-5-frontend-huawei2.vercel.app with a temporary account (deleted afterwards): register, wrong password message, login, reload restores the session, logout, Arabic/light and English/dark; the language is saved on the account; `/realtime/token` 200 and Ably connected; no console errors. Note for `P8-08`: the Vercel toolbar reported INP 263–418 ms on the email field during automated typing.
 
 ---
 
@@ -638,32 +640,32 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 
 #### 6.1 User
 
-- [ ] `P6-01` Upload: camera images or PDF, preview, consent, upload to Cloudinary with per-file status, then live analysis progress with an `aria-live` region.
-- [ ] `P6-02` Document view: page image with colored boxes over clauses (5.6 colors, always with icon and word); clause cards beside it on desktop, below on mobile; clicking a box opens its card and vice versa. Pages without boxes show text view.
-- [ ] `P6-03` Clause card: original text, «يعني إيه», «ليه خطير», «تعمل إيه» (English labels from `en.json`). `uncertain` → grey «غير مؤكد».
-- [ ] `P6-04` «اسمع» button with Web Speech API in the document language; clear message if no matching voice exists.
-- [ ] `P6-05` «اسأل عن ورقتك» with a link to the clause the answer is based on.
-- [ ] `P6-06` Deadlines: upcoming list, edit, confirm relative deadlines, «أضف لتقويمي» downloads `.ics`.
-- [ ] `P6-07` «مستنداتي»: server pagination, multi-filters (type, status, highest severity, date) kept in the URL query.
-- [ ] `P6-08` Share by email (read-only) and «مشارَك معي».
-- [ ] `P6-09` Request a review, follow its status, live chat with the reviewer.
-- [ ] `P6-10` Settings: language, theme, retention (30/90/365 days), font size, contrast, delete account.
+- [x] `P6-01` Status: done. `pages/user/Upload.jsx`; the browser checks type, size, page count and "one PDF alone" first (`utils/uploadRules.js`, same limits as the server). After `202` the person goes to the document page, which shows the progress (`components/document/AnalysisProgress.jsx`); a check every 15 s covers a missed Ably event. Task: Upload: camera images or PDF, preview, consent, upload to Cloudinary with per-file status, then live analysis progress with an `aria-live` region.
+- [x] `P6-02` Status: done. `pages/user/DocumentView.jsx` + `components/document/PageViewer.jsx`; a clause box is the union of its lines' boxes (`utils/clauses.js`). Cards sit beside the page from 1024 px (at 768 px the cards column would be under 300 px), stacked below that. Task: Document view: page image with colored boxes over clauses (5.6 colors, always with icon and word); clause cards beside it on desktop, below on mobile; clicking a box opens its card and vice versa. Pages without boxes show text view.
+- [x] `P6-03` Status: done. `components/document/ClauseCard.jsx`; headings follow the glossary in `copy-guide.md` 5.1 («ليه ده مهم» / "Why it matters"). Task: Clause card: original text, «يعني إيه», «ليه خطير», «تعمل إيه» (English labels from `en.json`). `uncertain` → grey «غير مؤكد».
+- [x] `P6-04` Status: done. `components/document/ListenButton.jsx` in the summary and in each open card; it waits up to 1 s for the voice list, then says `speech.noVoice` if no voice matches the paper's language (checked locally with an `ar-EG` voice). Task: «اسمع» button with Web Speech API in the document language; clear message if no matching voice exists.
+- [x] `P6-05` Status: done. `components/document/AskQuestion.jsx`; «ورّيني البند n» opens the clause's card, a clause without a card is quoted. Found while testing: a viewer of a share could ask; `questions.controller.js` now allows only the owner (FR-30), with a test. Task: «اسأل عن ورقتك» with a link to the clause the answer is based on.
+- [x] `P6-06` Status: done. The server routes in 5.2 did not exist yet and were added: `routes/deadlines.routes.js`, `utils/ics.js` (all-day event). Pages: «مواعيدي» (`pages/user/Deadlines.jsx`: to confirm first, then upcoming) and the paper's own list with an add form (`components/deadlines/`). Task: Deadlines: upcoming list, edit, confirm relative deadlines, «أضف لتقويمي» downloads `.ics`.
+- [x] `P6-07` Status: done. `components/document/DocumentFilters.jsx`; every change goes to the URL query and back to page 1; no match offers «امسح الفلاتر». Task: «مستنداتي»: server pagination, multi-filters (type, status, highest severity, date) kept in the URL query.
+- [x] `P6-08` Status: done. Server: `routes/shares.routes.js` and `POST/GET /documents/:id/shares` (the viewer gets a `document_shared` notification). Client: `SharePanel.jsx` in the paper and `pages/user/SharedWithMe.jsx`; a viewer sees «الورقة دي متشاركة معاك للقراءة بس.» and no owner tools. Task: Share by email (read-only) and «مشارَك معي».
+- [x] `P6-09` Status: done for the user side. Server: create, list, read and the chat messages (`routes/reviews.routes.js`); the reviewer's queue, claim and finish are `P6-11`/`P6-13`. Client: `ReviewPanel.jsx`, «طلبات المراجعة» and `components/review/ReviewChat.jsx` (asks Ably for a fresh token, then subscribes to `review:<id>`). Live delivery between two people is checked in group 4, when a reviewer can claim. Task: Request a review, follow its status, live chat with the reviewer.
+- [x] `P6-10` Status: done. `pages/user/Settings.jsx`; deleting asks for the password and a browser confirmation, then logs out (checked locally: the paper, its share and its files went with the account). Also from this group: below 1024 px the header links sit behind «القائمة» (seven links overflowed at 375 and 768 px); confirmations use `window.confirm` and `role="status"` lines instead of the `Modal` and toast `P5-09` planned. Task: Settings: language, theme, retention (30/90/365 days), font size, contrast, delete account.
 
 #### 6.2 Reviewer
 
-- [ ] `P6-11` Queue: requests matching the reviewer's specialties, pagination and filters (type, status, date). No content before claiming.
-- [ ] `P6-12` Review editor: change severity, categories and explanation per clause; add a missed clause; every edit counts as a correction.
-- [ ] `P6-13` Live chat with the user (REST send + Ably receive); finishing the review sends a notification.
+- [x] `P6-11` Status: done (checked on Preview at `7abf927`: the queue shows type, pages and date only; claiming opens the editor). Server: `GET /review-requests` takes `view=queue|mine`, `status`, `type`, `from`, `to` for reviewers; queue items have no title and no owner. `PATCH /review-requests/:id` `{ status: "claimed" }` updates only while the request is still open, so a second claim is 409 `INVALID_STATE`. Client: `pages/reviewer/Queue.jsx` («طلبات مستنية» / «طلباتي», filters in the URL). Reviewers land on `/reviewer` after login (`utils/homePath.js`); «مستنداتي» is for the user role only. The demo reviewer on staging also got the `bank` specialty for the Preview test. Task: Queue: requests matching the reviewer's specialties, pagination and filters (type, status, date). No content before claiming.
+- [x] `P6-12` Status: done (on Preview: one clause corrected, one missed clause added). Found on Preview: the three text fields sat beside their labels; they now use the `field` column layout. `PATCH /clauses/:id` and `POST /documents/:id/clauses` (`controllers/clauses.controller.js`), only for the reviewer holding a claimed request; each save sets `editedBy`/`editedAt` and recomputes the paper's `highestSeverity`. Client: `pages/reviewer/ReviewEditor.jsx` + `components/review/ClauseEditor.jsx` (one form per clause, plus one for a missed clause). Task: Review editor: change severity, categories and explanation per clause; add a missed clause; every edit counts as a correction.
+- [x] `P6-13` Status: done (on Preview, two browsers: messages arrive live both ways without a reload; finishing shows «البنود المصححة: 2»). Found on Preview: the owner's request page kept «مستني مراجع» after a claim until reloaded; `pages/user/ReviewView.jsx` now listens for `notification:new` that links to it and reads the request again (client test added). `{ status: "done" }` counts the corrected clauses into `correctedCount` and notifies the owner (`review_done`); claiming notifies too (`review_claimed`). Finishing asks with `window.confirm`, like `P6-10`. Task: Live chat with the user (REST send + Ably receive); finishing the review sends a notification.
 
 #### 6.3 Admin
 
-- [ ] `P6-14` Dashboard (Recharts, loaded with `React.lazy`): documents by type, risk distribution, **corrected-clause ratio as the AI accuracy metric**, average processing time; date-range filter.
-- [ ] `P6-15` Users and reviewers table: pagination, filters, search; change role, specialties, active flag.
-- [ ] `P6-16` Manage document types and risk categories (Arabic and English names).
+- [x] `P6-14` Dashboard (Recharts, loaded with `React.lazy`): documents by type, risk distribution, **corrected-clause ratio as the AI accuracy metric**, average processing time; date-range filter. *(Done: checked locally; Recharts is only in the lazy `Dashboard` chunk; pushed at `f8fb1b6`; the user accepted it without a Preview test.)*
+- [x] `P6-15` Users and reviewers table: pagination, filters, search; change role, specialties, active flag. *(Done: checked locally; pushed at `f8fb1b6`; accepted by the user without a Preview test.)*
+- [x] `P6-16` Manage document types and risk categories (Arabic and English names). *(Done: checked locally; pushed at `f8fb1b6`; accepted by the user without a Preview test.)*
 
 #### 6.4 Public
 
-- [ ] `P6-17` Home and privacy pages per `design.md` and `copy-guide.md`: what the service does, how it works in three steps, a real analyzed sample page from the seed, privacy and limits statement; both languages.
+- [x] `P6-17` Home and privacy pages per `design.md` and `copy-guide.md`: what the service does, how it works in three steps, a real analyzed sample page from the seed, privacy and limits statement; both languages. *(Built and checked locally: the sample is the seed's rental paper in Arabic and its loan paper in English, copied to `client/src/data/sample-pages.json`; pushed at `9248561`, waits for your approval.)*
 
 **Hands over:** complete UI for testing and review.
 **Checks:** client check command; manual run of the three role journeys on a preview deploy at 375, 768 and 1440 px, in both languages and both themes.
@@ -729,14 +731,36 @@ Technical collections (not business entities): `sessions` (managed by `connect-m
 
 ---
 
+### Phase R — UI redesign (added with the user, 2026-12-12)
+
+**Goal:** a professional, animated interface with its own identity, so the product does not look like plain text on a dark page or like a generated template.
+**Depends on:** Phase 6. Replaces phases 7 and 8, which the user dropped (D-19).
+**Direction (chosen by the user): A, "stamp paper".** The look comes from Egyptian official paper: a light background with a fine guilloche line pattern drawn in SVG, like certificates and revenue stamps; dark ink blue as the identity color; stamp red only for the stamp and for high risk. Signature motion: a stamp lands when an analysis finishes, and a pen marks the clauses one after another.
+**Rules that stay:** plain CSS (`@keyframes`, `transition`, `IntersectionObserver`, View Transitions), no new library, SVG drawn in JSX, every text through `t()`, no `dangerouslySetInnerHTML`, `prefers-reduced-motion` stops all motion, WCAG 2.1 AA contrast, mobile speed kept.
+
+- [x] `R-00` Remove the auto-delete promise (home, privacy page, settings retention choice, document retention line), because `P7-03` will not be built. *(Done; a «امسح الورقة» panel was added to the document view, since the privacy page promises it.)*
+- [ ] `R-01` Foundation: new light and dark palette, type scale, guilloche pattern, radius and depth rules, motion tokens; rewrite `docs/design.md`. *(Done: `variables.css`, `guilloche.css`, contrast measured in design.md 2.3.)*
+- [x] `R-02` Motion system: `styles/motion.css`, a small `useInView` hook, page transitions with the View Transitions API, reduced-motion rules. *(Built with a CSS entrance keyed by the path instead of View Transitions; approved by the user 2026-12-12.)*
+- [x] `R-03` App shell: header, desktop sidebar, mobile bottom bar, footer, page header. *(Built as an ink-blue letterhead header (one row on phones), sheets with a guilloche strip, and a guilloche footer; no sidebar or bottom bar. Approved by the user 2026-12-12.)*
+- [x] `R-04` Public pages: home (the sample paper gets marked live, then stamped; illustrated steps), privacy, login and register.
+- [x] `R-05` User screens: my documents, upload (scan line), document view (marks drawn in, card links), deadlines, shared, reviews, settings.
+- [x] `R-06` Reviewer and admin screens: queue, clause editor, dashboard (numbers count up, charts draw in), accounts, paper and risk types. *(Done; the dashboard was checked by its tests only, not by eye.)*
+- [x] `R-07` States: paper-like loading skeletons, illustrated empty states, error states.
+- [x] `R-08` Check (takes over `P8-06` and `P8-07`): every page at 375, 768, 1440 px in both languages and both themes, with motion on and reduced; AA contrast; zero console errors; Lighthouse mobile; all tests; Preview test; screenshots in `docs/design/`. *(Local part done 2026-12-12: 71 client tests, lint, format, build; no overflow on 9 pages at 375 / 768 / 1440 in ar light and en dark; console clean except the known local `/realtime/token` 500; contrast AA; 15 screenshots. On Preview at `329aa17` (reviewer account): 7 pages × 375 / 768 / 1440 × both languages and themes = 84 checks with no overflow and an h1 each; no code errors in the console; home marks, stamp and step reveal play. `web-qa` on the local build: 25/25 (3 engines, 2 phones, WCAG 2.2 AA); Lighthouse mobile: performance 81 / accessibility 100 / best practices 100 / SEO 90; simulated LCP 5.1 s (observed 0.37 s) because of 362 KiB unused JavaScript on the home page. **Misses the 2.4 targets (≥ 85, LCP < 2.5 s); waits for the user to choose a fix.** Admin dashboard not checked by eye.)* *(Closed by the user 2026-12-12 with Lighthouse performance 81 accepted as is, D-20.)*
+
+**Checks:** client check command after each step; screenshots at the three sizes shown to the user after each step.
+**Done when:** every screen follows the new `docs/design.md`; `R-08` passes; the user approves the look.
+
+---
+
 ### Phase 9 — Production deploy, CI/CD, report, defense (M4, 60 marks)
 
 **Goal:** a stable production release with an automated pipeline, and a team ready for individual defense.
-**Depends on:** Phase 8.
+**Depends on:** Phase R (phases 7 and 8 were dropped, D-19).
 
 - [ ] `P9-01` Vercel Production environment with the Atlas `prod` database (env vars set by the user); migrations and seed.
-- [ ] `P9-02` `deploy.yml`: on a PR → checks, then a preview deploy and its URL in the job summary; on push to `main` → checks, `migrate-mongo up` on prod, `vercel build --prod` + `vercel deploy --prebuilt --prod`, then `curl` `/api/health` must return 200 or the job fails. Failed production deploys are rolled back with `vercel rollback` (documented in README).
-- [ ] `P9-03` `health.yml`: every 30 minutes, `GET /api/health` on production; a failure marks the run red and GitHub emails the team (the spec's "active health checks").
+- [ ] `P9-02` `deploy.yml` (Preview deploys come from Vercel's Git integration since `P2-22`, D-17): on a PR → checks; on push to `main` → checks, `migrate-mongo up` on prod, `vercel build --prod` + `vercel deploy --prebuilt --prod`, then `curl` `/api/health` must return 200 or the job fails. Failed production deploys are rolled back with `vercel rollback` (documented in README). *(Written 2026-12-12: `deploy.yml` reuses `ci.yml`, then migrate, seed, deploy, health; waits for the GitHub secrets.)*
+- [ ] `P9-03` `health.yml`: every 30 minutes, `GET /api/health` on production; a failure marks the run red and GitHub emails the team (the spec's "active health checks"). *(Written 2026-12-12; uses the `PROD_URL` repo variable.)*
 - [ ] `P9-04` `README.md`: live URL, architecture diagram, demo accounts for the 3 roles, local run steps, pipeline description, docs links; screenshots in both languages.
 - [ ] `P9-05` Final PDF report: problem, architecture, ERD, decisions and reasons (with `P0-08` and `P4-19` numbers), both models with the comparison table, security, tests, design, limits.
 - [ ] `P9-06` Written 20-minute demo script: from photographing a page to reviewer correction and the admin dashboard, switching language once.

@@ -1,0 +1,238 @@
+/* The header is the ink-blue band of an official letterhead (R-03): a quiet guilloche runs through
+   it, and the current page is marked by a white bar under its link. */
+.header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-block: var(--sp-2);
+  padding-inline: var(--sp-3);
+  background: var(--header-bg);
+  color: var(--header-ink);
+  border-block-end: 1px solid var(--header-line);
+  isolation: isolate;
+}
+
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--header-ink);
+  -webkit-mask: var(--guilloche-band) repeat center / auto 100%;
+  mask: var(--guilloche-band) repeat center / auto 100%;
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+.header-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: 2.75rem;
+  color: var(--header-ink);
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.header-name:hover {
+  color: var(--header-ink);
+}
+
+.header-seal {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  transition: transform var(--dur) var(--ease-stamp);
+}
+
+.header-seal-thin {
+  stroke-width: 0.8;
+  stroke-dasharray: 1.2 1.8;
+}
+
+.header-name:hover .header-seal {
+  transform: rotate(-14deg);
+}
+
+/* Below 1024 px the links are a list under «القائمة» (a user has seven of them). */
+.header-menu-button {
+  order: 2;
+  min-block-size: 2.75rem;
+  padding-inline: var(--sp-2);
+  background: transparent;
+  border: 1px solid var(--header-line);
+  border-radius: var(--radius);
+  color: var(--header-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.header-menu-button[aria-expanded="true"] {
+  background: var(--header-line);
+}
+
+.header-nav {
+  order: 3;
+  display: none;
+  flex-direction: column;
+  align-items: stretch;
+  inline-size: 100%;
+  padding-block: var(--sp-2);
+  border-block-start: 1px solid var(--header-line);
+}
+
+.header-nav-open {
+  display: flex;
+  animation: pop-in var(--dur) var(--ease-out);
+}
+
+.header-nav a,
+.header-nav .button-text {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: var(--sp-2);
+  color: var(--header-muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--dur-fast);
+}
+
+.header-nav a:hover,
+.header-nav .button-text:hover:not(:disabled) {
+  color: var(--header-ink);
+}
+
+/* The current page: full-strength text and a bar on the start edge (mobile) or underneath (desktop). */
+.header-nav a.active {
+  color: var(--header-ink);
+}
+
+.header-nav a::after {
+  content: "";
+  position: absolute;
+  inset-block: var(--sp-2);
+  inset-inline-start: 0;
+  inline-size: 3px;
+  background: currentColor;
+  border-radius: 2px;
+  transform: scaleY(0);
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.header-nav a.active::after {
+  transform: scaleY(1);
+}
+
+.header-nav a.active {
+  padding-inline-start: var(--sp-3);
+}
+
+.header-nav :focus-visible,
+.header :focus-visible {
+  outline-color: var(--header-ink);
+}
+
+/* On phones the language and theme sit in the top row, before «القائمة», so the bar stays one row. */
+.header-settings {
+  order: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-inline-start: auto;
+}
+
+.header-settings .button-text {
+  padding-inline: var(--sp-1);
+  color: var(--header-ink);
+}
+
+.header-theme select {
+  inline-size: auto;
+  max-inline-size: 5.5rem;
+  min-block-size: 2.75rem;
+  padding-inline: var(--sp-2);
+  background: transparent;
+  border: 1px solid var(--header-line);
+  border-radius: var(--radius);
+  color: var(--header-ink);
+  font-size: var(--fs-sm);
+}
+
+.header-theme option {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+@media (min-width: 768px) {
+  .header {
+    column-gap: var(--sp-6);
+    padding-inline: var(--sp-8);
+  }
+}
+
+/* One row only from 1024 px: at 768 px the links and the settings do not fit side by side. */
+@media (min-width: 1024px) {
+  .header {
+    flex-wrap: nowrap;
+    padding-block: 0;
+  }
+
+  .header-menu-button {
+    display: none;
+  }
+
+  .header-nav,
+  .header-nav-open {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--sp-1);
+    inline-size: auto;
+    margin-inline-start: auto;
+    padding-block: 0;
+    border: 0;
+    animation: none;
+  }
+
+  .header-nav a,
+  .header-nav .button-text {
+    min-block-size: 4rem;
+    padding-inline: var(--sp-3);
+  }
+
+  .header-nav a.active {
+    padding-inline-start: var(--sp-3);
+  }
+
+  .header-nav a::after {
+    inset-block: auto 0;
+    inset-inline: var(--sp-3);
+    inline-size: auto;
+    block-size: 3px;
+    transform: scaleX(0);
+  }
+
+  .header-nav a.active::after {
+    transform: scaleX(1);
+  }
+
+  .header-nav,
+  .header-settings {
+    order: 0;
+  }
+
+  .header-settings {
+    margin-inline-start: 0;
+  }
+}

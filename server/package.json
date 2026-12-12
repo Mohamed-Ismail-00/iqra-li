@@ -1,0 +1,56 @@
+{
+  "name": "iqra-li-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Iqra Li API (Express + MongoDB)",
+  "main": "src/app.js",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "test": "jest --runInBand",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "migrate": "migrate-mongo up",
+    "seed": "node scripts/seed.js"
+  },
+  "dependencies": {
+    "@ably/pubsub-server": "^3.3.0",
+    "@google/genai": "^3.8.0",
+    "@huggingface/transformers": "^4.3.2",
+    "@vercel/functions": "^3.12.2",
+    "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.11.0",
+    "connect-mongo": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "helmet": "^8.3.0",
+    "mongoose": "^9.13.2",
+    "swagger-ui-express": "^5.0.1",
+    "tesseract.js": "^7.0.0",
+    "unpdf": "^2.2.3",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "eslint": "^10.16.0",
+    "jest": "^30.5.2",
+    "migrate-mongo": "^14.0.7",
+    "mongodb-memory-server": "^11.4.0",
+    "nodemon": "^3.1.14",
+    "prettier": "^3.10.2",
+    "supertest": "^7.3.2"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "globalSetup": "./tests/globalSetup.js",
+    "globalTeardown": "./tests/globalTeardown.js",
+    "setupFiles": [
+      "./tests/setupEnv.js"
+    ],
+    "testTimeout": 30000
+  }
+}

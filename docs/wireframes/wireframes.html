@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframes — اقرأ لي (P1-05)</title>
+<!--
+  Low-fidelity wireframes for P1-05. Open with ?s=<screen>&lang=ar|en.
+  Screens: home, login, upload, document, deadlines, queue, review, admin.
+  No s parameter shows every screen. Real colors, fonts and copy: docs/design.md, docs/copy-guide.md.
+  All names, amounts and dates are fake.
+-->
+<style>
+  :root {
+    --ink: #1a1a1a; --ink-2: #5a5a5a; --rule: #c4c4c0; --fill: #f2f2f0;
+    --high: #B42318; --medium: #B54708; --info: #1D4ED8; --unsure: #5E5E5B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 15px/1.6 "Segoe UI", Tahoma, sans-serif; color: var(--ink); background: #fff; }
+  ul, ol { padding-inline-start: 20px; }
+  section { display: none; }
+  section.on { display: block; }
+  section.on + section.on { border-block-start: 6px solid var(--ink); }
+  .screen-name { display: none; padding: 8px 16px; background: var(--fill); font-size: 13px; color: var(--ink-2); }
+  body.all .screen-name { display: block; }
+
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-block-end: 1px solid var(--rule); }
+  .bar .side { display: flex; align-items: center; gap: 10px; }
+  .logo { font-weight: 800; font-size: 19px; }
+  .nav { display: none; gap: 18px; color: var(--ink-2); }
+  .nav .cur { color: var(--ink); font-weight: 700; border-block-end: 2px solid var(--ink); }
+  .icon { min-width: 30px; padding-inline: 6px; height: 30px; border: 1px solid var(--rule); border-radius: 4px; display: inline-grid; place-items: center; font-size: 11px; color: var(--ink-2); }
+
+  main { padding: 16px; max-width: 1180px; margin-inline: auto; }
+  h1 { font-size: 25px; line-height: 1.3; margin-block: 12px 8px; }
+  h2 { font-size: 18px; margin-block: 18px 8px; }
+  h3 { font-size: 15px; }
+  .muted { color: var(--ink-2); font-size: 14px; }
+  .stack > * + * { margin-block-start: 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .between { justify-content: space-between; }
+
+  .btn { display: inline-block; border: 1.5px solid var(--ink); border-radius: 4px; padding: 7px 14px; font-weight: 600; background: #fff; white-space: nowrap; }
+  .btn.primary { background: var(--ink); color: #fff; }
+  .btn.small { padding: 3px 10px; font-size: 13px; }
+  .link { text-decoration: underline; font-weight: 600; }
+  .chip { border: 1px solid var(--rule); border-radius: 4px; padding: 2px 10px; font-size: 13px; }
+  .chip.cur { border-color: var(--ink); font-weight: 700; }
+
+  .box { border: 1px solid var(--rule); border-radius: 4px; padding: 14px; background: #fff; }
+  .soft { background: var(--fill); border-color: var(--fill); }
+  .ph { background: repeating-linear-gradient(45deg, #f4f4f2 0 8px, #e9e9e6 8px 16px); border: 1px dashed var(--rule); border-radius: 4px; display: grid; place-items: center; color: var(--ink-2); font-size: 13px; text-align: center; padding: 8px; }
+  .ann { display: block; font-size: 12px; color: #444; border: 1px dashed #888; border-radius: 2px; padding: 3px 8px; background: #fafafa; }
+  .ann::before { content: "✎ "; }
+
+  .field label { display: block; font-weight: 600; font-size: 14px; }
+  .input { border: 1px solid var(--ink-2); border-radius: 4px; min-height: 40px; margin-block-start: 4px; padding: 8px; color: var(--ink-2); font-size: 14px; }
+  .input.area { min-height: 72px; }
+  .err { border-inline-start: 4px solid var(--high); background: #FDECEA; padding: 8px 12px; border-radius: 4px; font-size: 14px; }
+
+  .progress { height: 8px; background: var(--fill); border-radius: 4px; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 38%; background: var(--ink); }
+  .steps li { padding-block: 2px; }
+  .steps .done { color: var(--ink-2); text-decoration: line-through; }
+  .steps .now { font-weight: 700; }
+
+  .high { --sev: var(--high); --tint: #FDECEA; }
+  .medium { --sev: var(--medium); --tint: #FEF0E1; }
+  .info { --sev: var(--info); --tint: #E8EFFD; }
+  .unsure { --sev: var(--unsure); --tint: #EFEFEC; }
+  .card { border: 1px solid var(--rule); border-inline-start: 4px solid var(--sev); border-radius: 4px; padding: 12px 14px; }
+  .card.active { box-shadow: 0 0 0 2px var(--ink); }
+  .tag { font-size: 13px; font-weight: 700; color: var(--sev); }
+  .card dl { margin-block-start: 8px; }
+  .card dt { font-weight: 700; font-size: 13px; margin-block-start: 6px; }
+  .card dd { font-size: 14px; }
+  .quote { font-size: 13px; color: var(--ink-2); border-inline-start: 2px solid var(--rule); padding-inline-start: 8px; margin-block-start: 6px; }
+
+  .page { position: relative; overflow: hidden; border: 1px solid var(--rule); border-radius: 2px; background: #fff; padding: 22px 26px; aspect-ratio: 1 / 1.35; }
+  .lines span { display: block; height: 7px; background: #dedede; margin-block: 9px; border-radius: 2px; }
+  .lines span:nth-child(3n) { width: 82%; }
+  .lines span:nth-child(5n) { width: 64%; }
+  .hl { position: absolute; inset-inline: 20px; border: 2px solid var(--sev); background: color-mix(in srgb, var(--tint) 70%, transparent); border-radius: 2px; }
+  .hl b { position: absolute; inset-inline-end: -2px; top: -20px; font-size: 11px; background: var(--sev); color: #fff; padding: 0 6px; border-radius: 2px; }
+
+  .tabs { display: flex; border-block-end: 1px solid var(--rule); }
+  .tabs span { padding: 8px 14px; color: var(--ink-2); }
+  .tabs .cur { color: var(--ink); font-weight: 700; border-block-end: 3px solid var(--ink); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: start; padding: 9px 8px; border-block-end: 1px solid var(--rule); vertical-align: middle; }
+  th { font-size: 13px; color: var(--ink-2); font-weight: 600; }
+
+  .grid { display: grid; gap: 16px; }
+  .grid > * { min-width: 0; }
+  .date { min-width: 64px; text-align: center; border: 1px solid var(--rule); border-radius: 4px; padding: 4px; line-height: 1.2; }
+  .date b { display: block; font-size: 22px; }
+  .msg { max-width: 85%; padding: 8px 12px; border-radius: 4px; font-size: 14px; }
+  .msg.me { background: var(--fill); margin-inline-start: auto; }
+  .msg.them { border: 1px solid var(--rule); }
+  .stat b { display: block; font-size: 26px; }
+  .center { max-width: 420px; margin-inline: auto; }
+  footer { border-block-start: 1px solid var(--rule); padding: 14px 16px; margin-block-start: 24px; font-size: 13px; color: var(--ink-2); }
+
+  .only-desktop { display: none; }
+  @media (min-width: 900px) {
+    .nav, .only-desktop { display: flex; }
+    div.only-desktop { display: block; }
+    table.only-desktop { display: table; }
+    .only-mobile { display: none !important; }
+    .g-doc { grid-template-columns: 1.05fr 1fr; align-items: start; }
+    .g-up { grid-template-columns: 1.4fr 1fr; align-items: start; }
+    .g-home { grid-template-columns: 1.1fr 1fr; align-items: center; gap: 40px; }
+    .g-rev { grid-template-columns: 1.5fr 1fr; align-items: start; }
+    .g-stats { grid-template-columns: repeat(4, 1fr); }
+    h1 { font-size: 32px; }
+    main { padding: 24px 32px; }
+  }
+  @media (max-width: 899px) {
+    .g-stats { grid-template-columns: 1fr 1fr; }
+    .hide-mobile { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1. Home (guest) -->
+<section id="home">
+  <div class="screen-name">1 — home</div>
+  <header class="bar" data-role="guest"></header>
+  <main>
+    <div class="grid g-home">
+      <div class="stack">
+        <h1 data-en="Understand your paper before you sign it">افهم ورقتك قبل ما تمضي عليها</h1>
+        <p data-en="Upload a photo or PDF of a rental, job or bank paper. We tell you what it says, which clauses need your attention, and its deadlines.">ارفع صورة أو PDF لعقد إيجار أو شغل أو ورقة بنك، وهنقولك فيها إيه، وفين البنود اللي محتاجة تاخد بالك منها، ومواعيدها.</p>
+        <div class="row">
+          <span class="btn primary" data-en="Upload your paper">ارفع ورقتك</span>
+          <span class="btn" data-en="Create an account">اعمل حساب</span>
+        </div>
+        <span class="ann" data-en="Upload asks a guest to log in first, then returns to the upload screen">رفع الورقة بيطلب تسجيل الدخول الأول، وبعده يرجع لشاشة الرفع</span>
+      </div>
+      <div class="grid" style="grid-template-columns: 1fr 1.1fr; gap: 12px; align-items: start">
+        <div class="page">
+          <div class="lines"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="hl high" style="top: 34%; height: 13%"><b>7</b></div>
+          <div class="hl medium" style="top: 62%; height: 9%"><b>4</b></div>
+        </div>
+        <div class="card high">
+          <div class="tag" data-en="Serious — Penalty clause">خطير — شرط جزائي</div>
+          <p style="font-size: 14px; margin-block-start: 6px" data-en="If you leave before the end of the first year, you pay three months' rent.">لو سبت الشقة قبل نهاية السنة الأولى، هتدفع إيجار 3 شهور.</p>
+          <p class="muted" style="margin-block-start: 6px" data-en="Sample with fake data">مثال ببيانات وهمية</p>
+        </div>
+      </div>
+    </div>
+
+    <h2 data-en="How it works">بتشتغل إزاي</h2>
+    <ol class="stack">
+      <li data-en="Upload up to 5 pages: photos or one PDF.">ارفع لحد 5 صفحات: صور أو ملف PDF.</li>
+      <li data-en="We read the pages and you watch the progress live.">بنقرا الصفحات وانت شايف التقدم لحظة بلحظة.</li>
+      <li data-en="Read the summary, the clauses that need attention, and the deadlines, each linked to its place on the page.">اقرا الخلاصة والبنود المهمة والمواعيد، وكل حاجة مربوطة بمكانها في الورقة.</li>
+    </ol>
+    <span class="ann" data-en="A real sequence, so it is a numbered list, not three equal cards">خطوات بترتيب حقيقي، فهي قائمة مرقمة مش 3 كروت متساوية</span>
+
+    <h2 data-en="Your privacy">خصوصيتك</h2>
+    <p data-en="We hide national IDs, phone numbers, account numbers and emails before any text leaves our server. The platform admin never sees your papers.">بنخفي الرقم القومي وأرقام التليفونات والحسابات والإيميلات قبل ما أي نص يخرج من عندنا. إدارة المنصة مش بتشوف ورقك.</p>
+  </main>
+  <footer data-en="Iqra Li is a first-reading aid, not binding legal advice.">«اقرأ لي» أداة فهم مبدئي، مش استشارة قانونية ملزمة.</footer>
+</section>
+
+<!-- 2. Login -->
+<section id="login">
+  <div class="screen-name">2 — login</div>
+  <header class="bar" data-role="guest"></header>
+  <main>
+    <div class="center stack box" style="margin-block-start: 24px">
+      <h1>ادخل حسابك</h1>
+      <div class="err">الإيميل أو كلمة السر مش مظبوطين.</div>
+      <span class="ann">حالة الخطأ: رسالة INVALID_CREDENTIALS، والتركيز يروح للرسالة</span>
+      <div class="field"><label>الإيميل</label><div class="input">name@example.com</div></div>
+      <div class="field"><label>كلمة السر</label><div class="input">••••••••</div></div>
+      <span class="btn primary" style="text-align: center">ادخل</span>
+      <p class="muted">معندكش حساب؟ <span class="link">اعمل حساب</span></p>
+      <span class="ann">بعد 10 محاولات في 15 دقيقة من نفس العنوان: رسالة RATE_LIMIT</span>
+    </div>
+  </main>
+</section>
+
+<!-- 3. Upload with progress -->
+<section id="upload">
+  <div class="screen-name">3 — upload + progress</div>
+  <header class="bar" data-role="user"></header>
+  <main>
+    <h1>ارفع ورقتك</h1>
+    <div class="grid g-up">
+      <div class="stack">
+        <div class="ph" style="min-height: 150px">
+          <div class="stack">
+            <div>اسحب الملف هنا، أو</div>
+            <div class="row" style="justify-content: center">
+              <span class="btn">اختار ملف</span>
+              <span class="btn">صوّر الورقة</span>
+            </div>
+          </div>
+        </div>
+        <p class="muted">لحد 5 صفحات. الصورة لحد 8 ميجا، والـ PDF لحد 10 ميجا.</p>
+        <div class="row">
+          <div class="ph" style="width: 74px; height: 96px">1</div>
+          <div class="ph" style="width: 74px; height: 96px">2</div>
+          <div class="ph" style="width: 74px; height: 96px">3</div>
+        </div>
+        <span class="ann">كل صفحة فيها زرار «امسح الصفحة» وأسهم لترتيبها؛ الصور بتتصغر في المتصفح قبل الرفع</span>
+        <div class="field"><label>اسم الورقة</label><div class="input">عقد إيجار الشقة</div></div>
+        <div class="field"><label>نوع الورقة (اختياري)</label><div class="input">هنحدده لوحدنا ▾</div></div>
+        <div class="box soft stack">
+          <div class="row"><span class="icon">☐</span><b>أوافق إن النص، بعد إخفاء الأرقام الشخصية، يتبعت لخدمة Google علشان يتشرح، وإن الصفحة اللي صورتها مش واضحة تتبعت صورتها كاملة علشان تتقري.</b></div>
+          <p class="muted">بنخفي الرقم القومي وأرقام التليفونات والحسابات والإيميلات قبل ما أي نص يخرج من عندنا.</p>
+        </div>
+        <span class="btn primary" style="text-align: center">ابدأ التحليل</span>
+      </div>
+
+      <div class="box stack" aria-live="polite">
+        <h2 style="margin: 0">بدأنا نقرا ورقتك</h2>
+        <p><b>بقرا صفحة 2 من 3</b></p>
+        <div class="progress"><i></i></div>
+        <ol class="steps">
+          <li class="done">رفع الصفحات</li>
+          <li class="now">قراية الصفحات</li>
+          <li>تحديد نوع الورقة</li>
+          <li>تقسيم البنود</li>
+          <li>البحث عن البنود المهمة</li>
+          <li>كتابة الشرح ومراجعته</li>
+        </ol>
+        <p class="muted">تقدر تقفل الصفحة؛ هيوصلك إشعار لما الورقة تجهز.</p>
+        <span class="ann">حالة التقدم بتيجي من Ably؛ لو الاتصال وقع بنسأل GET /documents/:id/status كل 5 ثواني</span>
+        <span class="ann">حالة الفشل: رسالة كود الفشل من دليل الكتابة وزرار «حاول تاني»</span>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- 4. Document view -->
+<section id="document">
+  <div class="screen-name">4 — document view</div>
+  <header class="bar" data-role="user"></header>
+  <main class="stack">
+    <div class="row between">
+      <div>
+        <h1 style="margin-block-end: 2px" data-en="Apartment rental contract">عقد إيجار الشقة</h1>
+        <div class="row">
+          <span class="chip" data-en="Rental">إيجار</span>
+          <span class="chip" data-en="3 pages">3 صفحات</span>
+          <span class="chip" data-en="Ready">جاهزة</span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="btn" data-en="Listen to the explanation">اسمع الشرح</span>
+        <span class="btn" data-en="Ask about your paper">اسأل عن ورقتك</span>
+        <span class="btn hide-mobile" data-en="Share the paper">شارك الورقة</span>
+        <span class="btn primary" data-en="Request a legal review">اطلب مراجعة قانونية</span>
+      </div>
+    </div>
+
+    <div class="box soft stack">
+      <h2 style="margin: 0" data-en="Summary">الخلاصة</h2>
+      <p data-en="A one-year apartment rental starting 1 Feb 2027. Rent is 6,000 EGP a month, paid on the 5th. Two clauses are serious.">عقد إيجار شقة لمدة سنة من 1 فبراير 2027. الإيجار 6000 جنيه في الشهر، بيتدفع يوم 5. في بندين خطيرين.</p>
+      <h3 data-en="What you need to do">المطلوب منك</h3>
+      <ul>
+        <li data-en="Pay the rent by the 5th of each month.">تدفع الإيجار قبل يوم 5 من كل شهر.</li>
+        <li data-en="Tell the owner in writing 2 months before you leave.">تبلغ المالك كتابة قبل ما تسيب بشهرين.</li>
+      </ul>
+      <h3 data-en="Deadlines">المواعيد</h3>
+      <div class="row">
+        <span class="chip" data-en="1 Dec 2027: last day to give notice">1 ديسمبر 2027: آخر يوم للإخطار</span>
+        <span class="link" data-en="Add to my calendar">أضف لتقويمي</span>
+      </div>
+    </div>
+
+    <div class="tabs only-mobile">
+      <span class="cur" data-en="Clauses (4)">البنود (4)</span>
+      <span data-en="The paper">الورقة</span>
+    </div>
+
+    <div class="grid g-doc">
+      <div class="stack only-desktop">
+        <div class="row between">
+          <div class="row">
+            <span class="chip" data-en="Page 1">صفحة 1</span>
+            <span class="chip cur" data-en="Page 2">صفحة 2</span>
+            <span class="chip" data-en="Page 3">صفحة 3</span>
+          </div>
+          <div class="row"><span class="icon">+</span><span class="icon">−</span></div>
+        </div>
+        <div class="page">
+          <div class="lines"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="hl medium" style="top: 13%; height: 9%"><b>4</b></div>
+          <div class="hl high" style="top: 36%; height: 13%; box-shadow: 0 0 0 3px var(--ink)"><b>7</b></div>
+          <div class="hl unsure" style="top: 66%; height: 8%"><b>9</b></div>
+        </div>
+        <span class="ann" data-en="Boxes come from OCR line positions; clicking one selects its card and the reverse">المربعات من مواقع السطور في الـ OCR؛ الضغط على مربع يختار الكارت والعكس</span>
+      </div>
+
+      <div class="stack">
+        <div class="row">
+          <span class="chip cur" data-en="All 4">الكل 4</span>
+          <span class="chip" data-en="Serious 2">خطير 2</span>
+          <span class="chip" data-en="Watch out 1">انتبه 1</span>
+          <span class="chip" data-en="Not sure 1">غير مؤكد 1</span>
+        </div>
+        <article class="card high active">
+          <div class="row between">
+            <span class="tag" data-en="Serious — Penalty clause — Clause 7">خطير — شرط جزائي — بند 7</span>
+          </div>
+          <p class="quote" lang="ar" dir="rtl">«ويلتزم المستأجر بسداد قيمة إيجار ثلاثة أشهر في حالة الإخلاء قبل…»</p>
+          <dl>
+            <dt data-en="What it means">يعني إيه</dt>
+            <dd data-en="If you leave before the end of the first year, you pay 18,000 EGP.">لو سبت الشقة قبل نهاية السنة الأولى، هتدفع 18000 جنيه.</dd>
+            <dt data-en="Why it matters">ليه ده مهم</dt>
+            <dd data-en="The amount is due even if the owner rents the apartment again right away.">المبلغ مستحق حتى لو المالك أجّر الشقة لحد تاني على طول.</dd>
+            <dt data-en="What you can do">تعمل إيه</dt>
+            <dd data-en="Ask to reduce it to one month, or to drop it after six months.">اطلب تخفيضه لشهر واحد، أو إنه يسقط بعد 6 شهور.</dd>
+          </dl>
+          <div class="row" style="margin-block-start: 8px">
+            <span class="link" data-en="Show me on the page">ورّيني في الورقة</span>
+          </div>
+        </article>
+        <article class="card medium">
+          <span class="tag" data-en="Watch out — Annual increase — Clause 4">انتبه — زيادة سنوية — بند 4</span>
+          <p style="font-size: 14px; margin-block-start: 6px" data-en="Rent goes up 10% every year: 6,600 EGP in the second year.">الإيجار بيزيد 10% كل سنة: 6600 جنيه في السنة التانية.</p>
+        </article>
+        <article class="card unsure">
+          <span class="tag" data-en="Not sure — Notice period — Clause 9">غير مؤكد — مدة إخطار — بند 9</span>
+          <p style="font-size: 14px; margin-block-start: 6px" data-en="The explanation and the model disagree on this clause, or the text is unclear. Check it yourself or request a review.">الشرح والنموذج مختلفين على البند ده، أو النص مش واضح. راجعه بنفسك أو اطلب مراجعة.</p>
+        </article>
+        <span class="ann" data-en="Collapsed cards show one line; opening shows the three blocks. On mobile, Show me on the page switches to the paper tab">الكروت المقفولة بتعرض سطر واحد، والمفتوحة بتعرض الأجزاء التلاتة. على الموبايل «ورّيني في الورقة» بتنقل لتبويب الورقة</span>
+      </div>
+    </div>
+
+    <p class="muted" data-en="This paper will be deleted automatically on 5 Mar 2027.">الورقة هتتمسح لوحدها يوم 5 مارس 2027.</p>
+  </main>
+  <footer data-en="Iqra Li is a first-reading aid, not binding legal advice.">«اقرأ لي» أداة فهم مبدئي، مش استشارة قانونية ملزمة.</footer>
+</section>
+
+<!-- 5. Deadlines -->
+<section id="deadlines">
+  <div class="screen-name">5 — deadlines</div>
+  <header class="bar" data-role="user" data-cur="1"></header>
+  <main class="stack">
+    <h1>مواعيدي</h1>
+    <div class="row"><span class="chip cur">الجاية</span><span class="chip">اللي فاتت</span></div>
+
+    <h2>يناير 2027</h2>
+    <div class="box row" style="align-items: flex-start">
+      <div class="date"><b>31</b>يناير</div>
+      <div class="stack" style="flex: 1; min-width: 200px">
+        <div class="row between"><h3>آخر ميعاد لتجديد العقد</h3><span class="chip">فاضل 57 يوم</span></div>
+        <p class="muted">من ورقة <span class="link">عقد إيجار الشقة</span>، بند 3</p>
+        <div class="row"><span class="btn small">أضف لتقويمي</span></div>
+      </div>
+    </div>
+
+    <h2>ديسمبر 2027</h2>
+    <div class="box row" style="align-items: flex-start">
+      <div class="date"><b>1</b>ديسمبر</div>
+      <div class="stack" style="flex: 1; min-width: 200px">
+        <div class="row between"><h3>آخر يوم للإخطار قبل ترك الشقة</h3><span class="chip">غير مؤكد</span></div>
+        <p class="muted">التاريخ ده محسوب من الورقة. اتأكد منه قبل ما تعتمد عليه.</p>
+        <div class="row"><span class="btn small primary">أكّد الميعاد</span><span class="btn small">أضف لتقويمي</span></div>
+      </div>
+    </div>
+    <span class="ann">التذكير بيوصل إشعار وإيميل قبل الميعاد بـ 7 أيام ويوم واحد؛ الحالة الفاضية من دليل الكتابة</span>
+  </main>
+</section>
+
+<!-- 6. Reviewer queue -->
+<section id="queue">
+  <div class="screen-name">6 — reviewer queue</div>
+  <header class="bar" data-role="reviewer" data-cur="0"></header>
+  <main class="stack">
+    <h1>طلبات المراجعة</h1>
+    <div class="tabs"><span class="cur">مستنية مراجع (3)</span><span>معايا (1)</span><span>خلصت</span></div>
+    <div class="row"><span class="muted">تخصصاتي:</span><span class="chip cur">إيجار</span><span class="chip cur">شغل</span></div>
+
+    <table class="only-desktop">
+      <thead><tr><th>النوع</th><th>الصفحات</th><th>أخطر بند</th><th>مستني من</th><th></th></tr></thead>
+      <tbody>
+        <tr class="high"><td>إيجار</td><td>3</td><td><span class="tag">خطير</span></td><td>ساعتين</td><td><span class="btn small primary">استلم الطلب</span></td></tr>
+        <tr class="medium"><td>شغل</td><td>2</td><td><span class="tag">انتبه</span></td><td>5 ساعات</td><td><span class="btn small primary">استلم الطلب</span></td></tr>
+        <tr class="info"><td>إيجار</td><td>1</td><td><span class="tag">للعلم</span></td><td>يوم</td><td><span class="btn small primary">استلم الطلب</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="stack only-mobile">
+      <div class="card high"><div class="row between"><b>إيجار، 3 صفحات</b><span class="tag">خطير</span></div><p class="muted">مستني من ساعتين</p><span class="btn small primary">استلم الطلب</span></div>
+      <div class="card medium"><div class="row between"><b>شغل، 2 صفحة</b><span class="tag">انتبه</span></div><p class="muted">مستني من 5 ساعات</p><span class="btn small primary">استلم الطلب</span></div>
+      <div class="card info"><div class="row between"><b>إيجار، صفحة واحدة</b><span class="tag">للعلم</span></div><p class="muted">مستني من يوم</p><span class="btn small primary">استلم الطلب</span></div>
+    </div>
+    <span class="ann">المراجع مش بيشوف اسم الورقة ولا محتواها قبل الاستلام؛ الاستلام عملية واحدة ذرية، ولو حد سبقه تظهر رسالة INVALID_STATE</span>
+  </main>
+</section>
+
+<!-- 7. Review editor with chat -->
+<section id="review">
+  <div class="screen-name">7 — review editor + chat</div>
+  <header class="bar" data-role="reviewer" data-cur="1"></header>
+  <main class="stack">
+    <div class="row between">
+      <div><h1 style="margin-block-end: 2px">مراجعة عقد إيجار</h1><span class="chip">مع المراجع</span></div>
+      <div class="row"><span class="btn">احفظ التعديلات</span><span class="btn primary">خلّص المراجعة</span></div>
+    </div>
+    <div class="tabs only-mobile"><span class="cur">البنود</span><span>المحادثة (2)</span><span>الورقة</span></div>
+
+    <div class="grid g-rev">
+      <div class="stack">
+        <div class="card high stack">
+          <span class="tag">بند 7 — شرط جزائي</span>
+          <p class="quote">«ويلتزم المستأجر بسداد قيمة إيجار ثلاثة أشهر في حالة الإخلاء قبل…»</p>
+          <div class="row">
+            <div class="field" style="flex: 1; min-width: 140px"><label>الدرجة</label><div class="input">خطير ▾</div></div>
+            <div class="field" style="flex: 2; min-width: 200px"><label>المخاطر</label><div class="input">شرط جزائي ✕ &nbsp; + أضف</div></div>
+          </div>
+          <div class="field"><label>يعني إيه</label><div class="input area">لو سبت الشقة قبل نهاية السنة الأولى، هتدفع 18000 جنيه.</div></div>
+          <div class="field"><label>تعمل إيه</label><div class="input area">اطلب تخفيضه لشهر واحد…</div></div>
+        </div>
+        <div class="card medium"><span class="tag">بند 4 — زيادة سنوية</span><p class="muted">مقفول؛ اضغط علشان تعدّل</p></div>
+        <div class="card unsure"><span class="tag">بند 9 — غير مؤكد</span><p class="muted">مقفول؛ اضغط علشان تعدّل</p></div>
+        <span class="ann">البند اللي اتعدّل بيتعلّم «اتراجع»؛ الحفظ بيبعت PATCH /clauses/:id</span>
+      </div>
+
+      <div class="box stack only-desktop" style="display: flex; flex-direction: column">
+        <h2 style="margin: 0">المحادثة</h2>
+        <div class="msg them">هل الـ 3 شهور دي بتتدفع حتى لو أنا اللي لقيت مستأجر بدالي؟</div>
+        <div class="msg me">حسب النص، أيوه. هعدّل الشرح وأوضح ده في «تعمل إيه».</div>
+        <div class="row" style="margin-block-start: auto">
+          <div class="input" style="flex: 1; margin: 0">اكتب رسالتك…</div>
+          <span class="btn primary">ابعت</span>
+        </div>
+        <span class="ann">الرسايل بتوصل لحظيًا على قناة review:{id}، والمستخدم بيشوف «بيكتب…»</span>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- 8. Admin dashboard -->
+<section id="admin">
+  <div class="screen-name">8 — admin dashboard</div>
+  <header class="bar" data-role="admin" data-cur="0"></header>
+  <main class="stack">
+    <h1>لوحة الإدارة</h1>
+    <div class="grid g-stats">
+      <div class="box stat"><b>128</b><span class="muted">مستخدم</span></div>
+      <div class="box stat"><b>342</b><span class="muted">ورقة اتحللت الشهر ده</span></div>
+      <div class="box stat"><b>41 ث</b><span class="muted">متوسط وقت التحليل</span></div>
+      <div class="box stat"><b>2.3%</b><span class="muted">تحليلات ما كملتش</span></div>
+    </div>
+    <div class="grid g-doc">
+      <div class="ph" style="min-height: 180px">رسم: عدد الورق في اليوم آخر 30 يوم، مقسم حسب النوع</div>
+      <div class="ph" style="min-height: 180px">رسم: أكتر المخاطر ظهورًا</div>
+    </div>
+
+    <h2>المستخدمين</h2>
+    <div class="row"><div class="input" style="flex: 1; max-width: 320px; margin: 0">دوّر بالإيميل</div><span class="chip cur">الكل</span><span class="chip">مراجعين</span><span class="chip">متوقفين</span></div>
+    <table>
+      <thead><tr><th>الإيميل</th><th class="hide-mobile">الدور</th><th class="hide-mobile">الحالة</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>user1@example.com</td><td class="hide-mobile">مستخدم ▾</td><td class="hide-mobile">شغال</td><td><span class="btn small">وقّف الحساب</span></td></tr>
+        <tr><td>reviewer1@example.com</td><td class="hide-mobile">مراجع قانوني ▾</td><td class="hide-mobile">شغال</td><td><span class="btn small">وقّف الحساب</span></td></tr>
+      </tbody>
+    </table>
+    <div class="row"><span class="link">أنواع الورق</span><span class="link">المخاطر</span></div>
+    <span class="ann">المدير بيشوف أرقام إجمالية بس، ومفيش أي رابط لمحتوى ورقة؛ وقف آخر مدير بيرجع LAST_ADMIN</span>
+  </main>
+</section>
+
+<script>
+  // Fills the header bars, picks the screen and language from the URL.
+  const NAV = {
+    guest: [],
+    user: [["مستنداتي", "My papers"], ["مواعيدي", "Deadlines"], ["مشارَك معايا", "Shared with me"]],
+    reviewer: [["طلبات المراجعة", "Review requests"], ["مراجعاتي", "My reviews"]],
+    admin: [["لوحة الإدارة", "Dashboard"], ["المستخدمين", "Users"], ["الأنواع والمخاطر", "Types and risks"]]
+  };
+
+  function fillHeader(bar) {
+    const role = bar.dataset.role;
+    const cur = Number(bar.dataset.cur || 0);
+    const links = NAV[role].map(function (pair, i) {
+      return '<span class="' + (i === cur ? "cur" : "") + '" data-en="' + pair[1] + '">' + pair[0] + "</span>";
+    }).join("");
+    const right = role === "guest"
+      ? '<span class="btn small" data-en="Log in">ادخل</span>'
+      : '<span class="icon" title="notifications">2</span><span class="icon" data-en="Account">حسابي</span>';
+    bar.innerHTML =
+      '<div class="side"><span class="icon only-mobile">☰</span><span class="logo" data-en="Iqra Li">اقرأ لي</span>' +
+      '<nav class="nav">' + links + "</nav></div>" +
+      '<div class="side"><span class="icon" data-en="ع">EN</span><span class="icon">◐</span>' + right + "</div>";
+  }
+
+  document.querySelectorAll("header.bar").forEach(fillHeader);
+  document.querySelectorAll(".page .lines").forEach(function (l) {
+    while (l.children.length < 40) l.appendChild(document.createElement("span"));
+  });
+
+  const params = new URLSearchParams(location.search);
+  const screen = params.get("s");
+  const lang = params.get("lang") === "en" ? "en" : "ar";
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+  if (screen && document.getElementById(screen)) {
+    document.getElementById(screen).classList.add("on");
+  } else {
+    document.body.classList.add("all");
+    document.querySelectorAll("section").forEach(function (s) { s.classList.add("on"); });
+  }
+
+  if (lang === "en") {
+    document.querySelectorAll("[data-en]").forEach(function (el) { el.textContent = el.dataset.en; });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+/* Loading rows shaped like lines of paper, with a soft light passing over them (R-07). */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.skeleton-row {
+  position: relative;
+  block-size: 4.5rem;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.skeleton-row::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--sp-4) auto;
+  inset-inline: var(--sp-4) 40%;
+  block-size: 0.75rem;
+  background: var(--rule);
+  border-radius: 2px;
+  box-shadow: 0 1.5rem 0 0 var(--rule);
+}
+
+.skeleton-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+[data-theme="dark"] .skeleton-row::after {
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.06), transparent);
+}

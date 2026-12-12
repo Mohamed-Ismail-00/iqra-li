@@ -1,0 +1,34 @@
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.pagination-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  background: var(--paper);
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius);
+  color: var(--brand);
+  cursor: pointer;
+  transition: background-color var(--dur-fast);
+}
+
+.pagination-button:hover:not(:disabled) {
+  background: var(--brand-tint);
+}
+
+.pagination-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pagination-status {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}

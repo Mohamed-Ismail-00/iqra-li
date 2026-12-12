@@ -1,0 +1,35 @@
+{
+ "model": "aubmindlab/bert-base-arabertv02",
+ "labels": [
+  "penalty_clause",
+  "auto_renewal",
+  "annual_increase",
+  "late_fee",
+  "variable_interest",
+  "waiver_of_right",
+  "notice_period",
+  "termination_eviction",
+  "guarantor",
+  "jurisdiction",
+  "non_compete",
+  "legal_deadline",
+  "none"
+ ],
+ "maxLength": 256,
+ "input": "[<type>] <clause>",
+ "thresholds": {
+  "penalty_clause": 0.325,
+  "auto_renewal": 0.925,
+  "annual_increase": 0.5,
+  "late_fee": 0.95,
+  "variable_interest": 0.5,
+  "waiver_of_right": 0.2,
+  "notice_period": 0.65,
+  "termination_eviction": 0.4,
+  "guarantor": 0.05,
+  "jurisdiction": 0.525,
+  "non_compete": 0.5,
+  "legal_deadline": 0.275,
+  "none": 0.575
+ }
+}

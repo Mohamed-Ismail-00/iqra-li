@@ -1,0 +1,46 @@
+/* The footer sits on the desk under a thin guilloche rule (R-03). */
+.footer {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-6);
+  inline-size: 100%;
+  max-inline-size: 76rem;
+  margin-inline: auto;
+  padding-block: var(--sp-6) var(--sp-8);
+  padding-inline: var(--sp-4);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.footer::before {
+  content: "";
+  position: absolute;
+  inset-inline: var(--sp-4);
+  inset-block-start: 0;
+  block-size: 0.5rem;
+  background-color: var(--rule-strong);
+  -webkit-mask: var(--guilloche-band) repeat-x center / auto 100%;
+  mask: var(--guilloche-band) repeat-x center / auto 100%;
+  opacity: 0.6;
+}
+
+.footer p {
+  margin: 0;
+}
+
+.footer a {
+  color: var(--ink-2);
+}
+
+@media (min-width: 768px) {
+  .footer {
+    padding-inline: var(--sp-8);
+  }
+
+  .footer::before {
+    inset-inline: var(--sp-8);
+  }
+}

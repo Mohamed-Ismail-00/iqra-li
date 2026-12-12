@@ -1,0 +1,11 @@
+.queue-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-block-end: var(--sp-4);
+}
+
+.queue-note {
+  max-inline-size: 65ch;
+  color: var(--ink-2);
+}

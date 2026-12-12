@@ -1,0 +1,176 @@
+.sample {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.sample-label,
+.sample-caption {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+/* The paper: a sheet on the desk, ruled like a contract page, with a stamp in its end corner. */
+.sample-paper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-8) var(--sp-4) var(--sp-6);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--sheet-shadow);
+}
+
+.sample-paper::before {
+  content: "";
+  position: absolute;
+  inset-inline: var(--sp-4);
+  inset-block-start: var(--sp-3);
+  block-size: 0.5rem;
+  background-color: var(--high);
+  -webkit-mask: var(--guilloche-band) repeat-x center / auto 100%;
+  mask: var(--guilloche-band) repeat-x center / auto 100%;
+  opacity: 0.35;
+}
+
+.sample-title {
+  font-size: var(--fs-lg);
+}
+
+.sample-summary {
+  padding-block-end: var(--sp-4);
+  border-block-end: 3px double var(--rule);
+  color: var(--ink-2);
+}
+
+.sample-line {
+  margin: 0;
+}
+
+.sample-clause {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+/* The mark: a 2 px box in the severity color over its tint (design.md 2.2). The tint is drawn
+   across the line from the start side like a highlighter; the box appears with it. */
+.sample-mark {
+  position: relative;
+  isolation: isolate;
+  padding: var(--sp-1) var(--sp-2);
+  border: 2px solid transparent;
+  border-radius: 2px;
+  transition: border-color var(--dur) var(--ease-out) var(--delay, 0ms);
+}
+
+.sample-mark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--mark-tint);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-slow) var(--ease-out) var(--delay, 0ms);
+}
+
+[dir="rtl"] .sample-mark::before {
+  transform-origin: right center;
+}
+
+.sample-mark-high {
+  --mark-color: var(--high);
+  --mark-tint: var(--high-tint);
+}
+
+.sample-mark-medium {
+  --mark-color: var(--medium);
+  --mark-tint: var(--medium-tint);
+}
+
+.sample-mark-info {
+  --mark-color: var(--info);
+  --mark-tint: var(--info-tint);
+}
+
+.is-visible .sample-mark {
+  border-color: var(--mark-color);
+}
+
+.is-visible .sample-mark::before {
+  transform: none;
+}
+
+/* The margin note: a pen line on the start side, written after its mark. */
+.sample-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  padding-inline-start: var(--sp-4);
+  border-inline-start: var(--mark) solid currentColor;
+  font-size: var(--fs-sm);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity var(--dur) var(--ease-out) calc(var(--delay, 0ms) + 260ms),
+    transform var(--dur) var(--ease-out) calc(var(--delay, 0ms) + 260ms);
+}
+
+.is-visible .sample-note {
+  opacity: 1;
+  transform: none;
+}
+
+.sample-note p {
+  margin: 0;
+  color: var(--ink);
+}
+
+.sample-note-high {
+  color: var(--high);
+}
+
+.sample-note-medium {
+  color: var(--medium);
+}
+
+.sample-note-info {
+  color: var(--info);
+}
+
+/* The stamp sits under the last note at the end side; before it lands it is not there at all, and
+   reduced motion shows it at once (base.css). */
+.sample-stamp {
+  align-self: flex-end;
+  pointer-events: none;
+}
+
+.sample-stamp .stamp {
+  --stamp-turn: -14deg;
+  opacity: 0;
+}
+
+.sample-stamp .stamp-animate {
+  opacity: 0.85;
+}
+
+@media (min-width: 768px) {
+  .sample-paper {
+    padding: var(--sp-12) var(--sp-8) var(--sp-8);
+  }
+
+  .sample-paper::before {
+    inset-inline: var(--sp-8);
+    inset-block-start: var(--sp-4);
+  }
+
+  .sample-stamp {
+    margin-block-start: calc(-1 * var(--sp-6));
+  }
+}

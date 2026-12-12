@@ -1,0 +1,28 @@
+.clause-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  max-inline-size: 40rem;
+  padding-block: var(--sp-4);
+}
+
+.clause-editor-categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--sp-1) var(--sp-4);
+  margin: 0;
+  padding: var(--sp-2) 0;
+  border: 0;
+}
+
+.clause-editor-check {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: 44px;
+}
+
+.clause-editor-check input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}

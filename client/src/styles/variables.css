@@ -1,0 +1,145 @@
+/* Design tokens (docs/design.md 11, direction A "stamp paper", R-01). Light is the default;
+   [data-theme="dark"] is set by public/boot.js from the saved choice or prefers-color-scheme.
+   --desk is the security-paper background, --paper the white sheet every page sits on, --brand the
+   dark ink blue of an official pen, and the three severity colors keep their meaning: red is also
+   the stamp. */
+:root {
+  --desk: #e9eee9;
+  --desk-line: #c9d3c9;
+  --paper: #fdfdfb;
+  --surface: #f2f5f1;
+  --ink: #141a24;
+  --ink-2: #4b5462;
+  --rule: #d5dcd5;
+  --rule-strong: #808b81;
+
+  --brand: #1f3a7a;
+  --brand-hover: #182e62;
+  --brand-ink: #ffffff;
+  --brand-tint: #e6ebf6;
+  --brand-line: #9fb0d6;
+
+  --header-bg: #1f3a7a;
+  --header-ink: #ffffff;
+  --header-muted: #c8d3ee;
+  --header-line: #4a63a3;
+
+  --high: #b42318;
+  --high-tint: #fbe9e7;
+  --medium: #a64a06;
+  --medium-tint: #fcefdf;
+  --info: #0b6e69;
+  --info-tint: #e1f2f0;
+  --unsure: #5e5e5b;
+  --unsure-tint: #ecedea;
+
+  /* Two thin sheets under the top one: the page reads as paper resting on the desk. */
+  --sheet-shadow:
+    0 1px 0 var(--rule), 0 3px 0 -1px var(--paper), 0 4px 0 -1px var(--rule),
+    0 14px 30px -18px rgb(20 26 36 / 0.35);
+  --lift-shadow: 0 10px 24px -14px rgb(20 26 36 / 0.45);
+
+  --font-display: "Reem Kufi", "Segoe UI", Tahoma, sans-serif;
+  --font-text: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-md: 1.125rem;
+  --fs-lg: 1.375rem;
+  --fs-xl: 1.875rem;
+  --fs-2xl: 2.375rem;
+  --fs-3xl: 3.25rem;
+  --lh-text: 1.85;
+  --lh-heading: 1.35;
+
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-6: 1.5rem;
+  --sp-8: 2rem;
+  --sp-12: 3rem;
+  --sp-16: 4rem;
+  --sp-24: 6rem;
+
+  --radius: 6px;
+  --radius-sheet: 10px;
+  --mark: 4px;
+  --measure: 34em;
+  --control-height: 3rem;
+  --sidebar: 15rem;
+
+  /* Motion (design.md 8): short, eased out, and off under prefers-reduced-motion (base.css). */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-stamp: cubic-bezier(0.3, 1.45, 0.5, 1);
+  --dur-fast: 140ms;
+  --dur: 240ms;
+  --dur-slow: 520ms;
+
+  color-scheme: light;
+}
+
+:root[lang="en"] {
+  --lh-text: 1.6;
+  --lh-heading: 1.25;
+  --measure: 66ch;
+}
+
+/* Dark: a desk at night under a lamp, deep ink navy rather than black. */
+[data-theme="dark"] {
+  --desk: #0c111c;
+  --desk-line: #1c2538;
+  --paper: #141b29;
+  --surface: #1a2335;
+  --ink: #e9edf4;
+  --ink-2: #a6b0c3;
+  --rule: #283349;
+  --rule-strong: #64749c;
+
+  --brand: #9fb6ff;
+  --brand-hover: #bccdff;
+  --brand-ink: #0c111c;
+  --brand-tint: #1c2a4c;
+  --brand-line: #3a4f86;
+
+  --header-bg: #101a30;
+  --header-ink: #e9edf4;
+  --header-muted: #a6b0c3;
+  --header-line: #2c3c66;
+
+  --high: #ff8f84;
+  --high-tint: #3b1916;
+  --medium: #f6b462;
+  --medium-tint: #3a2612;
+  --info: #62d3c6;
+  --info-tint: #0f2f2c;
+  --unsure: #a8adb8;
+  --unsure-tint: #232a38;
+
+  --sheet-shadow:
+    0 1px 0 var(--rule), 0 3px 0 -1px var(--paper), 0 4px 0 -1px var(--rule),
+    0 18px 36px -20px rgb(0 0 0 / 0.8);
+  --lift-shadow: 0 12px 26px -14px rgb(0 0 0 / 0.85);
+
+  color-scheme: dark;
+}
+
+/* High contrast (design.md 2.3): secondary text and rules become full strength, tints disappear. */
+[data-contrast="high"] {
+  --ink-2: var(--ink);
+  --rule: var(--rule-strong);
+  --desk-line: transparent;
+  --high-tint: var(--paper);
+  --medium-tint: var(--paper);
+  --info-tint: var(--paper);
+  --unsure-tint: var(--paper);
+  --brand-tint: var(--paper);
+}
+
+/* The three font-size settings scale everything, because every size is in rem. */
+[data-font-size="large"] {
+  font-size: 112.5%;
+}
+[data-font-size="larger"] {
+  font-size: 125%;
+}

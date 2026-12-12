@@ -1,0 +1,12 @@
+.listen {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.listen-note {
+  max-inline-size: var(--measure);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}

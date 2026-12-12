@@ -1,0 +1,81 @@
+.settings {
+  max-inline-size: 48rem;
+  margin-inline: auto;
+  inline-size: 100%;
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding-block: var(--sp-6);
+  border-block-start: 1px solid var(--rule);
+}
+
+.settings-section:first-of-type {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.settings-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settings-choice legend {
+  margin-block-end: var(--sp-2);
+}
+
+/* Each choice is a small paper tab; the chosen one takes the ink color. */
+.settings-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: 2.75rem;
+  padding-inline: var(--sp-3) var(--sp-4);
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast),
+    border-color var(--dur-fast);
+}
+
+.settings-option:hover {
+  border-color: var(--brand);
+}
+
+.settings-option:has(input:checked) {
+  background: var(--brand-tint);
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.settings-option input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  accent-color: var(--brand);
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  max-inline-size: 28rem;
+}
+
+.settings-form .field {
+  align-self: stretch;
+}
+
+/* Deleting the account is the one red section: the action cannot be undone. */
+.settings-danger h2 {
+  color: var(--high);
+}

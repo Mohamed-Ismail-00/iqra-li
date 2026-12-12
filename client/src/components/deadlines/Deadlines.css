@@ -1,0 +1,76 @@
+.deadline-group,
+.document-deadlines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  max-inline-size: var(--measure);
+}
+
+.deadline-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--rule);
+}
+
+.deadline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding-block: var(--sp-4);
+  padding-inline: var(--sp-4);
+  border-block-end: 1px solid var(--rule);
+  border-inline-start: var(--mark) solid var(--brand-line);
+  transition: background-color var(--dur-fast);
+}
+
+.deadline:hover {
+  background: var(--surface);
+}
+
+/* A deadline without a date waits for the person: the grey "uncertain" mark (design.md 5). */
+.deadline-unconfirmed {
+  border-inline-start-color: var(--unsure);
+}
+
+.deadline-title {
+  font-size: var(--fs-md);
+}
+
+.deadline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  color: var(--ink-2);
+}
+
+/* The date reads like a date stamp: ink-blue, boxed, tabular figures. */
+.deadline-date {
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius);
+  color: var(--brand);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.deadline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+}
+
+.deadline-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-3);
+  inline-size: 100%;
+  max-inline-size: 28rem;
+}
+
+.deadline-form > .button {
+  align-self: flex-start;
+}

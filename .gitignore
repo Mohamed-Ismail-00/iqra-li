@@ -16,7 +16,10 @@ dataset/filled/
 dataset/photos/
 dataset/manifests/
 dataset/annotations/
+dataset/pages/
+dataset/photos-sim/
 ml/data/
+ml/models/
 
 # Hosting spike sample pages (rendered from dataset documents)
 spike/samples/
@@ -32,3 +35,10 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# Python caches
+__pycache__/
+*.pyc
+
+# P4-19 measurement output (copied into docs/decisions.md)
+server/measure-results.json

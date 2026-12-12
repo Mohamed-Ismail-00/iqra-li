@@ -1,0 +1,73 @@
+# Production pipeline (P9-02, D-17): checks -> migrate -> seed demo accounts -> deploy -> health check.
+# Runs on every push to main. Secrets are set by the user in GitHub (Settings > Secrets > Actions).
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+
+      - name: Server install
+        working-directory: server
+        run: npm ci
+
+      - name: Migrate the production database
+        working-directory: server
+        env:
+          MONGO_URI: ${{ secrets.MONGO_URI_PROD }}
+        run: npm run migrate
+
+      # Safe to run on every deploy: existing accounts and documents stay as they are.
+      - name: Seed demo accounts
+        working-directory: server
+        env:
+          MONGO_URI: ${{ secrets.MONGO_URI_PROD }}
+          SEED_ADMIN_EMAIL: ${{ secrets.SEED_ADMIN_EMAIL }}
+          SEED_REVIEWER_EMAIL: ${{ secrets.SEED_REVIEWER_EMAIL }}
+          SEED_USER_EMAIL: ${{ secrets.SEED_USER_EMAIL }}
+          SEED_PASSWORD: ${{ secrets.SEED_PASSWORD }}
+        run: npm run seed
+
+      - name: Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Build
+        run: |
+          vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+          vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy
+        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      # A failed check fails the job. Roll back with: vercel rollback (see README).
+      - name: Health check
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 10 --retry-all-errors "${{ vars.PROD_URL }}/api/health"
