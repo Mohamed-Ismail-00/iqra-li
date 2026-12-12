@@ -55,6 +55,9 @@ jobs:
           SEED_REVIEWER_EMAIL: ${{ secrets.SEED_REVIEWER_EMAIL }}
           SEED_USER_EMAIL: ${{ secrets.SEED_USER_EMAIL }}
           SEED_PASSWORD: ${{ secrets.SEED_PASSWORD }}
+          # config/env.js asks for these at start-up; the seed script uses neither.
+          APP_URL: ${{ vars.PROD_URL }}
+          SESSION_SECRET: seed-script-only
         run: npm run seed
 
       - name: Vercel CLI
