@@ -30,7 +30,9 @@ function SharedRow({ share, onRemoved }) {
   return (
     <li className="my-documents-row">
       <h2 className="my-documents-title">
-        <Link to={`/documents/${doc._id}`}>{doc.title}</Link>
+        <Link to={`/documents/${doc._id}`} dir="auto">
+          {doc.title}
+        </Link>
       </h2>
       <p className="my-documents-meta">
         <span>{t("shared.from", { name: share.owner.name })}</span>

@@ -118,7 +118,7 @@ export default function ReviewChat({ request }) {
               className={message.sender._id === user._id ? "chat-message chat-mine" : "chat-message"}
             >
               <p className="chat-meta">
-                {message.sender.name} · {formatDate(message.createdAt)}
+                <bdi>{message.sender.name}</bdi> · {formatDate(message.createdAt)}
               </p>
               <p dir="auto">{message.text}</p>
             </li>

@@ -1,0 +1,200 @@
+/* Shared by the admin pages: accounts table, reference lists and their forms (design.md 6). */
+.admin-hint,
+.admin-count,
+.admin-note {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.admin-note {
+  display: block;
+  margin: 0;
+}
+
+.admin-message:empty,
+.admin-note:empty {
+  display: none;
+}
+
+.admin-search {
+  grid-column: 1 / -1;
+}
+
+.admin-search-row {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.admin-search-row .field-input {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* Phones and tablets: each account is a block of "label  value" lines. */
+.admin-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  border-block-start: 1px solid var(--rule);
+}
+
+.admin-table thead {
+  display: none;
+}
+
+.admin-table tbody,
+.admin-table tr,
+.admin-table td {
+  display: block;
+}
+
+.admin-table tr {
+  padding-block: var(--sp-3);
+  border-block-end: 1px solid var(--rule);
+}
+
+.admin-table td {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sp-2);
+  padding-block: var(--sp-1);
+  overflow-wrap: anywhere; /* long e-mails break instead of widening the page */
+}
+
+.admin-table td::before {
+  content: attr(data-label);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.admin-table td > * {
+  grid-column: 2;
+}
+
+.admin-table .field-input {
+  inline-size: 100%;
+  max-inline-size: 14rem;
+}
+
+.admin-name {
+  font-weight: 500;
+}
+
+.admin-row-off {
+  color: var(--ink-2);
+}
+
+.admin-details summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  min-block-size: 44px;
+  cursor: pointer;
+}
+
+.admin-details-action,
+.admin-item .admin-details > summary {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.admin-checks {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0 0 var(--sp-3);
+  padding: 0;
+  border: 0;
+}
+
+.admin-check {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-block-size: 44px;
+}
+
+.admin-check input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.admin-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--rule);
+}
+
+.admin-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding-block: var(--sp-4);
+  border-block-end: 1px solid var(--rule);
+}
+
+.admin-item-title {
+  font-size: var(--fs-md);
+}
+
+.admin-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.admin-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  max-inline-size: 36rem;
+  padding-block: var(--sp-4);
+}
+
+.admin-add {
+  margin-block-start: var(--sp-8);
+}
+
+/* Desktop: a real table, header on --surface, rows split by --rule. */
+@media (min-width: 1024px) {
+  .admin-table thead {
+    display: table-header-group;
+  }
+
+  .admin-table tbody {
+    display: table-row-group;
+  }
+
+  .admin-table tr {
+    display: table-row;
+  }
+
+  .admin-table td,
+  .admin-table th {
+    display: table-cell;
+    padding: var(--sp-3);
+    border-block-end: 1px solid var(--rule);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .admin-table td::before {
+    content: none;
+  }
+
+  .admin-table thead th {
+    background: var(--surface);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+  }
+}

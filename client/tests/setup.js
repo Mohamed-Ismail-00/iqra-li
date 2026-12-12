@@ -16,6 +16,13 @@ window.matchMedia = vi.fn(() => ({
   removeEventListener: vi.fn(),
 }));
 
+// jsdom has no ResizeObserver; Recharts' ResponsiveContainer needs one (admin dashboard).
+window.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 beforeEach(() => {
   localStorage.clear();
   const html = document.documentElement;

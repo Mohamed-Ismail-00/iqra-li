@@ -23,7 +23,9 @@ function DocumentRow({ doc }) {
   return (
     <li className={severity ? `my-documents-row my-documents-row-${severity}` : "my-documents-row"}>
       <h2 className="my-documents-title">
-        <Link to={`/documents/${doc._id}`}>{doc.title}</Link>
+        <Link to={`/documents/${doc._id}`} dir="auto">
+          {doc.title}
+        </Link>
       </h2>
       <p className="my-documents-meta">
         {typeKey && <span>{t(`types.${typeKey}`)}</span>}

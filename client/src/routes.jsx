@@ -1,4 +1,5 @@
 // All client paths (P5-07). Phase 6 adds the user pages, then the reviewer and admin pages.
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import { useSettings } from "./context/SettingsContext";
@@ -19,6 +20,16 @@ import ReviewView from "./pages/user/ReviewView";
 import Settings from "./pages/user/Settings";
 import Queue from "./pages/reviewer/Queue";
 import ReviewEditor from "./pages/reviewer/ReviewEditor";
+import Users from "./pages/admin/Users";
+import DocumentTypes from "./pages/admin/DocumentTypes";
+import RiskCategories from "./pages/admin/RiskCategories";
+
+// The dashboard is the only page with Recharts, so it loads in its own file (PLAN.en.md 2.4).
+const Dashboard = lazy(() => import("./pages/admin/Dashboard"));
+
+function AdminPage({ children }) {
+  return <ProtectedRoute roles={["admin"]}>{children}</ProtectedRoute>;
+}
 
 export default function AppRoutes() {
   const { status, loadError, reload } = useAuth();
@@ -111,6 +122,40 @@ export default function AppRoutes() {
           <ProtectedRoute roles={["reviewer"]}>
             <ReviewEditor />
           </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin"
+        element={
+          <AdminPage>
+            <Suspense fallback={<Skeleton rows={4} label={t("app.loading")} />}>
+              <Dashboard />
+            </Suspense>
+          </AdminPage>
+        }
+      />
+      <Route
+        path="/admin/users"
+        element={
+          <AdminPage>
+            <Users />
+          </AdminPage>
+        }
+      />
+      <Route
+        path="/admin/types"
+        element={
+          <AdminPage>
+            <DocumentTypes />
+          </AdminPage>
+        }
+      />
+      <Route
+        path="/admin/risks"
+        element={
+          <AdminPage>
+            <RiskCategories />
+          </AdminPage>
         }
       />
       <Route path="*" element={<NotFound />} />

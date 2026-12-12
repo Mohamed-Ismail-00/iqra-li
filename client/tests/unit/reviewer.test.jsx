@@ -1,7 +1,8 @@
 // Group 4 reviewer screens: queue, claim, clause editor and finishing (P6-11 to P6-13).
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createClient } from "@ably/pubsub-device";
 import { demoUser, emptyList, mockFetch, renderApp, rememberLogin } from "../helpers";
 
 const reviewer = { ...demoUser, _id: "r1", name: "Reviewer", role: "reviewer" };
@@ -88,5 +89,22 @@ describe("reviewer", () => {
     await userEvent.click(screen.getByRole("button", { name: "خلّص المراجعة" }));
     expect(window.confirm).toHaveBeenCalled();
     expect(await screen.findByText(/البنود المصححة: 1/)).toBeTruthy();
+  });
+
+  test("the owner's page reads the request again when a notification for it arrives", async () => {
+    let current = { ...queueItem, user: "u1", documentTitle: "عقد إيجار الشقة" };
+    mockFetch({
+      "GET /auth/me": [200, demoUser],
+      "GET /review-requests/rq1": () => [200, current],
+      "GET /review-requests/rq1/messages": [200, emptyList],
+    });
+    renderApp("/reviews/rq1");
+    expect(await screen.findByText("مستني مراجع")).toBeTruthy();
+
+    const channel = createClient().channels.get();
+    const [, onNotification] = channel.subscribe.mock.calls.find(([name]) => name === "notification:new");
+    current = { ...current, status: "claimed", reviewer };
+    act(() => onNotification({ data: { type: "review_claimed", link: "/reviews/rq1" } }));
+    expect(await screen.findByText("مع المراجع")).toBeTruthy();
   });
 });

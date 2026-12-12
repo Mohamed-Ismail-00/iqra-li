@@ -110,7 +110,9 @@ function QueueRow({ request, view }) {
     <li className="my-documents-row">
       <h2 className="my-documents-title" dir="auto">
         {view === "mine" ? (
-          <Link to={`/reviewer/requests/${request._id}`}>{request.documentTitle}</Link>
+          <Link to={`/reviewer/requests/${request._id}`} dir="auto">
+            {request.documentTitle}
+          </Link>
         ) : (
           typeName
         )}

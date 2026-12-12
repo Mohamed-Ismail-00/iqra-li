@@ -77,6 +77,16 @@ export default function Header() {
               </>
             )}
             {user.role === "reviewer" && <NavLink to="/reviewer">{t("nav.queue")}</NavLink>}
+            {user.role === "admin" && (
+              <>
+                <NavLink to="/admin" end>
+                  {t("nav.admin")}
+                </NavLink>
+                <NavLink to="/admin/users">{t("nav.users")}</NavLink>
+                <NavLink to="/admin/types">{t("nav.types")}</NavLink>
+                <NavLink to="/admin/risks">{t("nav.risks")}</NavLink>
+              </>
+            )}
             <NavLink to="/settings">{t("nav.settings")}</NavLink>
             <Button variant="text" onClick={handleLogout}>
               {t("nav.logout")}

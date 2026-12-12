@@ -28,7 +28,9 @@ export default function Reviews() {
           {data.items.map((request) => (
             <li key={request._id} className="my-documents-row">
               <h2 className="my-documents-title">
-                <Link to={`/reviews/${request._id}`}>{request.documentTitle}</Link>
+                <Link to={`/reviews/${request._id}`} dir="auto">
+                  {request.documentTitle}
+                </Link>
               </h2>
               <p className="my-documents-meta">
                 <span>{t(`review.status_${request.status}`)}</span>

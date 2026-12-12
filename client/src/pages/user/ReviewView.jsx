@@ -1,6 +1,8 @@
 // P6-09: one review request: its status, a link to the paper, and the chat with the reviewer.
+import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useSettings } from "../../context/SettingsContext";
+import { useRealtime } from "../../context/RealtimeContext";
 import { getReview } from "../../api/reviews";
 import useFetch from "../../hooks/useFetch";
 import Skeleton from "../../components/ui/Skeleton";
@@ -13,9 +15,20 @@ export default function ReviewView() {
   const { t } = useSettings();
   const { id } = useParams();
   const { status, data, error, retry } = useFetch(() => getReview(id), [id]);
+  const { userChannel } = useRealtime();
+
+  // Claiming and finishing send the owner a notification that links here: read the request again.
+  useEffect(() => {
+    if (!userChannel) return;
+    const onNotification = (event) => {
+      if (event.data.link === `/reviews/${id}`) retry();
+    };
+    userChannel.subscribe("notification:new", onNotification);
+    return () => userChannel.unsubscribe("notification:new", onNotification);
+  }, [userChannel, id, retry]);
 
   let content;
-  if (status === "loading") content = <Skeleton rows={3} label={t("app.loading")} />;
+  if (status === "loading" && !data) content = <Skeleton rows={3} label={t("app.loading")} />;
   else if (status === "error") content = <ErrorState code={error} onRetry={retry} />;
   else {
     content = (
@@ -38,7 +51,7 @@ export default function ReviewView() {
         <Icon name="previous" size={18} />
         {t("review.listTitle")}
       </Link>
-      <h1>{data ? data.documentTitle : t("review.title")}</h1>
+      <h1 dir="auto">{data ? data.documentTitle : t("review.title")}</h1>
       {content}
     </section>
   );

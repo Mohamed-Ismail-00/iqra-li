@@ -127,7 +127,7 @@ export default function ClauseEditor({ clause, documentId, pageCount, categories
         onChange={(chosen) => setValues({ ...values, categories: chosen })}
       />
       {TEXTS.map((name) => (
-        <div key={name}>
+        <div key={name} className="field">
           <label className="field-label" htmlFor={`${idPrefix}-${name}`}>
             {t(`clause.${name}`)}
           </label>
